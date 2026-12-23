@@ -5,13 +5,14 @@ from sqlalchemy import text
 
 from app import worker
 from app.core.db import scoped_session
+from app.core.jobs import job
 from app.core.outbox import enqueue
 
 
 def test_a_queued_job_runs_once_and_is_marked_done() -> None:
     calls: list[dict[str, Any]] = []
 
-    @worker.job("test.record")
+    @job("test.record")
     def record(gym_id: UUID | None, payload: dict[str, Any]) -> None:
         calls.append(payload)
 
@@ -25,7 +26,7 @@ def test_a_queued_job_runs_once_and_is_marked_done() -> None:
 
 
 def test_a_failing_job_is_retried_later_not_lost() -> None:
-    @worker.job("test.fail")
+    @job("test.fail")
     def fail(gym_id: UUID | None, payload: dict[str, Any]) -> None:
         raise RuntimeError("provider down")
 

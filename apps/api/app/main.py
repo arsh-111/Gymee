@@ -4,6 +4,7 @@ import time
 from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.core.db import get_engine
@@ -19,15 +20,32 @@ log = get_logger("api.request")
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.LOG_LEVEL)
-    app = FastAPI(
-        title=f"{settings.APP_NAME} API", version="1.0.0", openapi_url="/api/v1/openapi.json"
-    )
+    app = FastAPI(title=f"{settings.APP_NAME} API", version="1.0.0", openapi_url="/api/v1/openapi.json")
     install_error_handlers(app)
 
     @app.middleware("http")
-    async def request_context(
+    async def require_same_site_header(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        # B11: a change sent with cookies must carry a header that a cross-site form or
+        # image cannot set. Calls authenticated by header (devices, webhooks) are exempt.
+        is_change = request.method not in ("GET", "HEAD", "OPTIONS")
+        uses_cookies = "authorization" not in request.headers
+        is_webhook = request.url.path.startswith("/api/v1/webhooks/")
+        if is_change and uses_cookies and not is_webhook and request.headers.get("x-requested-with") != "gymee":
+            return JSONResponse(
+                {
+                    "code": "forbidden",
+                    "message": "Missing request header.",
+                    "field": None,
+                    "request_id": None,
+                },
+                status_code=403,
+            )
+        return await call_next(request)
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         request_id = request.headers.get("x-request-id") or str(new_id())
         token = request_id_var.set(request_id)
         started = time.perf_counter()

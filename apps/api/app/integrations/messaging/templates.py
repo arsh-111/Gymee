@@ -1,0 +1,42 @@
+"""Message wording. Each name matches a template approved in WhatsApp Business.
+
+Payment reminders must stay purely about the payment, or Meta may bill them as
+promotional (Part A, "WhatsApp and SMS").
+"""
+
+TEMPLATES: dict[str, str] = {
+    "login_code": "{code} is your sign-in code for {app_name}. It expires in 5 minutes. Do not share it.",
+    "staff_invitation": "Hi {name}, you have been invited to {gym_name} on {app_name}. Open {link} to set up your login. The link works once and expires in 72 hours.",
+    "member_invitation": "Hi {name}, {gym_name} has added you as a member. Open {link} to accept and finish your details.",
+    "member_signup_link": "Hi {name}, {gym_name} has added you as a member. Create your free account at {link} to see your visits and fees.",
+    "profile_link": "Hi {name}, please finish your details for {gym_name}: {link}",
+    "receipt": "Hi {name}, we received {amount} at {gym_name}. Receipt {number}: {link}",
+    "reminder_before": "Hi {name}, your membership at {gym_name} ends on {due_date}. Renewal is {amount}. Pay here: {link}. Already paid? Please tell the front desk.",
+    "reminder_due": "Hi {name}, your membership at {gym_name} ends today. Renewal is {amount}. Pay here: {link}. Already paid? Please tell the front desk.",
+    "reminder_overdue": "Hi {name}, your membership at {gym_name} ended on {due_date}. Renewal is {amount}. Pay here: {link}. Already paid? Please tell the front desk.",
+    "join_approved": "Hi {name}, {gym_name} approved your request. Your plan: {plan}.",
+    "trainer_request": "Hi {name}, {trainer_name} at {gym_name} would like to be your trainer. Open the app to accept or decline.",
+    "trainer_changed": "Hi {name}, your trainer at {gym_name} is now {trainer_name}.",
+    "assignment_added": "Hi {name}, {trainer_name} added {count} items to your plan.",
+    "payment_link": "Hi {name}, pay {amount} for {gym_name} here: {link}",
+    "autopay_failed": "Hi {name}, your AutoPay for {gym_name} did not go through. Pay {amount} here: {link}",
+    "trainer_fee_receipt": "Hi {name}, {trainer_name} received {amount} for training. Receipt {number}.",
+    "trainer_fee_reminder": "Hi {name}, your training fee of {amount} with {trainer_name} is due on {due_date}.",
+}
+
+PAYMENT_TEMPLATES = frozenset(
+    {
+        "reminder_before",
+        "reminder_due",
+        "reminder_overdue",
+        "receipt",
+        "payment_link",
+        "autopay_failed",
+        "trainer_fee_receipt",
+        "trainer_fee_reminder",
+    }
+)
+
+
+def render(template: str, params: dict[str, str]) -> str:
+    return TEMPLATES[template].format_map(params)

@@ -1,0 +1,156 @@
+"""NFR-7 and B13: try every endpoint as a signed-out caller, as every wrong role, and as
+a user of another gym. A new endpoint without an entry in ACCESS fails this test.
+
+Resource endpoints also get a check with a real id from gym A while acting in gym B,
+which must answer 404 (B5), in the module's own tests and in `cross_gym_resources`.
+"""
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass
+from uuid import uuid4
+
+import pytest
+
+from app.main import app
+from tests.factories import add_role, client, make_gym, make_user
+
+ALL_ROLES = ("owner", "front_desk", "trainer", "member")
+PUBLIC = "public"
+SIGNED_IN = "signed_in"
+PLATFORM = "platform"
+DEVICE = "device"
+WEBHOOK = "webhook"
+
+Access = str | tuple[str, ...]
+
+# Every endpoint and who may call it. Tuples are gym roles.
+ACCESS: dict[tuple[str, str], Access] = {
+    ("GET", "/api/v1/health"): PUBLIC,
+    ("GET", "/api/v1/dev/inbox"): PUBLIC,
+    ("POST", "/api/v1/auth/otp/request"): PUBLIC,
+    ("POST", "/api/v1/auth/otp/verify"): PUBLIC,
+    ("POST", "/api/v1/auth/login"): PUBLIC,
+    ("POST", "/api/v1/auth/login/second-factor"): PUBLIC,
+    ("POST", "/api/v1/auth/signup"): PUBLIC,
+    ("POST", "/api/v1/auth/password/reset"): PUBLIC,
+    ("POST", "/api/v1/auth/refresh"): PUBLIC,
+    ("POST", "/api/v1/auth/logout"): SIGNED_IN,
+    ("POST", "/api/v1/auth/logout-all"): SIGNED_IN,
+    ("GET", "/api/v1/me"): SIGNED_IN,
+    ("GET", "/api/v1/invitations/{token}"): PUBLIC,
+    ("POST", "/api/v1/invitations/{token}/send-code"): PUBLIC,
+    ("POST", "/api/v1/invitations/{token}/accept"): PUBLIC,
+    ("POST", "/api/v1/platform/gyms"): PLATFORM,
+    ("GET", "/api/v1/platform/gyms"): PLATFORM,
+    ("POST", "/api/v1/platform/gyms/{gym_id}/suspend"): PLATFORM,
+    ("POST", "/api/v1/platform/gyms/{gym_id}/reactivate"): PLATFORM,
+    ("POST", "/api/v1/platform/gyms/{gym_id}/resend-invitation"): PLATFORM,
+    ("GET", "/api/v1/gym/staff"): ("owner",),
+    ("POST", "/api/v1/gym/staff"): ("owner",),
+    ("POST", "/api/v1/gym/staff/{role_id}/remove"): ("owner",),
+    ("POST", "/api/v1/gym/staff/{role_id}/sign-out"): ("owner",),
+}
+
+
+def api_routes() -> set[tuple[str, str]]:
+    # The API description lists every endpoint, including nested routers.
+    paths = app.openapi()["paths"]
+    return {(method.upper(), path) for path, methods in paths.items() for method in methods}
+
+
+def fill(path: str) -> str:
+    return re.sub(r"\{[^}]+\}", lambda _: str(uuid4()), path)
+
+
+def call(c: object, method: str, path: str) -> int:
+    from fastapi.testclient import TestClient
+
+    assert isinstance(c, TestClient)
+    kwargs: dict[str, object] = {} if method in ("GET", "DELETE") else {"json": {}}
+    return c.request(method, fill(path), **kwargs).status_code  # type: ignore[arg-type]
+
+
+def test_every_endpoint_has_an_access_rule() -> None:
+    routes = api_routes()
+    missing = sorted(routes - ACCESS.keys())
+    stale = sorted(ACCESS.keys() - routes)
+    assert not missing, f"Add these endpoints to ACCESS with an isolation rule: {missing}"
+    assert not stale, f"Remove endpoints that no longer exist: {stale}"
+
+
+@dataclass
+class World:
+    gym_a: object
+    role_users_a: dict[str, object]
+    outsider_all_roles: object
+    gym_b_id: object
+
+
+@pytest.fixture
+def world() -> World:
+    a = make_gym("gym-a", "Gym A")
+    b = make_gym("gym-b", "Gym B")
+    role_users = {"owner": a.owner_id, "front_desk": a.front_desk_id}
+    for role in ("trainer", "member"):
+        user = make_user(f"A {role}")
+        add_role(a.gym_id, user, role)
+        role_users[role] = user
+    # Someone who holds every role, but only in gym B.
+    outsider = b.owner_id
+    for role in ("front_desk", "trainer", "member"):
+        add_role(b.gym_id, outsider, role)
+    return World(gym_a=a, role_users_a=role_users, outsider_all_roles=outsider, gym_b_id=b.gym_id)
+
+
+GYM_ENDPOINTS = sorted(key for key, access in ACCESS.items() if isinstance(access, tuple))
+SIGNED_IN_ENDPOINTS = sorted(key for key, access in ACCESS.items() if access in (SIGNED_IN, PLATFORM))
+
+
+@pytest.mark.parametrize(("method", "path"), GYM_ENDPOINTS + SIGNED_IN_ENDPOINTS)
+def test_signed_out_callers_are_refused(method: str, path: str) -> None:
+    assert call(client(), method, path) == 401
+
+
+@pytest.mark.parametrize(("method", "path"), sorted(k for k, v in ACCESS.items() if v == PLATFORM))
+def test_gym_users_cannot_use_platform_endpoints(method: str, path: str, world: World) -> None:
+    for role, user in world.role_users_a.items():
+        assert call(client(user), method, path) == 403, role  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(("method", "path"), GYM_ENDPOINTS)
+def test_wrong_roles_are_refused(method: str, path: str, world: World) -> None:
+    allowed = ACCESS[(method, path)]
+    for role in ALL_ROLES:
+        if role in allowed:
+            continue
+        user = world.role_users_a[role]
+        status = call(client(user, world.gym_a.gym_id), method, path)  # type: ignore[arg-type, attr-defined]
+        assert status == 403, f"{role} got {status}"
+
+
+@pytest.mark.parametrize(("method", "path"), GYM_ENDPOINTS)
+def test_users_of_another_gym_cannot_reach_this_gym(method: str, path: str, world: World) -> None:
+    outsider = client(world.outsider_all_roles, world.gym_a.gym_id)  # type: ignore[arg-type, attr-defined]
+    assert call(outsider, method, path) == 404
+
+
+# Real resources of gym A, opened while acting in gym B: always 404, never 403 (B5).
+CrossGymCase = Callable[[World], tuple[str, str]]
+cross_gym_resources: list[CrossGymCase] = []
+
+
+@pytest.mark.parametrize("case", cross_gym_resources)
+def test_real_resources_of_another_gym_answer_not_found(case: CrossGymCase, world: World) -> None:
+    method, path = case(world)
+    outsider = client(world.outsider_all_roles, world.gym_b_id)  # type: ignore[arg-type]
+    assert call(outsider, method, path) == 404
+
+
+def _staff_role_of_gym_a(world: World) -> tuple[str, str]:
+    staff = client(world.gym_a.owner_id).get("/api/v1/gym/staff").json()["staff"]  # type: ignore[attr-defined]
+    desk = next(s for s in staff if s["role"] == "front_desk")
+    return "POST", f"/api/v1/gym/staff/{desk['role_id']}/sign-out"
+
+
+cross_gym_resources.append(_staff_role_of_gym_a)

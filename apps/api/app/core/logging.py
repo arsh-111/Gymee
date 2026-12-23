@@ -20,9 +20,7 @@ _REDACTIONS = [
     (re.compile(r"(\+?91[\s-]?)?[6-9]\d{9}"), "[mobile]"),
     (re.compile(r"(?i)(bearer\s+)[\w.\-]+"), r"\1[token]"),
     (
-        re.compile(
-            r'(?i)("?(?:code|otp|password|token|secret|latitude|longitude|lat|lng)"?\s*[:=]\s*)"?[^",\s}]+'
-        ),
+        re.compile(r'(?i)("?(?:code|otp|password|token|secret|latitude|longitude|lat|lng)"?\s*[:=]\s*)"?[^",\s}]+'),
         r"\1[hidden]",
     ),
 ]

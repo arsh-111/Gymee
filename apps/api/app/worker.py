@@ -5,7 +5,6 @@ can run again if the worker stops after the work but before marking it done.
 """
 
 import time
-from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 from uuid import UUID
@@ -14,33 +13,14 @@ from sqlalchemy import text
 
 from app.core.clock import clock
 from app.core.db import scoped_session
+from app.core.jobs import JOB_HANDLERS, PERIODIC_TASKS
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import get_settings
 
 log = get_logger("worker")
 
-JobHandler = Callable[[UUID | None, dict[str, Any]], None]
-JOB_HANDLERS: dict[str, JobHandler] = {}
-PERIODIC_TASKS: list[tuple[str, int, Callable[[], None]]] = []
-
 MAX_ATTEMPTS = 8
 BATCH_SIZE = 20
-
-
-def job(kind: str) -> Callable[[JobHandler], JobHandler]:
-    def register(handler: JobHandler) -> JobHandler:
-        JOB_HANDLERS[kind] = handler
-        return handler
-
-    return register
-
-
-def periodic(name: str, every_seconds: int) -> Callable[[Callable[[], None]], Callable[[], None]]:
-    def register(task: Callable[[], None]) -> Callable[[], None]:
-        PERIODIC_TASKS.append((name, every_seconds, task))
-        return task
-
-    return register
 
 
 def retry_delay(attempts: int) -> timedelta:
@@ -82,9 +62,7 @@ def _run_one(
         attempts += 1
         failed = attempts >= MAX_ATTEMPTS
         # NFR-9: a job that keeps failing is logged at error level so alerts fire.
-        (log.error if failed else log.warning)(
-            "job %s (%s) failed, attempt %s: %s", job_id, kind, attempts, exc
-        )
+        (log.error if failed else log.warning)("job %s (%s) failed, attempt %s: %s", job_id, kind, attempts, exc)
         session.execute(
             text(
                 "UPDATE outbox SET attempts = :attempts, last_error = :error,"
@@ -100,9 +78,7 @@ def _run_one(
             },
         )
         return
-    session.execute(
-        text("UPDATE outbox SET done_at = :now WHERE id = :id"), {"now": clock.now(), "id": job_id}
-    )
+    session.execute(text("UPDATE outbox SET done_at = :now WHERE id = :id"), {"now": clock.now(), "id": job_id})
 
 
 def run_due_periodic_tasks(last_run: dict[str, float]) -> None:
