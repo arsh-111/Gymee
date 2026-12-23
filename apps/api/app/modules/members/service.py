@@ -134,6 +134,7 @@ def describe_period(period: Membership, today: date, plan_name: str) -> dict[str
         "balance_paise": period.balance_paise,
         "balance_due_on": period.balance_due_on,
         "source": period.source,
+        "is_cancelled": period.cancelled_at is not None,
         "days_left": max(0, (period.ends_on - today).days + 1) if today <= period.ends_on else 0,
     }
 
@@ -569,3 +570,180 @@ def complete_own_profile(
     else:
         identity.withdraw_consent(session, user_id, "promotional_messages")
     return member
+
+
+# --- Periods, for billing (PAY-2, PAY-3, B1) -------------------------------------
+
+
+@dataclass(frozen=True)
+class PeriodView:
+    id: UUID
+    plan_id: UUID
+    price_paise: int
+    starts_on: date
+    ends_on: date
+    is_activated: bool
+    balance_paise: int
+    source: str
+
+
+def _view(period: Membership) -> PeriodView:
+    return PeriodView(
+        period.id,
+        period.plan_id,
+        period.price_paise,
+        period.starts_on,
+        period.ends_on,
+        period.is_activated,
+        period.balance_paise,
+        period.source,
+    )
+
+
+def period_views(session: Session, member_id: UUID) -> list[PeriodView]:
+    return [_view(p) for p in periods(session, member_id)]
+
+
+def member_names(session: Session, gym_id: UUID, member_ids: list[UUID]) -> dict[UUID, str]:
+    if not member_ids:
+        return {}
+    rows = session.execute(select(Member.id, Member.name).where(Member.gym_id == gym_id, Member.id.in_(member_ids)))
+    return {row.id: row.name for row in rows}
+
+
+def period_end(starts_on: date, months: int) -> date:
+    """B9 period arithmetic, for other modules' quotes."""
+    return rules.period_end(starts_on, months)
+
+
+def lock_member(session: Session, gym_id: UUID, member_id: UUID) -> Member:
+    """Lock the member row so two payments for one member are recorded one after the other."""
+    return get_member(session, gym_id, member_id, lock=True)
+
+
+def current_period_view(session: Session, member_id: UUID) -> PeriodView | None:
+    period = current_period(session, member_id)
+    return _view(period) if period else None
+
+
+def suggest_renewal_start(session: Session, gym_id: UUID, member_id: UUID) -> date:
+    """B1: early payment continues from the end date; after expiry, from the old end date
+    if they kept visiting, otherwise from today."""
+    member = get_member(session, gym_id, member_id)
+    today = gym_facts(session, gym_id).today
+    period = current_period(session, member_id)
+    if period is None:
+        return today
+    visited_after = member.last_visit_on is not None and member.last_visit_on > period.ends_on
+    return rules.renewal_start(today, period.ends_on, visited_after)
+
+
+def start_renewal(
+    session: Session, *, gym_id: UUID, member_id: UUID, plan_id: UUID, starts_on: date, reason: str | None
+) -> PeriodView:
+    """A new period on the plan's current fee (MEM-4). No joining fee on a renewal."""
+    period = create_period(
+        session,
+        gym_id=gym_id,
+        member_id=member_id,
+        plan_id=plan_id,
+        starts_on=starts_on,
+        source="renewal",
+        start_reason=reason,
+    )
+    return _view(period)
+
+
+def set_period_payment_state(
+    session: Session,
+    *,
+    gym_id: UUID,
+    period_id: UUID,
+    balance_paise: int,
+    balance_due_on: date | None,
+    is_activated: bool,
+) -> None:
+    """Record what is still owed on a period and whether its days count as paid."""
+    period = session.get(Membership, period_id, with_for_update=True)
+    if period is None or period.gym_id != gym_id:
+        raise not_found("membership")
+    period.balance_paise = balance_paise
+    period.balance_due_on = balance_due_on if balance_paise > 0 else None
+    if is_activated and not period.is_activated:
+        period.activated_at = clock.now()
+    period.is_activated = is_activated
+    refresh_status(session, gym_id, period.member_id)
+
+
+def cancel_period(session: Session, *, gym_id: UUID, period_id: UUID) -> None:
+    """A renewal whose only payment was voided never happened: the period before it
+    becomes current again, with its dates unchanged."""
+    period = session.get(Membership, period_id, with_for_update=True)
+    if period is None or period.gym_id != gym_id or period.cancelled_at is not None:
+        return
+    period.cancelled_at, period.is_current = clock.now(), False
+    session.flush()
+    previous = session.scalars(
+        select(Membership)
+        .where(Membership.member_id == period.member_id, Membership.cancelled_at.is_(None))
+        .order_by(Membership.starts_on.desc(), Membership.created_at.desc())
+    ).first()
+    if previous is not None:
+        previous.is_current = True
+    refresh_status(session, gym_id, period.member_id)
+
+
+def freeze_membership(
+    session: Session,
+    *,
+    gym_id: UUID,
+    actor_id: UUID,
+    member_id: UUID,
+    starts_on: date,
+    days: int,
+    reason: str | None,
+    max_days: int,
+) -> Freeze:
+    """MEM-7: the owner freezes the current paid period; its end date moves by `days`."""
+    lock_member(session, gym_id, member_id)
+    period = current_period(session, member_id)
+    today = gym_facts(session, gym_id).today
+    if period is None or not period.is_activated:
+        raise conflict("not_active", "Only a paid membership can be frozen.")
+    if not 1 <= days <= max_days:
+        raise AppError("invalid_freeze_days", f"Freeze for 1 to {max_days} days.", 422, "days")
+    if starts_on < today or starts_on > period.ends_on:
+        raise AppError("invalid_freeze_start", "Start the freeze between today and the end date.", 422, "starts_on")
+    ends_on = starts_on + timedelta(days=days - 1)
+    for existing in freezes_for(session, member_id):
+        if existing.membership_id == period.id and existing.starts_on <= ends_on and starts_on <= existing.ends_on:
+            raise conflict("freeze_overlaps", "This overlaps an existing freeze.")
+    freeze = Freeze(
+        id=new_id(),
+        gym_id=gym_id,
+        membership_id=period.id,
+        member_id=member_id,
+        starts_on=starts_on,
+        ends_on=ends_on,
+        days=days,
+        reason=reason,
+        created_by=actor_id,
+        created_at=clock.now(),
+    )
+    session.add(freeze)
+    before = period.ends_on
+    period.ends_on = rules.freeze_end(period.ends_on, days)
+    audit.record(
+        session,
+        gym_id=gym_id,
+        actor_user_id=actor_id,
+        action="membership.frozen",
+        entity="member",
+        entity_id=member_id,
+        before={"ends_on": before},
+        after={"ends_on": period.ends_on, "from": starts_on, "days": days},
+        reason=reason,
+    )
+    session.flush()
+    refresh_status(session, gym_id, member_id)
+    return freeze

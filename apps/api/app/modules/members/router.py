@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, File, Query, UploadFile
 
 from app.core.context import GymContext, MemberOnly, OwnerOnly, Staff
+from app.core.settings import get_settings
 from app.modules.members import ledger_import, schemas
 from app.modules.members import service as members
 
@@ -94,6 +95,22 @@ def restore_member(member_id: UUID, ctx: OwnerOnly) -> schemas.MemberOut:
 @router.post("/members/{member_id}/mark-left", response_model=schemas.MemberOut)
 def mark_left(member_id: UUID, ctx: Staff) -> schemas.MemberOut:
     members.mark_left(ctx.session, gym_id=ctx.gym_id, actor_id=ctx.user_id, member_id=member_id)
+    return _detail(ctx, member_id)
+
+
+@router.post("/members/{member_id}/freeze", response_model=schemas.MemberOut)
+def freeze_membership(member_id: UUID, body: schemas.FreezeIn, ctx: OwnerOnly) -> schemas.MemberOut:
+    """MEM-7: the owner freezes the current period; the end date moves by the days."""
+    members.freeze_membership(
+        ctx.session,
+        gym_id=ctx.gym_id,
+        actor_id=ctx.user_id,
+        member_id=member_id,
+        starts_on=body.starts_on,
+        days=body.days,
+        reason=body.reason,
+        max_days=get_settings().FREEZE_MAX_DAYS,
+    )
     return _detail(ctx, member_id)
 
 

@@ -56,6 +56,7 @@ class Membership(Base):
     balance_due_on: Mapped[date | None]
     source: Mapped[str] = mapped_column(Text, default="new")
     start_reason: Mapped[str | None] = mapped_column(Text)
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
