@@ -102,6 +102,12 @@ def invoice_pdf(invoice_id: UUID, ctx: Staff) -> Response:
     return _pdf(billing.receipt_file(ctx.session, ctx.gym_id, invoice), invoice.number_text)
 
 
+@router.get("/me/fees", response_model=schemas.OwnFees)
+def own_fees(ctx: MemberOnly) -> schemas.OwnFees:
+    """APP-2: the member's plan, days left, next payment, and payments with receipts."""
+    return schemas.OwnFees.model_validate(billing.own_fees(ctx.session, ctx.gym_id, ctx.user_id))
+
+
 @router.get("/me/invoices/{invoice_id}/pdf", response_class=Response)
 def own_invoice_pdf(invoice_id: UUID, ctx: MemberOnly) -> Response:
     invoice = billing.invoice_for_member(ctx.session, ctx.gym_id, invoice_id, ctx.user_id)

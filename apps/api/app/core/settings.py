@@ -57,6 +57,12 @@ class Settings(BaseSettings):
     # a code is accepted for 60 seconds either side of the scan.
     QR_CODE_REFRESH_SECONDS: int = 30
     QR_CODE_MAX_AGE_SECONDS: int = 60
+    # Home screens (DSH-2, DSH-3, APP-3). A paying member with no visit for this many
+    # days is on the owner's call list; busy times look back this many weeks; a streak
+    # week needs this many visits.
+    NOT_VISITED_DAYS: int = 10
+    BUSY_TIMES_WEEKS: int = 8
+    STREAK_WEEK_MIN_VISITS: int = 3
     # A device clock off by more than this is shown to the owner (B8 "Watch it").
     DEVICE_CLOCK_WARN_SECONDS: int = 120
 

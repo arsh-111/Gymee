@@ -5,8 +5,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useSession } from "@/features/session/use-session";
 import { SetupChecklist } from "@/features/setup/setup-checklist";
 
-/** Staff home. The owner dashboard (DSH-1, 2, 3, 5) replaces this body in phase 7. */
-export function StaffHomeScreen() {
+/** Staff home: greeting, the owner's setup checklist, then the dashboard given by the route. */
+export function StaffHomeScreen({ children }: { children?: React.ReactNode }) {
   const { activeGym, me } = useSession();
   const isOwner = activeGym?.roles.includes("owner") ?? false;
   return (
@@ -15,7 +15,10 @@ export function StaffHomeScreen() {
         title={t("staff_home.greeting", { name: me.data?.name ?? "" })}
         subtitle={activeGym?.name}
       />
-      {isOwner && <SetupChecklist />}
+      <div className="stack">
+        {isOwner && <SetupChecklist />}
+        {children}
+      </div>
     </>
   );
 }

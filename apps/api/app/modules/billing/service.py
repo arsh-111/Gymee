@@ -608,3 +608,46 @@ def export_payments(session: Session, gym_id: UUID, *, from_on: date, to_on: dat
     listing = list_payments(session, gym_id, from_on=from_on, to_on=to_on)
     gym = gyms.read_gym_settings(session, gym_id)
     return documents.payments_workbook(listing["items"], gym_name=gym["name"], from_on=from_on, to_on=to_on)
+
+
+# --- The member's own fees (APP-2) --------------------------------------------------
+
+
+def _is_due(quote: dict[str, Any] | None, status: str) -> bool:
+    """A renewal is shown once it is near (due soon) or late; a first payment or a
+    balance whenever one is owed."""
+    if not quote or quote["amount_paise"] <= 0:
+        return False
+    return quote["kind"] != "renewal" or status in ("due_soon", "expired", "inactive")
+
+
+def own_fees(session: Session, gym_id: UUID, user_id: UUID) -> dict[str, Any]:
+    """APP-2: the member's plan, status, days left, what they owe next and their payments
+    with receipts. Never internal notes, flags or who recorded a void."""
+    member = members.find_member_for_user(session, gym_id, user_id)
+    if member is None:
+        raise not_found("member")
+    detail = members.member_detail(session, gym_id, member.id)
+    try:
+        quote: dict[str, Any] | None = payment_quote(session, gym_id, member.id, None)
+    except AppError:
+        quote = None  # No plan with a fee to renew on; the front desk sorts it out.
+    payments = [
+        {
+            "id": p["id"],
+            "amount_paise": p["amount_paise"],
+            "refunded_paise": p["refunded_paise"],
+            "method": p["method"],
+            "paid_on": p["paid_on"],
+            "status": p["status"],
+            "receipt_number": p["receipt_number"],
+            "invoice_id": p["invoice_id"],
+        }
+        for p in member_payments(session, gym_id, member.id)
+    ]
+    return {
+        "status": detail["status"],
+        "current_period": detail["current_period"],
+        "next_payment": quote if _is_due(quote, detail["status"]) else None,
+        "payments": payments,
+    }

@@ -1,0 +1,126 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+
+.tile {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.figure {
+  font-size: var(--text-title-phone);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.label {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.groups {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.groups div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.groups dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.heatWrap {
+  overflow-x: auto;
+}
+
+.heat {
+  display: grid;
+  gap: 2px;
+  min-width: 36rem;
+  font-size: var(--text-min);
+  color: var(--muted);
+}
+
+/* Each weekday row joins the parent grid's columns. */
+.heatRow {
+  display: contents;
+}
+
+.hourLabel {
+  white-space: nowrap;
+}
+
+.dayLabel {
+  align-self: center;
+}
+
+.cell {
+  min-height: 1.5rem;
+  border-radius: 4px;
+}
+
+.swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 4px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.step0 {
+  background: var(--ground);
+  outline: 1px solid var(--line);
+}
+
+.step1 {
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+}
+
+.step2 {
+  background: color-mix(in srgb, var(--primary) 36%, var(--surface));
+}
+
+.step3 {
+  background: color-mix(in srgb, var(--primary) 56%, var(--surface));
+}
+
+.step4 {
+  background: color-mix(in srgb, var(--primary) 78%, var(--surface));
+}
+
+.step5 {
+  background: var(--primary-dark);
+}

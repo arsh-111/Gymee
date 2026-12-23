@@ -186,6 +186,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard
+         * @description DSH-1, DSH-2, DSH-5. Money other than today's collection is the owner's alone.
+         */
+        get: operations["dashboard_api_v1_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/busy-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Busy Times
+         * @description DSH-3: visits by weekday and hour.
+         */
+        get: operations["busy_times_api_v1_dashboard_busy_times_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dev/inbox": {
         parameters: {
             query?: never;
@@ -474,6 +514,26 @@ export interface paths {
          * @description ATT-16: give or withdraw consent to read location when the app opens.
          */
         put: operations["set_location_consent_api_v1_me_consents_location_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Fees
+         * @description APP-2: the member's plan, days left, next payment, and payments with receipts.
+         */
+        get: operations["own_fees_api_v1_me_fees_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1305,6 +1365,13 @@ export interface components {
              */
             photo: string;
         };
+        /** BusyTimes */
+        BusyTimes: {
+            /** Counts */
+            counts: number[][];
+            /** Weeks */
+            weeks: number;
+        };
         /** CallList */
         CallList: {
             /** Items */
@@ -1394,6 +1461,41 @@ export interface components {
             reason: string;
             /** Started At */
             started_at?: string | null;
+        };
+        /** Dashboard */
+        Dashboard: {
+            /** Active Members */
+            active_members: number;
+            /** Collected This Month Paise */
+            collected_this_month_paise: number | null;
+            /** Collected Today Paise */
+            collected_today_paise: number;
+            /** Due Amount Paise */
+            due_amount_paise: number | null;
+            /** Due Members */
+            due_members: number;
+            /** Due Soon Days */
+            due_soon_days: number;
+            /** Not Visited */
+            not_visited: components["schemas"]["NotVisited"][];
+            /** Not Visited Count */
+            not_visited_count: number;
+            /** Not Visited Days */
+            not_visited_days: number;
+            /** Overdue Members */
+            overdue_members: number;
+            /** Overdue Paise */
+            overdue_paise: number | null;
+            /** Plan Lengths */
+            plan_lengths: number[];
+            productivity: components["schemas"]["RateSummary"] | null;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /** Visits Today */
+            visits_today: number;
         };
         /** DeviceAdded */
         DeviceAdded: {
@@ -2011,10 +2113,85 @@ export interface components {
             /** To Mobile */
             to_mobile: string;
         };
+        /** NotVisited */
+        NotVisited: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Last Visit On */
+            last_visit_on: string | null;
+            /** Mobile */
+            mobile: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
         /** OfferIn */
         OfferIn: {
             /** Is Offered */
             is_offered: boolean;
+        };
+        /** OwnFees */
+        OwnFees: {
+            current_period: components["schemas"]["OwnPeriod"] | null;
+            next_payment: components["schemas"]["PaymentQuote"] | null;
+            /** Payments */
+            payments: components["schemas"]["OwnPayment"][];
+            /** Status */
+            status: string;
+        };
+        /** OwnPayment */
+        OwnPayment: {
+            /** Amount Paise */
+            amount_paise: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invoice Id */
+            invoice_id: string | null;
+            /** Method */
+            method: string;
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /** Receipt Number */
+            receipt_number: string | null;
+            /** Refunded Paise */
+            refunded_paise: number;
+            /** Status */
+            status: string;
+        };
+        /** OwnPeriod */
+        OwnPeriod: {
+            /** Balance Due On */
+            balance_due_on: string | null;
+            /** Balance Paise */
+            balance_paise: number;
+            /** Days Left */
+            days_left: number;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Is Activated */
+            is_activated: boolean;
+            /** Plan Name */
+            plan_name: string;
+            /** Price Paise */
+            price_paise: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
         };
         /** OwnProfile */
         OwnProfile: {
@@ -2074,9 +2251,15 @@ export interface components {
              */
             month: string;
             productivity: components["schemas"]["Productivity"];
+            /** Streak Weeks */
+            streak_weeks: number;
             today: components["schemas"]["VisitOut"] | null;
             /** Visit Days */
             visit_days: string[];
+            /** Visits This Month */
+            visits_this_month: number;
+            /** Weekly Average */
+            weekly_average: number | null;
         };
         /** PasswordLogin */
         PasswordLogin: {
@@ -2388,6 +2571,21 @@ export interface components {
              * Format: date-time
              */
             server_time: string;
+        };
+        /** RateSummary */
+        RateSummary: {
+            /** Average Percent */
+            average_percent: number | null;
+            /** Irregular */
+            irregular: number;
+            /** Members */
+            members: number;
+            /** Rarely */
+            rarely: number;
+            /** Regular */
+            regular: number;
+            /** Too Early */
+            too_early: number;
         };
         /** ReasonIn */
         ReasonIn: {
@@ -2930,6 +3128,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CallList"];
+                };
+            };
+        };
+    };
+    dashboard_api_v1_dashboard_get: {
+        parameters: {
+            query?: {
+                plan_months?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    busy_times_api_v1_dashboard_busy_times_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusyTimes"];
                 };
             };
         };
@@ -3488,6 +3737,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_fees_api_v1_me_fees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnFees"];
                 };
             };
         };

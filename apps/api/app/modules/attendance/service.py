@@ -19,6 +19,7 @@ from app.core.ids import new_id
 from app.core.settings import get_settings
 from app.modules.attendance import rules
 from app.modules.attendance.models import Scan, Visit
+from app.modules.attendance.stats import own_streaks
 from app.modules.audit import service as audit
 from app.modules.gyms import service as gyms
 from app.modules.identity import rules as identity_rules
@@ -379,6 +380,8 @@ def own_visits(session: Session, gym_id: UUID, user_id: UUID, month: date) -> di
     first = month.replace(day=1)
     last = (first + timedelta(days=32)).replace(day=1) - timedelta(days=1)
     today = clock.today_in(gyms.get_gym(session, gym_id).timezone)
+    # Streaks look back past this month: up to five weeks before it.
+    recent = visit_days(session, member.id, min(first, today) - timedelta(weeks=5), today)
     todays = session.scalars(
         select(Visit).where(Visit.member_id == member.id, Visit.visit_on == today).order_by(Visit.started_at.desc())
     ).first()
@@ -387,4 +390,12 @@ def own_visits(session: Session, gym_id: UUID, user_id: UUID, month: date) -> di
         "visit_days": sorted(visit_days(session, member.id, first, last)),
         "today": describe_visit(todays) if todays else None,
         "productivity": productivity(session, gym_id, member.id),
+        "visits_this_month": len(visit_days(session, member.id, first, last)),
+        **own_streaks(recent, today, member.joined_on),
     }
+
+
+# Re-exported: other modules import only service.py.
+from app.modules.attendance.stats import busy_times as busy_times  # noqa: E402
+from app.modules.attendance.stats import productivity_summary as productivity_summary  # noqa: E402
+from app.modules.attendance.stats import visits_on as visits_on  # noqa: E402

@@ -33,11 +33,11 @@ const FILTERS = [
 ] as const;
 
 /** MEM-5: search by name or mobile, filter by status, 50 at a time. */
-export function MembersListScreen() {
+export function MembersListScreen({ initialStatus = "" }: { initialStatus?: string }) {
   const { activeGym } = useSession();
   const isOwner = activeGym?.roles.includes("owner") ?? false;
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<string>("");
+  const [status, setStatus] = useState<string>(initialStatus);
   const [extra, setExtra] = useState<{ items: MemberRow[]; cursor: string | null } | null>(null);
   const { isBusy, error, run } = useFormAction();
   const firstPage = useApi(

@@ -81,3 +81,49 @@ def classify(percent: int, *, regular: int, irregular: int) -> str:
     if percent >= regular:
         return "regular"
     return "irregular" if percent >= irregular else "rarely"
+
+
+def week_start(day: date) -> date:
+    """Weeks run Monday to Sunday."""
+    return day - timedelta(days=day.weekday())
+
+
+def streak_weeks(visit_days: set[date], today: date, *, min_visits: int) -> int:
+    """APP-3, B9: weeks in a row with at least `min_visits` visits, so rest days do not
+    break it. The current week counts once it reaches the number and never breaks the
+    streak before then."""
+    per_week: dict[date, int] = {}
+    for day in visit_days:
+        per_week[week_start(day)] = per_week.get(week_start(day), 0) + 1
+    current = week_start(today)
+    streak = 1 if per_week.get(current, 0) >= min_visits else 0
+    week = current - timedelta(weeks=1)
+    while per_week.get(week, 0) >= min_visits:
+        streak += 1
+        week -= timedelta(weeks=1)
+    return streak
+
+
+def weekly_average(visit_days: set[date], today: date, *, since: date, weeks: int = 4) -> float | None:
+    """APP-3 "visits per week": the average over the last `weeks` full weeks, counting
+    only full weeks that start on or after `since` (joining). None before a full week."""
+    current = week_start(today)
+    starts = [current - timedelta(weeks=n) for n in range(1, weeks + 1)]
+    starts = [s for s in starts if s >= since]
+    if not starts:
+        return None
+    first = min(starts)
+    visits = sum(1 for day in visit_days if first <= day < current)
+    return round(visits / len(starts), 1)
+
+
+def rate_summary(percents: list[int | None], *, regular: int, irregular: int) -> dict[str, int | None]:
+    """DSH-5: the average rate and how many members are in each group. Members whose
+    rate is too early to say are counted apart and left out of the average."""
+    known = [p for p in percents if p is not None]
+    groups = {"regular": 0, "irregular": 0, "rarely": 0}
+    for percent in known:
+        groups[classify(percent, regular=regular, irregular=irregular)] += 1
+    # Half up in whole numbers, like the member's own rate.
+    average = (2 * sum(known) + len(known)) // (2 * len(known)) if known else None
+    return {"average_percent": average, **groups, "too_early": len(percents) - len(known)}

@@ -113,8 +113,9 @@ describe("saved member list", () => {
     expect(displayStatus(member, NOW)).toEqual({ status: "expired", daysLeft: null });
     expect(displayStatus({ ...member, ends_on: "2026-12-30" }, NOW)).toEqual({
       status: "active",
-      daysLeft: 7,
+      daysLeft: 8, // 23 to 30 December, both days counted
     });
+    expect(displayStatus({ ...member, ends_on: "2026-12-23" }, NOW).daysLeft).toBe(1); // ends today
   });
 
   it("downloads the whole list first, then applies changes and removals", async () => {

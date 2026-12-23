@@ -63,6 +63,10 @@ class OwnVisits(BaseModel):
     visit_days: list[date]
     today: VisitOut | None
     productivity: Productivity
+    # APP-3. The streak and weekly average are about now, whichever month is shown.
+    visits_this_month: int
+    streak_weeks: int
+    weekly_average: float | None
 
 
 # --- Entrance codes and devices (B8) ---------------------------------------------

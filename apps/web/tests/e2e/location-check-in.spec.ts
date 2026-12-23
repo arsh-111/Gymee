@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
   addPaidMember,
   memberWithAccount,
@@ -10,6 +10,10 @@ import {
 
 // About 20 metres from the seed gym's sample location (18.5204, 73.8567).
 const AT_THE_GYM = { latitude: 18.52055, longitude: 73.85675, accuracy: 20 };
+
+function visitsThisMonth(member: Page) {
+  return member.getByText("Visits this month").locator("xpath=following-sibling::dd");
+}
 
 /** The seed gym opens Monday to Saturday, 6 am to 10 pm in India. */
 function isGymOpenNow(): boolean {
@@ -48,13 +52,13 @@ test("A member opens the app at the gym and is checked in, then undoes it", asyn
   }
   // ATT-15: no further tap.
   await expect(member.getByText("You're checked in.")).toBeVisible();
-  await expect(member.getByText("Days visited: 1")).toBeVisible();
+  await expect(visitsThisMonth(member)).toHaveText("1");
   await shot(member, "location-checked-in");
 
   // ATT-18: "Not at the gym?" undoes it, and opening the app again does not redo it.
   await member.getByRole("button", { name: "Not at the gym?" }).click();
   await expect(member.getByText("Check-in removed for today.")).toBeVisible();
-  await expect(member.getByText("Days visited: 0")).toBeVisible();
+  await expect(visitsThisMonth(member)).toHaveText("0");
   await member.reload();
   await expect(
     member.getByText("You removed today's check-in, so you are not checked in."),
@@ -75,7 +79,7 @@ test("A member who says no to location can use the app and is checked in by the 
   const member = await memberWithAccount(browser, link, mobile, AT_THE_GYM);
   await member.getByRole("button", { name: "Not now" }).click();
   await expect(member.getByRole("heading", { name: "Check in by opening the app" })).toHaveCount(0);
-  await expect(member.getByText("Days visited: 0")).toBeVisible();
+  await expect(visitsThisMonth(member)).toHaveText("0");
 
   // ATT-4: by name, and the record shows who did it.
   await page.getByRole("button", { name: "Check in now" }).click();
@@ -84,7 +88,7 @@ test("A member who says no to location can use the app and is checked in by the 
   await shot(page, "member-visits-desk");
   await expect(page.getByRole("button", { name: "Correct" })).toHaveCount(0);
   await member.reload();
-  await expect(member.getByText("Days visited: 1")).toBeVisible();
+  await expect(visitsThisMonth(member)).toHaveText("1");
   await shot(member, "member-visits-own");
 });
 

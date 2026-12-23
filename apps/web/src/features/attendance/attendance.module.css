@@ -72,3 +72,21 @@
   object-fit: cover;
   border-radius: var(--radius-card);
 }
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.figures dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.figures dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
