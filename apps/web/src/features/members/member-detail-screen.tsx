@@ -7,6 +7,8 @@ import { api, unwrap } from "@/lib/api";
 import { formatDate } from "@/lib/dates";
 import { t } from "@/lib/i18n";
 import { formatRupees } from "@/lib/money";
+import { todayIso } from "@/lib/dates";
+import { notifyMemberChanged, useMemberChanged } from "@/lib/member-events";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -24,7 +26,14 @@ type Member = components["schemas"]["MemberOut"];
 
 /** One member for staff: details, current period, history and actions (MEM-6, 9, 11).
  * Health answers are never shown here (rule 6). */
-export function MemberDetailScreen({ memberId }: { memberId: string }) {
+export function MemberDetailScreen({
+  memberId,
+  children,
+}: {
+  memberId: string;
+  /** The billing card, given by the route so the two features stay apart. */
+  children?: React.ReactNode;
+}) {
   const params = useSearchParams();
   const member = useApi(
     async () =>
@@ -38,11 +47,17 @@ export function MemberDetailScreen({ memberId }: { memberId: string }) {
   const [notice, setNotice] = useState<string | null>(
     params.get("added") ? t("member.added") : null,
   );
+  // Another part of the page changed the member: show fresh facts and drop an old message.
+  useMemberChanged(memberId, () => {
+    setNotice(null);
+    member.reload();
+  });
   return (
     <StateView loadable={member}>
       {(data) => (
         <MemberView
           member={data}
+          billing={children}
           notice={notice}
           onChanged={(message) => {
             setNotice(message);
@@ -56,16 +71,19 @@ export function MemberDetailScreen({ memberId }: { memberId: string }) {
 
 function MemberView({
   member,
+  billing,
   notice,
   onChanged,
 }: {
   member: Member;
+  billing: React.ReactNode;
   notice: string | null;
   onChanged: (message: string) => void;
 }) {
   const { activeGym } = useSession();
   const isOwner = activeGym?.roles.includes("owner") ?? false;
   const [isEditing, setIsEditing] = useState(false);
+  const [isFreezing, setIsFreezing] = useState(false);
   const { isBusy, error, run } = useFormAction();
   const path = { params: { path: { member_id: member.id } } };
   const period = member.current_period;
@@ -169,6 +187,12 @@ function MemberView({
             <p className="muted">{t("member.no_period")}</p>
           )}
         </Card>
+        {isOwner && period?.is_activated && ["active", "due_soon"].includes(member.status) && (
+          <div>
+            <Button onClick={() => setIsFreezing(true)}>{t("member.freeze")}</Button>
+          </div>
+        )}
+        {!member.is_removed && billing}
         <Card aria-labelledby="details-title">
           <div className="spread">
             <h2 id="details-title">{t("member.details")}</h2>
@@ -241,6 +265,18 @@ function MemberView({
             ))}
         </div>
       </div>
+      {isFreezing && (
+        <FreezeDialog
+          member={member}
+          onClose={() => setIsFreezing(false)}
+          onSaved={() => {
+            setIsFreezing(false);
+            // Tell the billing card first; this page's own message is set after.
+            notifyMemberChanged(member.id);
+            onChanged(t("member.frozen"));
+          }}
+        />
+      )}
       {isEditing && (
         <EditDialog
           member={member}
@@ -332,6 +368,76 @@ function EditDialog({
         <div className="row">
           <Button type="submit" variant="primary" disabled={isBusy}>
             {isBusy ? t("common.saving") : t("common.save")}
+          </Button>
+          <Button onClick={onClose}>{t("common.cancel")}</Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** MEM-7: the owner freezes the paid period; the end date moves by the days. */
+function FreezeDialog({
+  member,
+  onClose,
+  onSaved,
+}: {
+  member: Member;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [startsOn, setStartsOn] = useState(todayIso());
+  const [days, setDays] = useState("7");
+  const [reason, setReason] = useState("");
+  const { isBusy, error, run } = useFormAction();
+  const dayCount = Number(days);
+
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    const done = await run(async () =>
+      unwrap(
+        await api.POST("/api/v1/members/{member_id}/freeze", {
+          params: { path: { member_id: member.id } },
+          body: { starts_on: startsOn, days: dayCount, reason: reason || null },
+        }),
+      ),
+    );
+    if (done) onSaved();
+  }
+
+  return (
+    <Dialog open onClose={onClose} title={t("member.freeze_title", { name: member.name })}>
+      <form onSubmit={save} className="stack" noValidate>
+        <FormError error={error} />
+        <div className="grid-2">
+          <TextField
+            label={t("member.freeze_from")}
+            type="date"
+            value={startsOn}
+            onChange={(e) => setStartsOn(e.target.value)}
+            required
+          />
+          <TextField
+            label={t("member.freeze_days")}
+            type="number"
+            min={1}
+            value={days}
+            onChange={(e) => setDays(e.target.value)}
+            required
+          />
+        </div>
+        <TextField
+          label={t("member.freeze_reason")}
+          hint={t("settings.optional")}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+        />
+        {dayCount > 0 && member.current_period && (
+          <p className="muted small">{t("member.freeze_moves", { days: dayCount })}</p>
+        )}
+        <div className="row">
+          <Button type="submit" variant="primary" disabled={isBusy || !(dayCount > 0)}>
+            {isBusy ? t("common.saving") : t("member.freeze_save")}
           </Button>
           <Button onClick={onClose}>{t("common.cancel")}</Button>
         </div>

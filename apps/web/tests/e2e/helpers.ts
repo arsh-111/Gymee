@@ -127,6 +127,8 @@ export async function acceptInvitation(
   await page.getByLabel("Code").fill(await latestCode(page.request, mobile, before));
   if (password) await page.getByLabel("Choose a password").fill(password);
   await page.getByRole("button", { name: "Accept and sign in" }).click();
+  // Accepting hashes a password and starts a session, which can take a few seconds.
+  await page.waitForURL((url) => !url.pathname.startsWith("/invite"), { timeout: 15_000 });
 }
 
 /** The platform administrator registers a fresh gym; returns its owner's details. */

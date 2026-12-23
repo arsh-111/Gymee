@@ -171,3 +171,36 @@ def add_member(
     assert response.status_code == 201, response.text
     result: dict[str, object] = response.json()
     return result
+
+
+def today_iso() -> str:
+    from app.core.clock import clock
+
+    return clock.today_in("Asia/Kolkata").isoformat()
+
+
+def pay(
+    world: GymWorld,
+    member_id: object,
+    amount_paise: int = 250_000,
+    *,
+    as_owner: bool = False,
+    key: str | None = None,
+    expect: int = 201,
+    **extra: object,
+) -> dict[str, object]:
+    """Record a payment through the API, as front desk unless `as_owner`."""
+    import uuid
+
+    body = {
+        "member_id": str(member_id),
+        "amount_paise": amount_paise,
+        "method": "cash",
+        "paid_on": today_iso(),
+        **extra,
+    }
+    c = client(world.owner_id if as_owner else world.front_desk_id)
+    response = c.post("/api/v1/payments", json=body, headers={"Idempotency-Key": key or str(uuid.uuid4())})
+    assert response.status_code == expect, response.text
+    result: dict[str, object] = response.json()
+    return result

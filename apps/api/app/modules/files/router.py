@@ -3,6 +3,7 @@
 Only used with the local fake storage; S3 links point at the bucket directly.
 """
 
+import mimetypes
 from typing import Annotated
 
 from fastapi import APIRouter, Query
@@ -23,4 +24,5 @@ def read_file(key: str, expires: Annotated[int, Query()], signature: Annotated[s
     if data is None:
         raise not_found("file")
     # Private: browsers may keep it for the link's life, shared caches never.
-    return Response(data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=600"})
+    media_type = mimetypes.guess_type(key)[0] or "application/octet-stream"
+    return Response(data, media_type=media_type, headers={"Cache-Control": "private, max-age=600"})

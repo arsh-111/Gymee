@@ -58,6 +58,7 @@ class PeriodOut(BaseModel):
     balance_paise: int
     balance_due_on: date | None
     source: str
+    is_cancelled: bool
     days_left: int
 
 
@@ -138,3 +139,9 @@ class OwnProfile(BaseModel):
 
 class InvitationSent(BaseModel):
     is_sent: bool
+
+
+class FreezeIn(BaseModel):
+    starts_on: date
+    days: int = Field(ge=1)
+    reason: str | None = Field(default=None, max_length=300)

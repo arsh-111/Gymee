@@ -73,6 +73,17 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/api/v1/members/{member_id}/invitation"): STAFF,
     ("GET", "/api/v1/me/member-profile"): ("member",),
     ("PUT", "/api/v1/me/member-profile"): ("member",),
+    ("POST", "/api/v1/members/{member_id}/freeze"): ("owner",),
+    ("GET", "/api/v1/members/{member_id}/payments"): STAFF,
+    ("GET", "/api/v1/members/{member_id}/payment-quote"): STAFF,
+    ("POST", "/api/v1/payments"): STAFF,
+    ("GET", "/api/v1/payments"): STAFF,
+    ("GET", "/api/v1/payments/export"): ("owner",),
+    ("GET", "/api/v1/payments/{payment_id}"): STAFF,
+    ("POST", "/api/v1/payments/{payment_id}/void"): ("owner",),
+    ("POST", "/api/v1/payments/{payment_id}/refund"): ("owner",),
+    ("GET", "/api/v1/invoices/{invoice_id}/pdf"): STAFF,
+    ("GET", "/api/v1/me/invoices/{invoice_id}/pdf"): ("member",),
     # Signed link, checked by signature; a link names one gym's file and expires.
     ("GET", "/api/v1/files/{key}"): PUBLIC,
 }

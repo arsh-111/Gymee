@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     S3_ACCESS_KEY: str = "sample-access-key"
     S3_SECRET_KEY: str = "sample-secret-key"  # noqa: S105
 
+    # Billing limits (rule 5: limits are settings, never numbers in the code).
+    GST_RATE_PERCENT: int = 18
+    FREEZE_MAX_DAYS: int = 90
+    RECEIPT_LINK_DAYS: int = 30
+
     MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
     DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
     WHATSAPP_PHONE_NUMBER_ID: str = ""
