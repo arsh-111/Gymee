@@ -69,6 +69,261 @@
         "title": "Approved",
         "type": "object"
       },
+      "Bar": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "enum": [
+                  "feet",
+                  "l_foot",
+                  "r_foot",
+                  "hands",
+                  "pelvis",
+                  "chest",
+                  "head"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "kind": {
+            "const": "bar",
+            "title": "Kind",
+            "type": "string"
+          },
+          "length": {
+            "anyOf": [
+              {
+                "maximum": 2.4,
+                "minimum": 0.3,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "posts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posts"
+          },
+          "rot": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rot"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "Bar",
+        "type": "object"
+      },
+      "Bench": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "enum": [
+                  "feet",
+                  "l_foot",
+                  "r_foot",
+                  "hands",
+                  "pelvis",
+                  "chest",
+                  "head"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "incline": {
+            "anyOf": [
+              {
+                "maximum": 90.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incline"
+          },
+          "kind": {
+            "const": "bench",
+            "title": "Kind",
+            "type": "string"
+          },
+          "length": {
+            "anyOf": [
+              {
+                "maximum": 2.0,
+                "minimum": 0.4,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "rot": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rot"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "Bench",
+        "type": "object"
+      },
       "Body_check_import_api_v1_members_import_check_post": {
         "properties": {
           "file": {
@@ -114,6 +369,112 @@
         "title": "Body_upload_photo_api_v1_members__member_id__photo_post",
         "type": "object"
       },
+      "Box": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "enum": [
+                  "feet",
+                  "l_foot",
+                  "r_foot",
+                  "hands",
+                  "pelvis",
+                  "chest",
+                  "head"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "kind": {
+            "const": "box",
+            "title": "Kind",
+            "type": "string"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "rot": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rot"
+          },
+          "size": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Size",
+            "type": "array"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "required": [
+          "kind",
+          "size"
+        ],
+        "title": "Box",
+        "type": "object"
+      },
       "BusyTimes": {
         "properties": {
           "counts": {
@@ -136,6 +497,35 @@
           "counts"
         ],
         "title": "BusyTimes",
+        "type": "object"
+      },
+      "Cable": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "kind": {
+            "const": "cable",
+            "title": "Kind",
+            "type": "string"
+          },
+          "to": {
+            "enum": [
+              "hands",
+              "r_hand",
+              "l_hand"
+            ],
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "from",
+          "to"
+        ],
+        "title": "Cable",
         "type": "object"
       },
       "CallList": {
@@ -367,42 +757,6 @@
           "is_given"
         ],
         "title": "ConsentIn",
-        "type": "object"
-      },
-      "CorrectionIn": {
-        "properties": {
-          "action": {
-            "enum": [
-              "remove",
-              "move"
-            ],
-            "title": "Action",
-            "type": "string"
-          },
-          "reason": {
-            "maxLength": 300,
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          },
-          "started_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Started At"
-          }
-        },
-        "required": [
-          "action",
-          "reason"
-        ],
-        "title": "CorrectionIn",
         "type": "object"
       },
       "Dashboard": {
@@ -811,6 +1165,478 @@
         "title": "Done",
         "type": "object"
       },
+      "DoneOfPlanned": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "planned"
+        ],
+        "title": "DoneOfPlanned",
+        "type": "object"
+      },
+      "ExerciseContent": {
+        "additionalProperties": false,
+        "description": "Everything a person sees about one exercise (EXL-2 to EXL-4, EXL-11).",
+        "properties": {
+          "avoid": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 3,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Avoid",
+            "type": "array"
+          },
+          "body_part": {
+            "enum": [
+              "chest",
+              "back",
+              "shoulders",
+              "arms",
+              "legs",
+              "core",
+              "cardio"
+            ],
+            "title": "Body Part",
+            "type": "string"
+          },
+          "equipment": {
+            "items": {
+              "enum": [
+                "bodyweight",
+                "barbell",
+                "dumbbell",
+                "kettlebell",
+                "bench",
+                "cable",
+                "machine",
+                "pullup_bar",
+                "mat",
+                "box"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Equipment",
+            "type": "array"
+          },
+          "feel": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Feel",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "movement": {
+            "$ref": "#/components/schemas/Movement"
+          },
+          "muscles_helper": {
+            "items": {
+              "enum": [
+                "chest",
+                "front_delts",
+                "side_delts",
+                "rear_delts",
+                "biceps",
+                "triceps",
+                "forearms",
+                "traps",
+                "upper_back",
+                "lats",
+                "lower_back",
+                "abs",
+                "obliques",
+                "glutes",
+                "hip_flexors",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Muscles Helper",
+            "type": "array"
+          },
+          "muscles_main": {
+            "items": {
+              "enum": [
+                "chest",
+                "front_delts",
+                "side_delts",
+                "rear_delts",
+                "biceps",
+                "triceps",
+                "forearms",
+                "traps",
+                "upper_back",
+                "lats",
+                "lower_back",
+                "abs",
+                "obliques",
+                "glutes",
+                "hip_flexors",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Muscles Main",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "pattern": {
+            "enum": [
+              "squat",
+              "hinge",
+              "lunge",
+              "leg_isolation",
+              "calves",
+              "glutes",
+              "horizontal_push",
+              "vertical_push",
+              "chest_fly",
+              "horizontal_pull",
+              "vertical_pull",
+              "shoulder_raise",
+              "shrug",
+              "biceps",
+              "triceps",
+              "core_flexion",
+              "core_stability",
+              "core_rotation",
+              "cardio"
+            ],
+            "title": "Pattern",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "maxLength": 200,
+              "minLength": 3,
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Steps",
+            "type": "array"
+          },
+          "stresses": {
+            "items": {
+              "enum": [
+                "knee",
+                "shoulder",
+                "lower_back"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Stresses",
+            "type": "array"
+          },
+          "unit": {
+            "default": "reps",
+            "enum": [
+              "reps",
+              "seconds"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "watch_part": {
+            "enum": [
+              "lower_back",
+              "upper_back",
+              "neck",
+              "shoulders",
+              "elbows",
+              "wrists",
+              "hips",
+              "knees",
+              "ankles",
+              "core"
+            ],
+            "title": "Watch Part",
+            "type": "string"
+          },
+          "watch_text": {
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Watch Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "body_part",
+          "pattern",
+          "level",
+          "equipment",
+          "muscles_main",
+          "muscles_helper",
+          "stresses",
+          "steps",
+          "feel",
+          "avoid",
+          "watch_part",
+          "watch_text",
+          "movement"
+        ],
+        "title": "ExerciseContent",
+        "type": "object"
+      },
+      "ExerciseDetail": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/ExerciseContent"
+          },
+          "similar": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSummary"
+            },
+            "title": "Similar",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "version",
+          "content",
+          "similar"
+        ],
+        "title": "ExerciseDetail",
+        "type": "object"
+      },
+      "ExerciseProgress": {
+        "properties": {
+          "best": {
+            "$ref": "#/components/schemas/SetNumbers"
+          },
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "last_on": {
+            "format": "date",
+            "title": "Last On",
+            "type": "string"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/SetNumbers"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exercise",
+          "name",
+          "sessions",
+          "best",
+          "latest",
+          "last_on"
+        ],
+        "title": "ExerciseProgress",
+        "type": "object"
+      },
+      "ExerciseSummary": {
+        "properties": {
+          "body_part": {
+            "enum": [
+              "chest",
+              "back",
+              "shoulders",
+              "arms",
+              "legs",
+              "core",
+              "cardio"
+            ],
+            "title": "Body Part",
+            "type": "string"
+          },
+          "equipment": {
+            "items": {
+              "enum": [
+                "bodyweight",
+                "barbell",
+                "dumbbell",
+                "kettlebell",
+                "bench",
+                "cable",
+                "machine",
+                "pullup_bar",
+                "mat",
+                "box"
+              ],
+              "type": "string"
+            },
+            "title": "Equipment",
+            "type": "array"
+          },
+          "level": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "muscles_helper": {
+            "items": {
+              "enum": [
+                "chest",
+                "front_delts",
+                "side_delts",
+                "rear_delts",
+                "biceps",
+                "triceps",
+                "forearms",
+                "traps",
+                "upper_back",
+                "lats",
+                "lower_back",
+                "abs",
+                "obliques",
+                "glutes",
+                "hip_flexors",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ],
+              "type": "string"
+            },
+            "title": "Muscles Helper",
+            "type": "array"
+          },
+          "muscles_main": {
+            "items": {
+              "enum": [
+                "chest",
+                "front_delts",
+                "side_delts",
+                "rear_delts",
+                "biceps",
+                "triceps",
+                "forearms",
+                "traps",
+                "upper_back",
+                "lats",
+                "lower_back",
+                "abs",
+                "obliques",
+                "glutes",
+                "hip_flexors",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ],
+              "type": "string"
+            },
+            "title": "Muscles Main",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pattern": {
+            "enum": [
+              "squat",
+              "hinge",
+              "lunge",
+              "leg_isolation",
+              "calves",
+              "glutes",
+              "horizontal_push",
+              "vertical_push",
+              "chest_fly",
+              "horizontal_pull",
+              "vertical_pull",
+              "shoulder_raise",
+              "shrug",
+              "biceps",
+              "triceps",
+              "core_flexion",
+              "core_stability",
+              "core_rotation",
+              "cardio"
+            ],
+            "title": "Pattern",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "reps",
+              "seconds"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "body_part",
+          "pattern",
+          "level",
+          "equipment",
+          "unit",
+          "muscles_main",
+          "muscles_helper"
+        ],
+        "title": "ExerciseSummary",
+        "type": "object"
+      },
       "FitnessProfileIn": {
         "properties": {
           "conditions": {
@@ -996,6 +1822,34 @@
         "title": "FlaggedScanOut",
         "type": "object"
       },
+      "Floor": {
+        "additionalProperties": false,
+        "description": "Points kept on a surface by tipping the body about the locked point (push-up toes).",
+        "properties": {
+          "points": {
+            "enum": [
+              "feet",
+              "knees",
+              "upper_back",
+              "hands"
+            ],
+            "title": "Points",
+            "type": "string"
+          },
+          "y": {
+            "default": 0.0,
+            "maximum": 1.5,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "title": "Floor",
+        "type": "object"
+      },
       "FreezeIn": {
         "properties": {
           "days": {
@@ -1069,6 +1923,21 @@
           "reason"
         ],
         "title": "FreezeOut",
+        "type": "object"
+      },
+      "FromTemplateIn": {
+        "properties": {
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9-]+$",
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "title": "FromTemplateIn",
         "type": "object"
       },
       "GymMembership": {
@@ -1628,6 +2497,112 @@
         "title": "HealthConsentIn",
         "type": "object"
       },
+      "HeldBarbell": {
+        "additionalProperties": false,
+        "properties": {
+          "hold": {
+            "enum": [
+              "hands",
+              "back",
+              "front"
+            ],
+            "title": "Hold",
+            "type": "string"
+          },
+          "kind": {
+            "const": "barbell",
+            "title": "Kind",
+            "type": "string"
+          },
+          "length": {
+            "anyOf": [
+              {
+                "maximum": 2.4,
+                "minimum": 0.8,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length"
+          }
+        },
+        "required": [
+          "kind",
+          "hold"
+        ],
+        "title": "HeldBarbell",
+        "type": "object"
+      },
+      "HeldDumbbell": {
+        "additionalProperties": false,
+        "properties": {
+          "hold": {
+            "enum": [
+              "chest",
+              "r_hand",
+              "l_hand",
+              "hands"
+            ],
+            "title": "Hold",
+            "type": "string"
+          },
+          "kind": {
+            "const": "dumbbell",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "hold"
+        ],
+        "title": "HeldDumbbell",
+        "type": "object"
+      },
+      "HeldDumbbells": {
+        "additionalProperties": false,
+        "properties": {
+          "hold": {
+            "const": "hands",
+            "title": "Hold",
+            "type": "string"
+          },
+          "kind": {
+            "const": "dumbbells",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "hold"
+        ],
+        "title": "HeldDumbbells",
+        "type": "object"
+      },
+      "HeldKettlebell": {
+        "additionalProperties": false,
+        "properties": {
+          "hold": {
+            "const": "hands",
+            "title": "Hold",
+            "type": "string"
+          },
+          "kind": {
+            "const": "kettlebell",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "hold"
+        ],
+        "title": "HeldKettlebell",
+        "type": "object"
+      },
       "ImportCheck": {
         "properties": {
           "errors": {
@@ -1960,6 +2935,59 @@
         "title": "JoinResult",
         "type": "object"
       },
+      "Key": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "At",
+            "type": "number"
+          },
+          "lift": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lift"
+          },
+          "pose": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Pose",
+            "type": "object"
+          },
+          "root": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RootPose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "pose"
+        ],
+        "title": "Key",
+        "type": "object"
+      },
       "LastCall": {
         "properties": {
           "called_by_name": {
@@ -1996,6 +3024,38 @@
         "title": "LastCall",
         "type": "object"
       },
+      "LibraryChange": {
+        "properties": {
+          "is_correction": {
+            "title": "Is Correction",
+            "type": "boolean"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "status",
+          "is_correction",
+          "version"
+        ],
+        "title": "LibraryChange",
+        "type": "object"
+      },
       "LocationResult": {
         "properties": {
           "result": {
@@ -2027,6 +3087,161 @@
           "visit"
         ],
         "title": "LocationResult",
+        "type": "object"
+      },
+      "LogIn": {
+        "properties": {
+          "day_name": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Name"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "performed_on": {
+            "format": "date",
+            "title": "Performed On",
+            "type": "string"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/LogSet"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Sets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "performed_on",
+          "sets"
+        ],
+        "title": "LogIn",
+        "type": "object"
+      },
+      "LogOut": {
+        "properties": {
+          "day_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Name"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "performed_on": {
+            "format": "date",
+            "title": "Performed On",
+            "type": "string"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/LogSet"
+            },
+            "title": "Sets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "performed_on",
+          "day_name",
+          "sets",
+          "finished_at"
+        ],
+        "title": "LogOut",
+        "type": "object"
+      },
+      "LogSet": {
+        "properties": {
+          "exercise": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9-]+$",
+            "title": "Exercise",
+            "type": "string"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "required": [
+          "exercise"
+        ],
+        "title": "LogSet",
         "type": "object"
       },
       "LoginResult": {
@@ -2076,6 +3291,21 @@
           "visit"
         ],
         "title": "ManualResult",
+        "type": "object"
+      },
+      "Mat": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "mat",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "Mat",
         "type": "object"
       },
       "Me": {
@@ -2159,6 +3389,182 @@
           "features"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "MeasurementIn": {
+        "properties": {
+          "arm_mm": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm Mm"
+          },
+          "chest_mm": {
+            "anyOf": [
+              {
+                "maximum": 2500.0,
+                "minimum": 300.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chest Mm"
+          },
+          "hips_mm": {
+            "anyOf": [
+              {
+                "maximum": 2500.0,
+                "minimum": 300.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hips Mm"
+          },
+          "thigh_mm": {
+            "anyOf": [
+              {
+                "maximum": 1500.0,
+                "minimum": 200.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thigh Mm"
+          },
+          "waist_mm": {
+            "anyOf": [
+              {
+                "maximum": 2500.0,
+                "minimum": 300.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waist Mm"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "maximum": 400000.0,
+                "minimum": 20000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "title": "MeasurementIn",
+        "type": "object"
+      },
+      "MeasurementOut": {
+        "properties": {
+          "arm_mm": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm Mm"
+          },
+          "chest_mm": {
+            "anyOf": [
+              {
+                "maximum": 2500.0,
+                "minimum": 300.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chest Mm"
+          },
+          "hips_mm": {
+            "anyOf": [
+              {
+                "maximum": 2500.0,
+                "minimum": 300.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hips Mm"
+          },
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "thigh_mm": {
+            "anyOf": [
+              {
+                "maximum": 1500.0,
+                "minimum": 200.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thigh Mm"
+          },
+          "waist_mm": {
+            "anyOf": [
+              {
+                "maximum": 2500.0,
+                "minimum": 300.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waist Mm"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "maximum": 400000.0,
+                "minimum": 20000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "required": [
+          "measured_on"
+        ],
+        "title": "MeasurementOut",
         "type": "object"
       },
       "MemberEdit": {
@@ -2797,6 +4203,202 @@
         "title": "MessageOut",
         "type": "object"
       },
+      "Movement": {
+        "additionalProperties": false,
+        "properties": {
+          "floor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Floor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ground": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 0.0,
+            "title": "Ground"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/Key"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Keys",
+            "type": "array"
+          },
+          "lock": {
+            "default": "feet",
+            "enum": [
+              "feet",
+              "l_foot",
+              "hands",
+              "pelvis",
+              "none"
+            ],
+            "title": "Lock",
+            "type": "string"
+          },
+          "props": {
+            "default": [],
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "bar": "#/components/schemas/Bar",
+                  "barbell": "#/components/schemas/HeldBarbell",
+                  "bench": "#/components/schemas/Bench",
+                  "box": "#/components/schemas/Box",
+                  "cable": "#/components/schemas/Cable",
+                  "dumbbell": "#/components/schemas/HeldDumbbell",
+                  "dumbbells": "#/components/schemas/HeldDumbbells",
+                  "kettlebell": "#/components/schemas/HeldKettlebell",
+                  "mat": "#/components/schemas/Mat",
+                  "pad": "#/components/schemas/Pad"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/HeldBarbell"
+                },
+                {
+                  "$ref": "#/components/schemas/HeldDumbbells"
+                },
+                {
+                  "$ref": "#/components/schemas/HeldDumbbell"
+                },
+                {
+                  "$ref": "#/components/schemas/HeldKettlebell"
+                },
+                {
+                  "$ref": "#/components/schemas/Bench"
+                },
+                {
+                  "$ref": "#/components/schemas/Box"
+                },
+                {
+                  "$ref": "#/components/schemas/Bar"
+                },
+                {
+                  "$ref": "#/components/schemas/Cable"
+                },
+                {
+                  "$ref": "#/components/schemas/Mat"
+                },
+                {
+                  "$ref": "#/components/schemas/Pad"
+                }
+              ]
+            },
+            "title": "Props",
+            "type": "array"
+          },
+          "root": {
+            "$ref": "#/components/schemas/Root",
+            "default": {
+              "pos": [
+                0.0,
+                0.95,
+                0.0
+              ],
+              "rot": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "squeeze_at": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 0.5,
+            "title": "Squeeze At"
+          },
+          "tempo_s": {
+            "default": 3.0,
+            "maximum": 12.0,
+            "minimum": 0.5,
+            "title": "Tempo S",
+            "type": "number"
+          },
+          "view": {
+            "default": [
+              35.0,
+              10.0
+            ],
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "View",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "Movement",
+        "type": "object"
+      },
+      "NextStep": {
+        "description": "Part A step 5: the small increase to try next time.",
+        "properties": {
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "title": "NextStep",
+        "type": "object"
+      },
       "NotVisited": {
         "properties": {
           "id": {
@@ -3332,6 +4934,42 @@
         "title": "OwnVisits",
         "type": "object"
       },
+      "Pad": {
+        "additionalProperties": false,
+        "properties": {
+          "follow": {
+            "enum": [
+              "shins",
+              "calves",
+              "feet",
+              "thighs"
+            ],
+            "title": "Follow",
+            "type": "string"
+          },
+          "kind": {
+            "const": "pad",
+            "title": "Kind",
+            "type": "string"
+          },
+          "size": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Size",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "follow",
+          "size"
+        ],
+        "title": "Pad",
+        "type": "object"
+      },
       "PasswordLogin": {
         "properties": {
           "mobile": {
@@ -3783,6 +5421,94 @@
         "title": "PeriodOut",
         "type": "object"
       },
+      "Place": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "enum": [
+                  "feet",
+                  "l_foot",
+                  "r_foot",
+                  "hands",
+                  "pelvis",
+                  "chest",
+                  "head"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "rot": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rot"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "title": "Place",
+        "type": "object"
+      },
       "PlanChange": {
         "properties": {
           "changed_at": {
@@ -4224,6 +5950,140 @@
         "title": "RefundIn",
         "type": "object"
       },
+      "ReviewExercise": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/ExerciseContent"
+          },
+          "is_correction": {
+            "title": "Is Correction",
+            "type": "boolean"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "slug",
+          "status",
+          "is_correction",
+          "version",
+          "content"
+        ],
+        "title": "ReviewExercise",
+        "type": "object"
+      },
+      "ReviewList": {
+        "properties": {
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewExercise"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateOut"
+            },
+            "title": "Templates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercises",
+          "templates"
+        ],
+        "title": "ReviewList",
+        "type": "object"
+      },
+      "Root": {
+        "additionalProperties": false,
+        "properties": {
+          "pos": {
+            "default": [
+              0.0,
+              0.95,
+              0.0
+            ],
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Pos",
+            "type": "array"
+          },
+          "rot": {
+            "default": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Rot",
+            "type": "array"
+          }
+        },
+        "title": "Root",
+        "type": "object"
+      },
+      "RootPose": {
+        "additionalProperties": false,
+        "properties": {
+          "pos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "rot": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rot"
+          }
+        },
+        "title": "RootPose",
+        "type": "object"
+      },
       "ScanAnswer": {
         "properties": {
           "flag": {
@@ -4258,6 +6118,277 @@
           "flag"
         ],
         "title": "ScanAnswer",
+        "type": "object"
+      },
+      "ScheduleDayIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleItemIn"
+            },
+            "maxItems": 15,
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ],
+        "title": "ScheduleDayIn",
+        "type": "object"
+      },
+      "ScheduleDayOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ],
+        "title": "ScheduleDayOut",
+        "type": "object"
+      },
+      "ScheduleIn": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDayIn"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
+          "is_own": {
+            "default": false,
+            "title": "Is Own",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "days",
+          "version"
+        ],
+        "title": "ScheduleIn",
+        "type": "object"
+      },
+      "ScheduleItemIn": {
+        "properties": {
+          "exercise": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9-]+$",
+            "title": "Exercise",
+            "type": "string"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "rest_s": {
+            "default": 60,
+            "maximum": 600.0,
+            "minimum": 0.0,
+            "title": "Rest S",
+            "type": "integer"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 600.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exercise",
+          "sets"
+        ],
+        "title": "ScheduleItemIn",
+        "type": "object"
+      },
+      "ScheduleItemOut": {
+        "properties": {
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "last": {
+            "items": {
+              "$ref": "#/components/schemas/LogSet"
+            },
+            "title": "Last",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "rest_s": {
+            "title": "Rest S",
+            "type": "integer"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "title": "Sets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exercise",
+          "name",
+          "sets",
+          "reps",
+          "seconds",
+          "rest_s",
+          "next",
+          "last"
+        ],
+        "title": "ScheduleItemOut",
+        "type": "object"
+      },
+      "ScheduleOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "easier_week": {
+            "title": "Easier Week",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "suggested",
+              "template",
+              "own"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "version",
+          "easier_week",
+          "days"
+        ],
+        "title": "ScheduleOut",
+        "type": "object"
+      },
+      "SetNumbers": {
+        "properties": {
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "weight_g": {
+            "title": "Weight G",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weight_g",
+          "reps",
+          "seconds"
+        ],
+        "title": "SetNumbers",
         "type": "object"
       },
       "SetupChecklist": {
@@ -4467,6 +6598,57 @@
         "title": "StaffMember",
         "type": "object"
       },
+      "StatsOut": {
+        "properties": {
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseProgress"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "month": {
+            "$ref": "#/components/schemas/DoneOfPlanned"
+          },
+          "muscle_days": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Muscle Days",
+            "type": "object"
+          },
+          "streak_weeks": {
+            "title": "Streak Weeks",
+            "type": "integer"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "week": {
+            "$ref": "#/components/schemas/DoneOfPlanned"
+          },
+          "weight": {
+            "items": {
+              "$ref": "#/components/schemas/WeightPoint"
+            },
+            "title": "Weight",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "week",
+          "month",
+          "streak_weeks",
+          "exercises",
+          "muscle_days",
+          "weight"
+        ],
+        "title": "StatsOut",
+        "type": "object"
+      },
       "SuspendRequest": {
         "properties": {
           "reason": {
@@ -4621,6 +6803,111 @@
           "clock_offset_ms"
         ],
         "title": "SyncScansOut",
+        "type": "object"
+      },
+      "TemplateDay": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "enum": [
+                "squat",
+                "hinge",
+                "lunge",
+                "leg_isolation",
+                "calves",
+                "glutes",
+                "horizontal_push",
+                "vertical_push",
+                "chest_fly",
+                "horizontal_pull",
+                "vertical_pull",
+                "shoulder_raise",
+                "shrug",
+                "biceps",
+                "triceps",
+                "core_flexion",
+                "core_stability",
+                "core_rotation",
+                "cardio"
+              ],
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 2,
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "slots"
+        ],
+        "title": "TemplateDay",
+        "type": "object"
+      },
+      "TemplateOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "days_per_week": {
+            "title": "Days Per Week",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "experience": {
+            "items": {
+              "enum": [
+                "new",
+                "under_a_year",
+                "over_a_year"
+              ],
+              "type": "string"
+            },
+            "title": "Experience",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "status",
+          "name",
+          "description",
+          "days_per_week",
+          "experience",
+          "days"
+        ],
+        "title": "TemplateOut",
         "type": "object"
       },
       "ValidationError": {
@@ -4780,6 +7067,61 @@
         "title": "VoidIn",
         "type": "object"
       },
+      "WeightPoint": {
+        "properties": {
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "weight_g": {
+            "title": "Weight G",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "measured_on",
+          "weight_g"
+        ],
+        "title": "WeightPoint",
+        "type": "object"
+      },
+      "app__modules__attendance__schemas__CorrectionIn": {
+        "properties": {
+          "action": {
+            "enum": [
+              "remove",
+              "move"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ],
+        "title": "CorrectionIn",
+        "type": "object"
+      },
       "app__modules__attendance__schemas__LocationIn": {
         "properties": {
           "accuracy_m": {
@@ -4848,6 +7190,18 @@
           "longitude"
         ],
         "title": "LocationIn",
+        "type": "object"
+      },
+      "app__modules__training__schemas__CorrectionIn": {
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/ExerciseContent"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "CorrectionIn",
         "type": "object"
       }
     }
@@ -5292,6 +7646,196 @@
         "summary": "Dev Inbox",
         "tags": [
           "development"
+        ]
+      }
+    },
+    "/api/v1/exercises": {
+      "get": {
+        "description": "EXL-1, EXL-12: approved exercises only, filtered and searched by name.",
+        "operationId": "list_exercises_api_v1_exercises_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "body_part",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "chest",
+                    "back",
+                    "shoulders",
+                    "arms",
+                    "legs",
+                    "core",
+                    "cardio"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Body Part"
+            }
+          },
+          {
+            "in": "query",
+            "name": "muscle",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "chest",
+                    "front_delts",
+                    "side_delts",
+                    "rear_delts",
+                    "biceps",
+                    "triceps",
+                    "forearms",
+                    "traps",
+                    "upper_back",
+                    "lats",
+                    "lower_back",
+                    "abs",
+                    "obliques",
+                    "glutes",
+                    "hip_flexors",
+                    "quads",
+                    "hamstrings",
+                    "adductors",
+                    "calves"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Muscle"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equipment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "bodyweight",
+                    "barbell",
+                    "dumbbell",
+                    "kettlebell",
+                    "bench",
+                    "cable",
+                    "machine",
+                    "pullup_bar",
+                    "mat",
+                    "box"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Equipment"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseSummary"
+                  },
+                  "title": "Response List Exercises Api V1 Exercises Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Exercises",
+        "tags": [
+          "exercises"
+        ]
+      }
+    },
+    "/api/v1/exercises/{slug}": {
+      "get": {
+        "description": "EXL-2 to EXL-4, EXL-11: one approved exercise with its movement and similar ones.",
+        "operationId": "read_exercise_api_v1_exercises__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9-]+$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Exercise",
+        "tags": [
+          "exercises"
         ]
       }
     },
@@ -8210,6 +10754,61 @@
         ]
       }
     },
+    "/api/v1/platform/exercises/{slug}": {
+      "put": {
+        "description": "EXL-9: add or correct an exercise; it waits for a trainer before anyone sees it.",
+        "operationId": "correct_exercise_api_v1_platform_exercises__slug__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9-]+$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__training__schemas__CorrectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correct Exercise",
+        "tags": [
+          "exercises"
+        ]
+      }
+    },
     "/api/v1/platform/gyms": {
       "get": {
         "operationId": "list_gyms_api_v1_platform_gyms_get",
@@ -8410,6 +11009,117 @@
         "summary": "Suspend Gym",
         "tags": [
           "platform"
+        ]
+      }
+    },
+    "/api/v1/review/exercises/{slug}/approve": {
+      "post": {
+        "description": "EXL-8, rule 7: only a qualified trainer makes an exercise visible.",
+        "operationId": "approve_exercise_api_v1_review_exercises__slug__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9-]+$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryChange"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Exercise",
+        "tags": [
+          "exercises"
+        ]
+      }
+    },
+    "/api/v1/review/library": {
+      "get": {
+        "description": "EXL-8: what waits for a trainer's approval.",
+        "operationId": "review_library_api_v1_review_library_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Review Library",
+        "tags": [
+          "exercises"
+        ]
+      }
+    },
+    "/api/v1/review/templates/{slug}/approve": {
+      "post": {
+        "operationId": "approve_template_api_v1_review_templates__slug__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9-]+$",
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Template",
+        "tags": [
+          "exercises"
         ]
       }
     },
@@ -8617,6 +11327,165 @@
         ]
       }
     },
+    "/api/v1/training/logs": {
+      "get": {
+        "description": "USR-12: the latest workouts, newest first.",
+        "operationId": "list_logs_api_v1_training_logs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LogOut"
+                  },
+                  "title": "Response List Logs Api V1 Training Logs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Logs",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/logs/{log_id}": {
+      "put": {
+        "description": "USR-12: store a workout under the id the phone made; sending it again changes nothing.",
+        "operationId": "save_log_api_v1_training_logs__log_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "log_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Log",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/measurements": {
+      "get": {
+        "operationId": "list_measurements_api_v1_training_measurements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MeasurementOut"
+                  },
+                  "title": "Response List Measurements Api V1 Training Measurements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Measurements",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/measurements/{measured_on}": {
+      "put": {
+        "description": "APP-4: weight and measurements for one day; saving the day again replaces it.",
+        "operationId": "save_measurement_api_v1_training_measurements__measured_on__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "measured_on",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Measured On",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeasurementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasurementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Measurement",
+        "tags": [
+          "training"
+        ]
+      }
+    },
     "/api/v1/training/profile": {
       "get": {
         "description": "USR-10: the five answers, or null before they are given. The person's own only.",
@@ -8681,6 +11550,188 @@
           }
         },
         "summary": "Save Profile",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/schedule": {
+      "get": {
+        "description": "USR-11: the person's schedule with next-step hints, or null before they have one.",
+        "operationId": "read_schedule_api_v1_training_schedule_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ScheduleOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Schedule Api V1 Training Schedule Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Schedule",
+        "tags": [
+          "training"
+        ]
+      },
+      "put": {
+        "description": "USR-11: save the person's own changes; 409 stale if it changed elsewhere.",
+        "operationId": "save_schedule_api_v1_training_schedule_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Schedule",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/schedule/from-template": {
+      "post": {
+        "description": "APP-7: fill a ready-made plan for this person, replacing the current schedule.",
+        "operationId": "schedule_from_template_api_v1_training_schedule_from_template_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FromTemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Schedule From Template",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/schedule/suggest": {
+      "post": {
+        "description": "USR-10: a schedule from the five answers, replacing the current one.",
+        "operationId": "suggest_schedule_api_v1_training_schedule_suggest_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Suggest Schedule",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/stats": {
+      "get": {
+        "description": "USR-13: workouts done of planned, streak, progress and weight trend.",
+        "operationId": "read_stats_api_v1_training_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Stats",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/templates": {
+      "get": {
+        "description": "APP-7: reviewed ready-made weekly plans.",
+        "operationId": "list_templates_api_v1_training_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateOut"
+                  },
+                  "title": "Response List Templates Api V1 Training Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Templates",
         "tags": [
           "training"
         ]
@@ -8816,7 +11867,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CorrectionIn"
+                "$ref": "#/components/schemas/app__modules__attendance__schemas__CorrectionIn"
               }
             }
           },

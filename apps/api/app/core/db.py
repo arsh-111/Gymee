@@ -17,7 +17,8 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.settings import get_settings
 
-Scope = Literal["", "worker", "platform", "device"]
+# reviewer: a qualified trainer approving library exercises (EXL-8); reads waiting ones.
+Scope = Literal["", "worker", "platform", "device", "reviewer"]
 
 
 class Base(DeclarativeBase):

@@ -22,6 +22,7 @@ Created in phase 0. Keep this list true. Run make from a POSIX shell (Git Bash o
 | `make migrate` / `make migration name="add plan version"` | Apply or create a database change |
 | `make seed` | Sample gym, people and exercises. Development only |
 | `make client` | Regenerate the TypeScript client from the API |
+| `make figures` | Development only: export the exercise poses for the contact sheet at `/dev/figures` |
 
 ## Rules that must never break
 

@@ -26,6 +26,11 @@ export function AccountScreen() {
         <ConsentsCard consents={me.data.consents} onChanged={me.reload} />
         <DataCard />
         <DeleteAccountCard />
+        {me.data.is_exercise_reviewer && (
+          <p>
+            <Link href="/review">{t("account.review_library")}</Link>
+          </p>
+        )}
         <p className="small">
           <Link href="/privacy">{t("account.privacy_notice")}</Link>
         </p>

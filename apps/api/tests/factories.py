@@ -16,6 +16,7 @@ from app.main import app
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
 from app.modules.identity.models import User
+from app.modules.training import exercises
 
 _numbers = itertools.count(9000000001)
 
@@ -41,12 +42,14 @@ def make_user(
     mobile: str | None = None,
     password: str | None = None,
     platform_admin: bool = False,
+    reviewer: bool = False,
 ) -> UUID:
     with scoped_session() as session:
         user_id = identity.create_user(session, mobile=mobile or next_mobile(), name=name, password=password)
-        if platform_admin:
+        flags = {"is_platform_admin": platform_admin, "is_exercise_reviewer": reviewer}
+        if platform_admin or reviewer:
             with acting_as_user(session, user_id):
-                session.execute(update(User).where(User.id == user_id).values(is_platform_admin=True))
+                session.execute(update(User).where(User.id == user_id).values(**flags))
     return user_id
 
 
@@ -204,3 +207,19 @@ def pay(
     assert response.status_code == expect, response.text
     result: dict[str, object] = response.json()
     return result
+
+
+def load_library(*, approve: bool = True) -> UUID:
+    """Store the shipped exercise library, approved by a new reviewer unless told not to.
+    Returns the reviewer's id."""
+    reviewer = make_user("Library Reviewer", reviewer=True)
+    with scoped_session(scope="platform") as session:
+        exercises.load_library(session)
+    if approve:
+        with scoped_session(user_id=reviewer, scope="reviewer") as session:
+            waiting = exercises.review_list(session)
+            for entry in waiting["exercises"]:
+                exercises.approve_exercise(session, slug=entry["slug"], reviewer_id=reviewer)
+            for template in waiting["templates"]:
+                exercises.approve_template(session, slug=template["slug"], reviewer_id=reviewer)
+    return reviewer
