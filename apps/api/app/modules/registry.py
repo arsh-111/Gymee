@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from app.modules.attendance.entrance_router import router as entrance_router
 from app.modules.attendance.router import router as attendance_router
 from app.modules.billing.router import router as billing_router
 from app.modules.dev.router import router as dev_router
@@ -20,6 +21,7 @@ ROUTERS: list[APIRouter] = [
     members_router,
     billing_router,
     attendance_router,
+    entrance_router,
     messages_router,
     reminders_router,
     files_router,

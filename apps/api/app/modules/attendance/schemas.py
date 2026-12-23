@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 
 class LocationIn(BaseModel):
@@ -63,3 +63,83 @@ class OwnVisits(BaseModel):
     visit_days: list[date]
     today: VisitOut | None
     productivity: Productivity
+
+
+# --- Entrance codes and devices (B8) ---------------------------------------------
+
+
+class QrKeyIn(BaseModel):
+    # An uncompressed P-256 public key, base64url. The private key never leaves the phone.
+    public_key: str = Field(min_length=80, max_length=100)
+
+
+class QrKeyOut(BaseModel):
+    credential_id: UUID | None
+    server_time: datetime
+    refresh_seconds: int
+    max_age_seconds: int
+
+
+class CardOut(BaseModel):
+    # MEM-8: shown once to print. Only its hash is kept; printing again makes a new card.
+    code: str
+
+
+class FlaggedScanOut(BaseModel):
+    id: UUID
+    scanned_at: datetime
+    flag: str
+    member_id: UUID | None
+    member_name: str | None
+    device_name: str | None
+
+
+class DeviceQrKey(BaseModel):
+    credential_id: UUID
+    public_key: str
+
+
+class DeviceMemberOut(BaseModel):
+    id: UUID
+    name: str
+    photo_key: str | None
+    photo_url: str | None
+    ends_on: date | None
+    status: str
+    qr_keys: list[DeviceQrKey]
+    card_hashes: list[str]
+
+
+class SyncMembersOut(BaseModel):
+    members: list[DeviceMemberOut]
+    removed: list[UUID]
+    cursor: str | None
+    is_full: bool
+    server_time: datetime
+    clock_offset_ms: int
+    code_max_age_seconds: int
+
+
+class DeviceScanIn(BaseModel):
+    scan_id: UUID
+    scanned_at: AwareDatetime
+    code: str = Field(max_length=200)
+
+
+class SyncScansIn(BaseModel):
+    device_time: AwareDatetime | None = None
+    app_version: str | None = Field(default=None, max_length=40)
+    pending_scans: int | None = Field(default=None, ge=0)
+    scans: list[DeviceScanIn] = Field(max_length=100)
+
+
+class ScanAnswer(BaseModel):
+    scan_id: UUID
+    result: Literal["saved", "duplicate", "flagged"]
+    flag: str | None
+
+
+class SyncScansOut(BaseModel):
+    results: list[ScanAnswer]
+    server_time: datetime
+    clock_offset_ms: int

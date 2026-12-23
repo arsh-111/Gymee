@@ -1,12 +1,11 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
-  acceptInvitation,
-  inboxMark,
+  addPaidMember,
+  memberWithAccount,
   randomMobile,
   SEED,
   shot,
   signInWithPassword,
-  waitForMessage,
 } from "./helpers";
 
 // About 20 metres from the seed gym's sample location (18.5204, 73.8567).
@@ -25,43 +24,6 @@ function isGymOpenNow(): boolean {
   return weekday !== "Sun" && hour >= 6 && hour < 22;
 }
 
-/** Front desk adds and pays for a new member; returns the member's sign-up link. */
-async function addPaidMember(page: Page, name: string, mobile: string): Promise<string> {
-  await signInWithPassword(page, SEED.frontDesk.mobile, SEED.frontDesk.password);
-  const before = await inboxMark(page.request);
-  await page.getByRole("link", { name: "Add member" }).click();
-  await page.getByLabel("Full name").fill(name);
-  await page.getByLabel("Mobile number").fill(mobile);
-  await page.getByRole("button", { name: "Add member" }).last().click();
-  await expect(page.getByRole("heading", { name })).toBeVisible();
-  await page.getByRole("button", { name: "Record payment" }).click();
-  await page.getByRole("button", { name: "Record ₹2,500" }).click();
-  await expect(page.getByText(/Payment recorded/)).toBeVisible();
-  const invite = await waitForMessage(
-    page.request,
-    mobile,
-    (m) => m.template === "member_signup_link",
-    before,
-  );
-  return invite.params.link;
-}
-
-async function memberAtTheGym(browser: Browser, link: string, mobile: string): Promise<Page> {
-  const context = await browser.newContext({
-    geolocation: AT_THE_GYM,
-    permissions: ["geolocation"],
-    viewport: test.info().project.use.viewport ?? undefined,
-  });
-  const member = await context.newPage();
-  await acceptInvitation(member, link, mobile);
-  await member.getByLabel("Birth date").fill("1996-03-09");
-  await member.getByLabel("Emergency contact name").fill("Lata Kale");
-  await member.getByLabel("Emergency contact number").fill("9822334455");
-  await member.getByLabel(/I have read the privacy notice/).check();
-  await member.getByRole("button", { name: "Save my profile" }).click();
-  return member;
-}
-
 test("A member opens the app at the gym and is checked in, then undoes it", async ({
   page,
   browser,
@@ -69,7 +31,7 @@ test("A member opens the app at the gym and is checked in, then undoes it", asyn
   test.setTimeout(120_000);
   const mobile = randomMobile();
   const link = await addPaidMember(page, "Asha Kale", mobile);
-  const member = await memberAtTheGym(browser, link, mobile);
+  const member = await memberWithAccount(browser, link, mobile, AT_THE_GYM);
 
   // ATT-16: the reason comes before the browser asks.
   await expect(member.getByRole("heading", { name: "Check in by opening the app" })).toBeVisible();
@@ -110,7 +72,7 @@ test("A member who says no to location can use the app and is checked in by the 
   test.setTimeout(120_000);
   const mobile = randomMobile();
   const link = await addPaidMember(page, "Vikram Rao", mobile);
-  const member = await memberAtTheGym(browser, link, mobile);
+  const member = await memberWithAccount(browser, link, mobile, AT_THE_GYM);
   await member.getByRole("button", { name: "Not now" }).click();
   await expect(member.getByRole("heading", { name: "Check in by opening the app" })).toHaveCount(0);
   await expect(member.getByText("Days visited: 0")).toBeVisible();

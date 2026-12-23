@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     VISIT_MERGE_HOURS: int = 4
     LOCATION_MAX_ACCURACY_M: int = 100
 
+    # Entrance codes and devices (ATT-2, B8). A phone makes a new code every 30 seconds;
+    # a code is accepted for 60 seconds either side of the scan.
+    QR_CODE_REFRESH_SECONDS: int = 30
+    QR_CODE_MAX_AGE_SECONDS: int = 60
+    # A device clock off by more than this is shown to the owner (B8 "Watch it").
+    DEVICE_CLOCK_WARN_SECONDS: int = 120
+
     MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
     DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
     WHATSAPP_PHONE_NUMBER_ID: str = ""

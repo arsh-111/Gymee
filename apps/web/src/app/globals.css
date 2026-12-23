@@ -151,3 +151,22 @@ a {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+/* MEM-8: printing a member card prints the card alone. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 1px solid #000;
+  }
+}

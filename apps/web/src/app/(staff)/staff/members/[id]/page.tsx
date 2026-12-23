@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { MemberVisits } from "@/features/attendance/member-visits";
+import { PrintCard } from "@/features/attendance/print-card";
 import { MemberBilling } from "@/features/billing/member-billing";
 import { MemberDetailScreen } from "@/features/members/member-detail-screen";
 
@@ -9,6 +10,7 @@ export default async function MemberPage({ params }: PageProps<"/staff/members/[
     <Suspense>
       <MemberDetailScreen memberId={id}>
         <MemberVisits memberId={id} />
+        <PrintCard memberId={id} />
         <MemberBilling memberId={id} />
       </MemberDetailScreen>
     </Suspense>

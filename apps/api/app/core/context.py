@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import new_session, set_scope
 from app.core.errors import AppError, forbidden, not_found
-from app.core.security import read_access_token
+from app.core.security import keyed_hash, read_access_token
 
 ACCESS_COOKIE = "access_token"
 GYM_HEADER = "x-gym-id"
@@ -190,3 +190,38 @@ Staff = Annotated[GymContext, Depends(require_gym("owner", "front_desk"))]
 AnyGymRole = Annotated[GymContext, Depends(require_gym("owner", "front_desk", "trainer", "member"))]
 MemberOnly = Annotated[GymContext, Depends(require_gym("member"))]
 TrainerOnly = Annotated[GymContext, Depends(require_gym("trainer"))]
+
+
+DEVICE_SCHEME = "device "
+
+
+@dataclass(frozen=True)
+class DeviceContext:
+    session: Session
+    device_id: UUID
+    gym_id: UUID
+    name: str
+    timezone: str
+
+
+def require_device(request: Request, session: DbSession) -> DeviceContext:
+    """AUTH-6: an entrance device signs in with `Authorization: Device <token>` and can
+    only sync members and upload scans. A cancelled device gets 403 device_cancelled,
+    which tells it to erase its member list (ATT-14)."""
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith(DEVICE_SCHEME):
+        raise AppError("not_signed_in", "This device is not set up.", 401)
+    row = session.execute(
+        text("SELECT * FROM device_for_token(:hash)"), {"hash": keyed_hash(auth[len(DEVICE_SCHEME) :].strip())}
+    ).one_or_none()
+    if row is None:
+        raise AppError("not_signed_in", "This device is not set up.", 401)
+    if row.status == "cancelled":
+        raise AppError("device_cancelled", "This device was cancelled by the owner.", 403)
+    if row.gym_status == "suspended":
+        raise AppError("gym_suspended", "This gym is suspended. Contact support.", 403)
+    set_scope(session, gym_id=row.gym_id, scope="device")
+    return DeviceContext(session=session, device_id=row.id, gym_id=row.gym_id, name=row.name, timezone=row.timezone)
+
+
+DeviceOnly = Annotated[DeviceContext, Depends(require_device)]

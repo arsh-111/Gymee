@@ -95,6 +95,16 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/api/v1/call-list"): STAFF,
     ("POST", "/api/v1/members/{member_id}/calls"): STAFF,
     ("PUT", "/api/v1/me/promotions"): ("member",),
+    ("GET", "/api/v1/gym/devices"): ("owner",),
+    ("POST", "/api/v1/gym/devices"): ("owner",),
+    ("POST", "/api/v1/gym/devices/{device_id}/cancel"): ("owner",),
+    ("GET", "/api/v1/me/qr-key"): ("member",),
+    ("PUT", "/api/v1/me/qr-key"): ("member",),
+    ("POST", "/api/v1/members/{member_id}/card"): STAFF,
+    ("GET", "/api/v1/scans/flagged"): ("owner",),
+    # AUTH-6: an entrance device's own token; the gym comes from the device record.
+    ("GET", "/api/v1/sync/members"): DEVICE,
+    ("POST", "/api/v1/sync/scans"): DEVICE,
     # Signed by Meta with the app secret; reports name provider ids, never a gym.
     ("GET", "/api/v1/webhooks/whatsapp"): WEBHOOK,
     ("POST", "/api/v1/webhooks/whatsapp"): WEBHOOK,
@@ -185,6 +195,15 @@ def test_users_of_another_gym_cannot_reach_this_gym(method: str, path: str, worl
     assert call(outsider, method, path) == 404
 
 
+@pytest.mark.parametrize(("method", "path"), sorted(k for k, v in ACCESS.items() if v == DEVICE))
+def test_device_endpoints_refuse_people(method: str, path: str, world: World) -> None:
+    # A signed-in person, of any role, is not a device. Gym separation for devices is
+    # tested in tests/integration/test_entrance.py.
+    assert call(client(), method, path) == 401
+    for role, user in world.role_users_a.items():
+        assert call(client(user, world.gym_a.gym_id), method, path) == 401, role  # type: ignore[arg-type, attr-defined]
+
+
 # Real resources of gym A, opened while acting in gym B: always 404, never 403 (B5).
 CrossGymCase = Callable[[World], tuple[str, str] | tuple[str, str, dict[str, object]]]
 cross_gym_resources: list[CrossGymCase] = []
@@ -256,3 +275,18 @@ def _visits_of_member_of_gym_a(world: World) -> tuple[str, str]:
 
 
 cross_gym_resources.extend([_check_in_member_of_gym_a, _visit_of_gym_a, _visits_of_member_of_gym_a])
+
+
+def _device_of_gym_a(world: World) -> tuple[str, str]:
+    owner = client(world.gym_a.owner_id)  # type: ignore[attr-defined]
+    device = owner.post("/api/v1/gym/devices", json={"name": "Door"}).json()["device"]
+    return "POST", f"/api/v1/gym/devices/{device['id']}/cancel"
+
+
+def _card_for_member_of_gym_a(world: World) -> tuple[str, str]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    member = add_member(world.gym_a)  # type: ignore[arg-type]
+    return "POST", f"/api/v1/members/{member['id']}/card"
+
+
+cross_gym_resources.extend([_device_of_gym_a, _card_for_member_of_gym_a])

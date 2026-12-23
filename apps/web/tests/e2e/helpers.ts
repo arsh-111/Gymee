@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 
 export const SEED = {
   admin: "9800000001",
@@ -152,4 +152,47 @@ export async function registerFreshGym(page: Page, ownerName: string) {
     before,
   );
   return { code, ownerMobile, link: invitation.params.link };
+}
+
+/** Front desk adds and pays for a new member; returns the member's sign-up link. */
+export async function addPaidMember(page: Page, name: string, mobile: string): Promise<string> {
+  await signInWithPassword(page, SEED.frontDesk.mobile, SEED.frontDesk.password);
+  const before = await inboxMark(page.request);
+  await page.getByRole("link", { name: "Add member" }).click();
+  await page.getByLabel("Full name").fill(name);
+  await page.getByLabel("Mobile number").fill(mobile);
+  await page.getByRole("button", { name: "Add member" }).last().click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page.getByRole("button", { name: "Record payment" }).click();
+  await page.getByRole("button", { name: "Record ₹2,500" }).click();
+  await expect(page.getByText(/Payment recorded/)).toBeVisible();
+  const invite = await waitForMessage(
+    page.request,
+    mobile,
+    (m) => m.template === "member_signup_link",
+    before,
+  );
+  return invite.params.link;
+}
+
+/** The member accepts their sign-up link in their own browser and fills in their profile.
+ * With `geolocation`, their phone reports that place and allows location. */
+export async function memberWithAccount(
+  browser: Browser,
+  link: string,
+  mobile: string,
+  geolocation?: { latitude: number; longitude: number; accuracy: number },
+): Promise<Page> {
+  const context = await browser.newContext({
+    ...(geolocation ? { geolocation, permissions: ["geolocation"] } : {}),
+    viewport: test.info().project.use.viewport ?? undefined,
+  });
+  const member = await context.newPage();
+  await acceptInvitation(member, link, mobile);
+  await member.getByLabel("Birth date").fill("1996-03-09");
+  await member.getByLabel("Emergency contact name").fill("Lata Kale");
+  await member.getByLabel("Emergency contact number").fill("9822334455");
+  await member.getByLabel(/I have read the privacy notice/).check();
+  await member.getByRole("button", { name: "Save my profile" }).click();
+  return member;
 }

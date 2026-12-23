@@ -1,0 +1,144 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: var(--space-4);
+  gap: var(--space-4);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-small);
+}
+
+/* State is said in words, not colour alone (B7). */
+.online,
+.offline {
+  font-weight: 700;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+.online {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.offline {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.stale {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+.ready,
+.result,
+.notice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  text-align: center;
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+}
+
+.ready h1,
+.result h1,
+.notice h1 {
+  font-size: var(--text-title);
+  margin: 0;
+}
+
+.lead {
+  font-size: var(--text-heading);
+  margin: 0;
+}
+
+.camera {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.video {
+  width: min(100%, 480px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.problem {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+}
+
+.ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.due {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.expired {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.unknown {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.bad {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+
+.photo {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  background: var(--idle-bg);
+}
+
+.name {
+  font-size: var(--text-title);
+  font-weight: 700;
+  margin: 0;
+}
+
+.codeForm {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+}
+
+.codeInput {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}

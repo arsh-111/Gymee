@@ -147,3 +147,27 @@ class SetupChecklist(BaseModel):
     steps: dict[str, bool]
     can_add_members: bool
     is_complete: bool
+
+
+class DeviceOut(BaseModel):
+    id: UUID
+    name: str
+    status: str
+    app_version: str | None
+    last_sync_at: datetime | None
+    clock_offset_ms: int | None
+    is_clock_wrong: bool
+    pending_scans: int | None
+    created_at: datetime
+    cancelled_at: datetime | None
+    cancelled_by_name: str | None
+
+
+class DeviceIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+
+class DeviceAdded(BaseModel):
+    device: DeviceOut
+    # Shown once, to open the entrance screen on the device; only its hash is kept.
+    token: str

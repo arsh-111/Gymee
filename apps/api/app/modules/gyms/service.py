@@ -23,10 +23,15 @@ from app.core.settings import get_settings
 from app.integrations.messaging import OutgoingMessage, get_whatsapp
 from app.modules.audit import service as audit
 from app.modules.gyms import rules
-from app.modules.gyms.events import InvitationAccepted, publish_invitation_accepted
-from app.modules.gyms.models import Gym, GymRole, Invitation
 
 # Re-exported: other modules import only service.py.
+from app.modules.gyms.devices import add_device as add_device
+from app.modules.gyms.devices import cancel_device as cancel_device
+from app.modules.gyms.devices import describe_device as describe_device
+from app.modules.gyms.devices import list_devices as list_devices
+from app.modules.gyms.devices import record_device_sync as record_device_sync
+from app.modules.gyms.events import InvitationAccepted, publish_invitation_accepted
+from app.modules.gyms.models import Gym, GymRole, Invitation
 from app.modules.gyms.setup import OpeningRule as OpeningRule
 from app.modules.gyms.setup import opening_rules as opening_rules
 from app.modules.gyms.setup import read_gym_settings as read_gym_settings
