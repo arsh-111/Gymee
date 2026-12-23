@@ -1,4 +1,4 @@
-from datetime import datetime, time
+from datetime import date, datetime, time
 from uuid import UUID
 
 from sqlalchemy import DateTime, SmallInteger, Text, func
@@ -71,4 +71,16 @@ class Invitation(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GymOpeningRule(Base):
+    __tablename__ = "gym_opening_rules"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    gym_id: Mapped[UUID]
+    effective_from: Mapped[date]
+    closed_weekdays: Mapped[list[int]] = mapped_column(ARRAY(SmallInteger))
+    opens_at: Mapped[time]
+    closes_at: Mapped[time]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -92,3 +92,18 @@ export function unwrap<T>(result: Result<T>): T {
 export function newIdempotencyKey(): string {
   return crypto.randomUUID();
 }
+
+/**
+ * Send one file as multipart form data. The generated types describe a file field as a
+ * string (OpenAPI "binary"), so the File is passed through `bodySerializer` untouched.
+ */
+export function fileBody<K extends string>(field: K, file: File) {
+  return {
+    body: { [field]: file as unknown as string } as Record<K, string>,
+    bodySerializer: (body: Record<K, string>) => {
+      const form = new FormData();
+      form.append(field, body[field] as unknown as Blob);
+      return form;
+    },
+  };
+}

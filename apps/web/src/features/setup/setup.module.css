@@ -1,0 +1,43 @@
+.steps {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+
+.mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--field-border);
+  display: inline-grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.done .mark {
+  background: var(--ok-text);
+  border-color: var(--ok-text);
+  color: var(--surface);
+}
+
+.done a {
+  color: var(--muted);
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}

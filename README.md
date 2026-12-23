@@ -27,6 +27,21 @@ make check              # formatting, lint, types and all fast tests
 Open http://localhost:3000. The API is at http://localhost:8000/api/v1 and its
 description at http://localhost:8000/docs.
 
+## Sample sign-ins (after `make seed`)
+
+Messages are not really sent in development. Sign-in codes and links appear at
+http://localhost:3000/dev/inbox.
+
+| Who | Mobile | Sign in with |
+| --- | --- | --- |
+| Platform administrator | 9800000001 | Code |
+| Owner, Iron House Gym (setup finished, sample members) | 9800000002 | Password `owner-pass-1`, then a code on a new browser |
+| Front desk, Iron House Gym | 9800000003 | Password `desk-pass-1`, then a code on a new browser |
+| Member, Iron House Gym (Rohan Mehta) | 9800000004 | Code |
+| Owner, Strong Gym (setup not finished) | 9800000010 | Password `owner-pass-2`, then a code |
+
+These are sample values for development only.
+
 ## Commands
 
 | Command | Does |

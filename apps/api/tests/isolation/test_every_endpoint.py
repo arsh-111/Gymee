@@ -13,7 +13,7 @@ from uuid import uuid4
 import pytest
 
 from app.main import app
-from tests.factories import add_role, client, make_gym, make_user
+from tests.factories import add_member, add_role, client, finish_setup, make_gym, make_user
 
 ALL_ROLES = ("owner", "front_desk", "trainer", "member")
 PUBLIC = "public"
@@ -21,6 +21,7 @@ SIGNED_IN = "signed_in"
 PLATFORM = "platform"
 DEVICE = "device"
 WEBHOOK = "webhook"
+STAFF = ("owner", "front_desk")
 
 Access = str | tuple[str, ...]
 
@@ -50,6 +51,30 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/api/v1/gym/staff"): ("owner",),
     ("POST", "/api/v1/gym/staff/{role_id}/remove"): ("owner",),
     ("POST", "/api/v1/gym/staff/{role_id}/sign-out"): ("owner",),
+    ("GET", "/api/v1/gym/settings"): STAFF,
+    ("PUT", "/api/v1/gym/settings"): ("owner",),
+    ("PUT", "/api/v1/gym/location"): ("owner",),
+    ("GET", "/api/v1/gym/setup-checklist"): ("owner",),
+    ("GET", "/api/v1/plans"): ALL_ROLES,
+    ("POST", "/api/v1/plans"): ("owner",),
+    ("PUT", "/api/v1/plans/{plan_id}"): ("owner",),
+    ("POST", "/api/v1/plans/{plan_id}/offer"): ("owner",),
+    ("GET", "/api/v1/plans/{plan_id}/history"): ("owner",),
+    ("GET", "/api/v1/members"): STAFF,
+    ("POST", "/api/v1/members"): STAFF,
+    ("POST", "/api/v1/members/import/check"): ("owner",),
+    ("POST", "/api/v1/members/import"): ("owner",),
+    ("GET", "/api/v1/members/{member_id}"): STAFF,
+    ("PUT", "/api/v1/members/{member_id}"): STAFF,
+    ("POST", "/api/v1/members/{member_id}/photo"): STAFF,
+    ("POST", "/api/v1/members/{member_id}/remove"): ("owner",),
+    ("POST", "/api/v1/members/{member_id}/restore"): ("owner",),
+    ("POST", "/api/v1/members/{member_id}/mark-left"): STAFF,
+    ("POST", "/api/v1/members/{member_id}/invitation"): STAFF,
+    ("GET", "/api/v1/me/member-profile"): ("member",),
+    ("PUT", "/api/v1/me/member-profile"): ("member",),
+    # Signed link, checked by signature; a link names one gym's file and expires.
+    ("GET", "/api/v1/files/{key}"): PUBLIC,
 }
 
 
@@ -154,3 +179,17 @@ def _staff_role_of_gym_a(world: World) -> tuple[str, str]:
 
 
 cross_gym_resources.append(_staff_role_of_gym_a)
+
+
+def _member_of_gym_a(world: World) -> tuple[str, str]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    member = add_member(world.gym_a)  # type: ignore[arg-type]
+    return "GET", f"/api/v1/members/{member['id']}"
+
+
+def _plan_of_gym_a(world: World) -> tuple[str, str]:
+    plans = client(world.gym_a.owner_id).get("/api/v1/plans").json()  # type: ignore[attr-defined]
+    return "GET", f"/api/v1/plans/{plans[0]['id']}/history"
+
+
+cross_gym_resources.extend([_member_of_gym_a, _plan_of_gym_a])

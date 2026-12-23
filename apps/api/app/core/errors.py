@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -52,7 +53,8 @@ def _body(code: str, message: str, field: str | None, details: dict[str, Any] | 
         "request_id": request_id_var.get(),
     }
     if details is not None:
-        body["details"] = details
+        # Details may hold dates and times (a stale record's newer values).
+        body["details"] = jsonable_encoder(details)
     return body
 
 

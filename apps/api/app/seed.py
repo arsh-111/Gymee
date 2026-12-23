@@ -4,16 +4,21 @@ Safe to run again: everything is looked up before it is created. Sign-in codes a
 in the development inbox at http://localhost:3000/dev/inbox.
 """
 
+from datetime import timedelta
 from uuid import UUID
 
 from sqlalchemy import update
 
+from app.core.clock import clock
 from app.core.db import acting_as_user, scoped_session, set_scope
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import get_settings
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
 from app.modules.identity.models import User
+from app.modules.members import ledger_import
+from app.modules.members import service as members
+from app.modules.plans import service as plans
 
 log = get_logger("seed")
 
@@ -22,6 +27,13 @@ PLATFORM_ADMIN = ("Platform Admin", "+919800000001")
 OWNER = ("Vikram Rao", "+919800000002", "owner-pass-1")
 FRONT_DESK = ("Priya Shah", "+919800000003", "desk-pass-1")
 SECOND_OWNER = ("Asha Kulkarni", "+919800000010", "owner-pass-2")
+MEMBER = ("Rohan Mehta", "+919800000004")
+GYM_DETAILS = {
+    "address": "14 FC Road, Shivajinagar",
+    "contact_number": "+919800000099",
+    "receipt_name": "Iron House Fitness",
+    "receipt_prefix": "IH",
+}
 
 
 def ensure_user(name: str, mobile: str, password: str | None = None, *, platform_admin: bool = False) -> UUID:
@@ -59,6 +71,58 @@ def ensure_role(gym_id: UUID, user_id: UUID, role: str, name: str, mobile: str) 
         gyms.grant_role(session, gym_id=gym_id, user_id=user_id, role=role, name=name, mobile=mobile)
 
 
+def ensure_default_plans(gym_id: UUID) -> None:
+    """For databases seeded before plans existed; new gyms get them at registration."""
+    with scoped_session(gym_id=gym_id) as session:
+        if not plans.list_plans(session, gym_id, include_unpriced=True):
+            plans.create_default_plans(session, gym_id)
+
+
+def ensure_setup(gym_id: UUID, owner_id: UUID) -> None:
+    """A finished setup checklist, so members can be added straight away."""
+    ensure_default_plans(gym_id)
+    with scoped_session(gym_id=gym_id, user_id=owner_id) as session:
+        current = gyms.read_gym_settings(session, gym_id)
+        if not current["address"]:
+            gyms.update_settings(
+                session, gym_id=gym_id, actor_id=owner_id, version=current["version"], changes=GYM_DETAILS
+            )
+        gyms.refresh_setup_status(session, gym_id)
+
+
+def sample_ledger() -> bytes:
+    """Members in every status, with dates relative to today so the sample never goes stale."""
+    today = clock.now().date()
+
+    def day(offset: int) -> str:
+        return (today + timedelta(days=offset)).strftime("%d/%m/%Y")
+
+    rows = [
+        (MEMBER[0], MEMBER[1], day(-30), day(60), ""),
+        ("Sneha Joshi", "+919800000005", day(-20), day(70), "500"),
+        ("Amit Desai", "+919800000006", day(-85), day(4), ""),
+        ("Kavita Nair", "+919800000007", day(-95), day(-5), ""),
+        ("Farhan Shaikh", "+919800000008", day(-140), day(-50), ""),
+        ("Meera Iyer", "+919800000009", day(-10), day(80), ""),
+    ]
+    lines = ["name,mobile,plan_months,starts_on,ends_on,balance_rupees"]
+    lines += [f"{name},{mobile},3,{start},{end},{balance}" for name, mobile, start, end, balance in rows]
+    return "\n".join(lines).encode()
+
+
+def ensure_members(gym_id: UUID, owner_id: UUID) -> None:
+    with scoped_session(gym_id=gym_id, user_id=owner_id) as session:
+        ledger_import.import_rows(
+            session, gym_id=gym_id, actor_id=owner_id, filename="seed.csv", content=sample_ledger()
+        )
+    member_user = ensure_user(*MEMBER)
+    ensure_role(gym_id, member_user, "member", MEMBER[0], MEMBER[1])
+    with scoped_session(gym_id=gym_id) as session:
+        record = members.find_member_by_mobile(session, gym_id, MEMBER[1])
+        if record is not None:
+            members.link_account(session, gym_id=gym_id, member_id=record.id, user_id=member_user)
+
+
 def main() -> None:
     settings = get_settings()
     configure_logging(settings.LOG_LEVEL)
@@ -66,9 +130,13 @@ def main() -> None:
         raise SystemExit("Refusing to seed a production database.")
     ensure_user(*PLATFORM_ADMIN, platform_admin=True)
     gym_id = ensure_gym("ironhouse-pune", "Iron House Gym", "Pune", OWNER)
+    owner_id = ensure_user(*OWNER)
+    ensure_setup(gym_id, owner_id)
+    ensure_members(gym_id, owner_id)
     desk_id = ensure_user(*FRONT_DESK)
     ensure_role(gym_id, desk_id, "front_desk", FRONT_DESK[0], FRONT_DESK[1])
-    ensure_gym("strong-nashik", "Strong Gym", "Nashik", SECOND_OWNER)
+    # Left with its setup checklist unfinished, to show a new gym.
+    ensure_default_plans(ensure_gym("strong-nashik", "Strong Gym", "Nashik", SECOND_OWNER))
     log.info("seed complete")
 
 

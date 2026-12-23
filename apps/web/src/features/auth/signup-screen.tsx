@@ -9,20 +9,10 @@ import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { CheckboxField, TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/state-view";
+import { ageFrom } from "@/lib/dates";
 import { AuthFrame } from "./auth-frame";
 import { useFormAction } from "./use-form-action";
 import styles from "./auth.module.css";
-
-/** Years between a YYYY-MM-DD birth date and today. */
-export function ageFrom(birthDate: string, today = new Date()): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
-  const [year, month, day] = birthDate.split("-").map(Number);
-  let age = today.getFullYear() - year;
-  if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) {
-    age -= 1;
-  }
-  return age;
-}
 
 /** USR-9: anyone can create a free account, with no gym and no payment. */
 export function SignupScreen() {

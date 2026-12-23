@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import clock
 from app.core.crypto import decrypt, encrypt
-from app.core.db import scoped_session, set_scope
+from app.core.db import acting_in_gym, scoped_session, set_scope
 from app.core.errors import AppError, not_found
 from app.core.ids import new_id
 from app.core.mobile import mask_mobile, normalise_mobile
@@ -25,7 +25,19 @@ from app.modules.audit import service as audit
 from app.modules.gyms import rules
 from app.modules.gyms.events import InvitationAccepted, publish_invitation_accepted
 from app.modules.gyms.models import Gym, GymRole, Invitation
+
+# Re-exported: other modules import only service.py.
+from app.modules.gyms.setup import OpeningRule as OpeningRule
+from app.modules.gyms.setup import opening_rules as opening_rules
+from app.modules.gyms.setup import read_gym_settings as read_gym_settings
+from app.modules.gyms.setup import record_opening_rule as record_opening_rule
+from app.modules.gyms.setup import refresh_setup_status as refresh_setup_status
+from app.modules.gyms.setup import require_members_allowed as require_members_allowed
+from app.modules.gyms.setup import set_location as set_location
+from app.modules.gyms.setup import setup_checklist as setup_checklist
+from app.modules.gyms.setup import update_settings as update_settings
 from app.modules.identity import service as identity
+from app.modules.plans import service as plans
 
 STAFF_ROLES = ("owner", "front_desk")
 
@@ -85,6 +97,9 @@ def register_gym(
         )
     )
     session.flush()
+    with acting_in_gym(session, gym_id):
+        record_opening_rule(session, session.get_one(Gym, gym_id))
+        plans.create_default_plans(session, gym_id)
     link = create_invitation(
         session,
         gym_id=gym_id,

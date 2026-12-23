@@ -131,3 +131,43 @@ def latest_link(mobile: str) -> str:
         if message["to"] == mobile and isinstance(params, dict) and "link" in params:
             return str(params["link"])
     raise AssertionError(f"no link sent to {mobile}")
+
+
+SETUP_DETAILS = {
+    "address": "12 MG Road",
+    "contact_number": "+919811111111",
+    "receipt_name": "Iron House Fitness",
+    "receipt_prefix": "IH",
+}
+
+
+def finish_setup(world: GymWorld) -> None:
+    """Fill the GYM-5 checklist so members can be added. Default plans include 3 months."""
+    c = client(world.owner_id)
+    version = c.get("/api/v1/gym/settings").json()["version"]
+    response = c.put("/api/v1/gym/settings", json={"version": version, **SETUP_DETAILS})
+    assert response.status_code == 200, response.text
+
+
+def plan_id_for(world: GymWorld, months: int) -> str:
+    plans = client(world.owner_id).get("/api/v1/plans").json()
+    return str(next(p["id"] for p in plans if p["length_months"] == months))
+
+
+def add_member(
+    world: GymWorld,
+    name: str = "Rahul Patil",
+    mobile: str | None = None,
+    starts_on: str = "2026-12-23",
+    months: int = 3,
+) -> dict[str, object]:
+    body = {
+        "name": name,
+        "mobile": mobile or next_mobile(),
+        "plan_id": plan_id_for(world, months),
+        "starts_on": starts_on,
+    }
+    response = client(world.front_desk_id).post("/api/v1/members", json=body)
+    assert response.status_code == 201, response.text
+    result: dict[str, object] = response.json()
+    return result
