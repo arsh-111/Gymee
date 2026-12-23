@@ -8,7 +8,9 @@ from app.modules.files.router import router as files_router
 from app.modules.gyms.router import router as gyms_router
 from app.modules.identity.router import router as identity_router
 from app.modules.members.router import router as members_router
+from app.modules.messages.router import router as messages_router
 from app.modules.plans.router import router as plans_router
+from app.modules.reminders.router import router as reminders_router
 
 ROUTERS: list[APIRouter] = [
     identity_router,
@@ -16,6 +18,8 @@ ROUTERS: list[APIRouter] = [
     plans_router,
     members_router,
     billing_router,
+    messages_router,
+    reminders_router,
     files_router,
     dev_router,
 ]

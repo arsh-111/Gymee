@@ -80,6 +80,111 @@
         "title": "Body_upload_photo_api_v1_members__member_id__photo_post",
         "type": "object"
       },
+      "CallList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CallListItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CallList",
+        "type": "object"
+      },
+      "CallListItem": {
+        "properties": {
+          "days_overdue": {
+            "title": "Days Overdue",
+            "type": "integer"
+          },
+          "ended_on": {
+            "format": "date",
+            "title": "Ended On",
+            "type": "string"
+          },
+          "last_call": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastCall"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "mobile": {
+            "title": "Mobile",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overdue_message_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overdue Message Status"
+          }
+        },
+        "required": [
+          "member_id",
+          "name",
+          "mobile",
+          "ended_on",
+          "days_overdue",
+          "overdue_message_status",
+          "last_call"
+        ],
+        "title": "CallListItem",
+        "type": "object"
+      },
+      "CallNoteIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "outcome": {
+            "enum": [
+              "will_pay",
+              "no_answer",
+              "not_coming_back",
+              "other"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "CallNoteIn",
+        "type": "object"
+      },
       "CodeLogin": {
         "properties": {
           "code": {
@@ -942,6 +1047,42 @@
         "title": "InvitationView",
         "type": "object"
       },
+      "LastCall": {
+        "properties": {
+          "called_by_name": {
+            "title": "Called By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "note",
+          "called_by_name",
+          "created_at"
+        ],
+        "title": "LastCall",
+        "type": "object"
+      },
       "LocationIn": {
         "properties": {
           "checkin_radius_m": {
@@ -1556,6 +1697,151 @@
         "title": "MemberRow",
         "type": "object"
       },
+      "MessageList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_before": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Before"
+          }
+        },
+        "required": [
+          "items",
+          "next_before"
+        ],
+        "title": "MessageList",
+        "type": "object"
+      },
+      "MessageOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "delivered_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Id"
+          },
+          "member_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Name"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "template": {
+            "title": "Template",
+            "type": "string"
+          },
+          "to_mobile": {
+            "title": "To Mobile",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "member_id",
+          "member_name",
+          "to_mobile",
+          "template",
+          "purpose",
+          "status",
+          "error",
+          "created_at",
+          "sent_at",
+          "delivered_at",
+          "read_at"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
       "OfferIn": {
         "properties": {
           "is_offered": {
@@ -1649,6 +1935,10 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "promo_opt_out": {
+            "title": "Promo Opt Out",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1660,6 +1950,7 @@
           "email",
           "address",
           "gender",
+          "promo_opt_out",
           "is_profile_complete"
         ],
         "title": "OwnProfile",
@@ -2436,6 +2727,19 @@
         "title": "PlatformGym",
         "type": "object"
       },
+      "PromotionsIn": {
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "title": "PromotionsIn",
+        "type": "object"
+      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -3086,6 +3390,28 @@
         "summary": "Sign Up",
         "tags": [
           "sign-in"
+        ]
+      }
+    },
+    "/api/v1/call-list": {
+      "get": {
+        "description": "MSG-2: members to phone after the overdue message.",
+        "operationId": "call_list_api_v1_call_list_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Call List",
+        "tags": [
+          "reminders"
         ]
       }
     },
@@ -3751,6 +4077,41 @@
         ]
       }
     },
+    "/api/v1/me/promotions": {
+      "put": {
+        "description": "MSG-7: stop or allow promotional messages. Payment notices still go out.",
+        "operationId": "set_promotions_api_v1_me_promotions_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromotionsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Promotions",
+        "tags": [
+          "reminders"
+        ]
+      }
+    },
     "/api/v1/members": {
       "get": {
         "operationId": "list_members_api_v1_members_get",
@@ -4065,6 +4426,52 @@
         "summary": "Edit Member",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/members/{member_id}/calls": {
+      "post": {
+        "operationId": "record_call_api_v1_members__member_id__calls_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Call",
+        "tags": [
+          "reminders"
         ]
       }
     },
@@ -4462,6 +4869,57 @@
         "summary": "Restore Member",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/messages": {
+      "get": {
+        "description": "MSG-5: each message with sent, delivered or failed. Newest first, 50 a page.",
+        "operationId": "list_messages_api_v1_messages_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Messages",
+        "tags": [
+          "messages"
         ]
       }
     },
@@ -5199,6 +5657,80 @@
         "summary": "Suspend Gym",
         "tags": [
           "platform"
+        ]
+      }
+    },
+    "/api/v1/webhooks/whatsapp": {
+      "get": {
+        "description": "Meta's one-time check when the webhook is registered.",
+        "operationId": "verify_whatsapp_webhook_api_v1_webhooks_whatsapp_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "hub.mode",
+            "required": true,
+            "schema": {
+              "title": "Hub.Mode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.verify_token",
+            "required": true,
+            "schema": {
+              "title": "Hub.Verify Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hub.challenge",
+            "required": true,
+            "schema": {
+              "title": "Hub.Challenge",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Whatsapp Webhook",
+        "tags": [
+          "messages"
+        ]
+      },
+      "post": {
+        "description": "MSG-5: delivery reports. Signed by Meta with the app secret over the raw body.\nReports may repeat or arrive out of order; the status only moves forward (rule 4).",
+        "operationId": "whatsapp_delivery_reports_api_v1_webhooks_whatsapp_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Whatsapp Delivery Reports",
+        "tags": [
+          "messages"
         ]
       }
     }

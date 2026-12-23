@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     FREEZE_MAX_DAYS: int = 90
     RECEIPT_LINK_DAYS: int = 30
 
+    # Reminders (MSG-2, MSG-4), in the gym's own time zone. 20 means up to 7:59 pm.
+    OVERDUE_REMINDER_DAYS: int = 3
+    MESSAGE_SEND_FROM_HOUR: int = 9
+    MESSAGE_SEND_UNTIL_HOUR: int = 20
+
     MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
     DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
     WHATSAPP_PHONE_NUMBER_ID: str = ""

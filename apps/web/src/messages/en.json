@@ -72,7 +72,8 @@
     "not_active": "Only a paid membership can be frozen.",
     "invalid_freeze_days": "Choose a number of days within the gym's limit.",
     "invalid_freeze_start": "Start the freeze between today and the end date.",
-    "freeze_overlaps": "This overlaps an existing freeze."
+    "freeze_overlaps": "This overlaps an existing freeze.",
+    "invalid_outcome": "Choose what happened on the call."
   },
   "status": {
     "active": "Active",
@@ -88,7 +89,8 @@
     "failed": "Failed",
     "voided": "Voided",
     "refunded": "Refunded",
-    "confirmed": "Paid"
+    "confirmed": "Paid",
+    "read": "Read"
   },
   "productivity": {
     "rate": "Productivity rate {percent}%",
@@ -126,7 +128,8 @@
     "sign_out": "Sign out",
     "switch_gym": "Switch gym",
     "main_menu": "Main menu",
-    "skip_to_content": "Skip to content"
+    "skip_to_content": "Skip to content",
+    "call_list": "Call list"
   },
   "login": {
     "title": "Sign in",
@@ -447,7 +450,8 @@
     "parent_name": "Parent or guardian's full name",
     "accept_notice": "I have read the privacy notice and agree to it",
     "allow_promotions": "Send me offers from the gym on WhatsApp (you can stop any time)",
-    "save": "Save my profile"
+    "save": "Save my profile",
+    "payment_notices_always": "You will still get payment reminders and receipts."
   },
   "billing": {
     "title": "Payments",
@@ -506,5 +510,42 @@
     "reason": "Reason",
     "voided": "Payment voided.",
     "refunded": "Refund recorded."
+  },
+  "messages": {
+    "title": "Messages",
+    "subtitle": "Reminders and receipts sent on WhatsApp, and whether they arrived.",
+    "none": "No messages sent yet.",
+    "when": "Sent",
+    "to": "To",
+    "kind": "Message",
+    "status": "Status",
+    "older": "Show older",
+    "template_receipt": "Receipt",
+    "template_reminder_before": "Reminder before due date",
+    "template_reminder_due": "Reminder on due date",
+    "template_reminder_overdue": "Overdue message",
+    "template_member_invitation": "Invitation",
+    "template_member_signup_link": "Sign-up link",
+    "template_profile_link": "Profile link",
+    "template_join_approved": "Join approved",
+    "template_payment_link": "Payment link"
+  },
+  "calls": {
+    "title": "Call list",
+    "subtitle": "Members whose plan ended and who have not paid since the overdue message day. Call them and note what they said.",
+    "none": "Nobody to call. Everyone has paid or is still within their plan.",
+    "ended": "Plan ended {date} · {days} days ago",
+    "overdue_message": "Overdue message:",
+    "last_call": "Last call: {outcome}, by {name} on {date}",
+    "call": "Call {mobile}",
+    "note": "Note a call",
+    "note_title": "Call with {name}",
+    "outcome": "What happened",
+    "outcome_will_pay": "Will pay",
+    "outcome_no_answer": "No answer",
+    "outcome_not_coming_back": "Not coming back",
+    "outcome_other": "Other",
+    "note_text": "Note (optional)",
+    "save": "Save note"
   }
 }

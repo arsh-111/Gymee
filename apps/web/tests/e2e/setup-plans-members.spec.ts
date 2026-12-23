@@ -110,6 +110,8 @@ test("The owner imports ledger entries and corrects the rows with errors", async
 test("The front desk searches and filters members, but cannot remove one", async ({ page }) => {
   await signInWithPassword(page, SEED.frontDesk.mobile, SEED.frontDesk.password);
   await page.goto("/staff/members");
+  // Search first: earlier test runs add members, which can push the seed off page one.
+  await page.getByLabel("Search members").fill("rohan");
   await expect(page.getByRole("link", { name: /Rohan Mehta/ })).toBeVisible();
   await shot(page, "members-list");
   await page.getByLabel("Search members").fill("kavita");
