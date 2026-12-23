@@ -44,3 +44,9 @@ projectguide.md
 update.md
 # Claude local settings
 .claude/settings.local.json
+# Generated and local files
+var/
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/

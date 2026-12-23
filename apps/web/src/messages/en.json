@@ -1,0 +1,41 @@
+{
+  "common": {
+    "loading": "Loading…",
+    "try_again": "Try again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "offline_banner": "You are offline. Showing what was saved last.",
+    "offline_error": "You are offline. Connect to the internet and try again."
+  },
+  "errors": {
+    "server_error": "Something went wrong. Please try again.",
+    "network_error": "Could not reach the server. Check your connection and try again.",
+    "not_found": "We could not find that.",
+    "forbidden": "Your role cannot do this.",
+    "not_signed_in": "Please sign in again.",
+    "invalid_input": "Check the highlighted field.",
+    "too_many_attempts": "Too many tries. Please wait and try again."
+  },
+  "status": {
+    "active": "Active",
+    "due_soon": "Due soon",
+    "pending_payment": "Pending payment",
+    "frozen": "Frozen",
+    "expired": "Expired",
+    "inactive": "Inactive",
+    "removed": "Removed",
+    "queued": "Waiting",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "failed": "Failed"
+  },
+  "productivity": {
+    "rate": "Productivity rate {percent}%",
+    "short": "productivity",
+    "too_early": "Too early to say",
+    "too_early_short": "too early to say"
+  }
+}

@@ -1,0 +1,63 @@
+"""Creates the API and joins each module's router under /api/v1."""
+
+import time
+from collections.abc import Awaitable, Callable
+
+from fastapi import APIRouter, FastAPI, Request, Response
+from sqlalchemy import text
+
+from app.core.db import get_engine
+from app.core.errors import install_error_handlers
+from app.core.ids import new_id
+from app.core.logging import configure_logging, get_logger, request_id_var
+from app.core.settings import get_settings
+from app.modules.registry import ROUTERS
+
+log = get_logger("api.request")
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(settings.LOG_LEVEL)
+    app = FastAPI(
+        title=f"{settings.APP_NAME} API", version="1.0.0", openapi_url="/api/v1/openapi.json"
+    )
+    install_error_handlers(app)
+
+    @app.middleware("http")
+    async def request_context(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        request_id = request.headers.get("x-request-id") or str(new_id())
+        token = request_id_var.set(request_id)
+        started = time.perf_counter()
+        try:
+            response = await call_next(request)
+        finally:
+            request_id_var.reset(token)
+        response.headers["x-request-id"] = request_id
+        # Path and status only: query strings and bodies can hold personal data (ATT-20).
+        log.info(
+            "%s %s %s %.0fms",
+            request.method,
+            request.url.path,
+            response.status_code,
+            (time.perf_counter() - started) * 1000,
+        )
+        return response
+
+    api = APIRouter(prefix="/api/v1")
+
+    @api.get("/health", tags=["health"])
+    def health() -> dict[str, str]:
+        with get_engine().connect() as conn:
+            conn.execute(text("select 1"))
+        return {"status": "ok"}
+
+    for router in ROUTERS:
+        api.include_router(router)
+    app.include_router(api)
+    return app
+
+
+app = create_app()

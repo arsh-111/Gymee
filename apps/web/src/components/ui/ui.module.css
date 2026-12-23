@@ -1,0 +1,218 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  border: 2px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--text-body);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.primary {
+  background: var(--primary);
+  color: var(--surface);
+}
+.primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+.secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.accent {
+  background: var(--accent);
+  color: var(--ink);
+}
+.ghost {
+  background: transparent;
+  color: var(--primary);
+  padding: 0 var(--space-3);
+}
+.danger {
+  background: var(--surface);
+  color: var(--bad-alone);
+  border-color: var(--bad-alone);
+}
+.full {
+  width: 100%;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.label {
+  font-weight: 600;
+  font-size: var(--text-small);
+}
+.input {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  width: 100%;
+}
+textarea.input {
+  padding: var(--space-3);
+  min-height: 96px;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--bad-alone);
+}
+.hint {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.error {
+  font-size: var(--text-small);
+  color: var(--bad-alone);
+  font-weight: 600;
+}
+.checkbox {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  min-height: var(--control-min);
+  cursor: pointer;
+}
+.checkbox input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
+}
+.cardDark {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  font-size: var(--text-min);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ok {
+  color: var(--ok-text);
+  background: var(--ok-bg);
+}
+.warn {
+  color: var(--warn-text);
+  background: var(--warn-bg);
+}
+.bad {
+  color: var(--bad-text);
+  background: var(--bad-bg);
+}
+.idle {
+  color: var(--idle-text);
+  background: var(--idle-bg);
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+.pageHeader h1 {
+  margin: 0;
+}
+
+.state {
+  text-align: center;
+  padding: var(--space-7) var(--space-4);
+  color: var(--muted);
+}
+.state p {
+  margin-bottom: var(--space-4);
+}
+
+.banner {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+}
+.bannerWarn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+.bannerBad {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+}
+.bannerOk {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dialValue {
+  font-size: 30px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.dialCaption {
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.statValue {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.statLabel {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.dialog {
+  border: none;
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  max-width: 440px;
+  width: calc(100% - 32px);
+  color: var(--ink);
+}
+.dialog::backdrop {
+  background: rgb(20 33 61 / 50%);
+}

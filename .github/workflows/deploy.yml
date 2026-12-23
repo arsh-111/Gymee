@@ -1,0 +1,22 @@
+# Build and publish images on a version tag. Deployment to a host is added when the
+# owner chooses one (see docs/runbooks/deploy.md); nothing is deployed from here yet.
+name: build-images
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: |
+          for target in api web; do
+            image=ghcr.io/${{ github.repository }}-$target:${{ github.ref_name }}
+            dockerfile=infra/$target.Dockerfile
+            extra=""; [ "$target" = api ] && extra="--target prod"
+            docker build -f $dockerfile $extra -t $image . && docker push $image
+          done

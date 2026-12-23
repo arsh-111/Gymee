@@ -1,0 +1,19 @@
+name: check
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Start the database
+        run: docker compose up -d db --wait
+      - name: make check
+        run: make check
+      - name: Container builds
+        run: docker compose build api worker web
