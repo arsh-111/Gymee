@@ -97,6 +97,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
     { href: "/staff/plans", label: t("shell.plans") },
     { href: "/staff/trainers", label: t("shell.trainers"), roles: ["owner"] },
     { href: "/staff/payments", label: t("shell.payments") },
+    { href: "/staff/analytics", label: t("shell.analytics"), roles: ["owner"] },
     { href: "/staff/call-list", label: t("shell.call_list") },
     { href: "/staff/messages", label: t("shell.messages"), roles: ["owner"] },
     { href: "/staff/settings", label: t("shell.settings"), roles: ["owner"] },

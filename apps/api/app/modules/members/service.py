@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.orm import Session
@@ -937,6 +938,51 @@ def member_snapshots(session: Session, gym_id: UUID) -> list[MemberSnapshot]:
 
 
 # Re-exported last: joining.py builds on the functions above.
+@dataclass(frozen=True)
+class PaidPeriod:
+    member_id: UUID
+    plan_id: UUID
+    starts_on: date
+    ends_on: date
+    # The day the first payment made the period count, in the gym's time zone.
+    paid_on: date
+    source: str
+
+
+def paid_periods(session: Session, gym_id: UUID) -> list[PaidPeriod]:
+    """Every paid, not cancelled period of members who are not removed, for the owner's
+    analytics (renewals, retention, new members). One query."""
+    tz = ZoneInfo(gym_facts(session, gym_id).timezone)
+    rows = session.execute(
+        select(
+            Membership.member_id,
+            Membership.plan_id,
+            Membership.starts_on,
+            Membership.ends_on,
+            Membership.activated_at,
+            Membership.source,
+        )
+        .join(Member, Member.id == Membership.member_id)
+        .where(
+            Membership.gym_id == gym_id,
+            Membership.is_activated,
+            Membership.cancelled_at.is_(None),
+            Member.is_removed.is_(False),
+        )
+    )
+    return [
+        PaidPeriod(
+            r.member_id,
+            r.plan_id,
+            r.starts_on,
+            r.ends_on,
+            r.activated_at.astimezone(tz).date() if r.activated_at else r.starts_on,
+            r.source,
+        )
+        for r in rows
+    ]
+
+
 from app.modules.members.joining import JoinOutcome as JoinOutcome  # noqa: E402
 from app.modules.members.joining import approve_join_request as approve_join_request  # noqa: E402
 from app.modules.members.joining import join_with_code as join_with_code  # noqa: E402

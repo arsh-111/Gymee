@@ -35,6 +35,134 @@
         "title": "AdjustmentOut",
         "type": "object"
       },
+      "Analytics": {
+        "properties": {
+          "average_paid_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Paid Paise"
+          },
+          "due": {
+            "$ref": "#/components/schemas/CountAmount"
+          },
+          "due_soon_days": {
+            "title": "Due Soon Days",
+            "type": "integer"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/MethodTotal"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthTrend"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "new_members": {
+            "title": "New Members",
+            "type": "integer"
+          },
+          "overdue": {
+            "$ref": "#/components/schemas/CountAmount"
+          },
+          "paid": {
+            "$ref": "#/components/schemas/CountAmount"
+          },
+          "part_paid": {
+            "$ref": "#/components/schemas/CountAmount"
+          },
+          "paying_members": {
+            "title": "Paying Members",
+            "type": "integer"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCount"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "renewal": {
+            "$ref": "#/components/schemas/RenewalRate"
+          },
+          "renewal_grace_days": {
+            "title": "Renewal Grace Days",
+            "type": "integer"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/Retention"
+          },
+          "statuses": {
+            "items": {
+              "$ref": "#/components/schemas/StatusCount"
+            },
+            "title": "Statuses",
+            "type": "array"
+          },
+          "through": {
+            "format": "date",
+            "title": "Through",
+            "type": "string"
+          },
+          "top_by_time": {
+            "items": {
+              "$ref": "#/components/schemas/PersonTime"
+            },
+            "title": "Top By Time",
+            "type": "array"
+          },
+          "top_by_visits": {
+            "items": {
+              "$ref": "#/components/schemas/PersonTime"
+            },
+            "title": "Top By Visits",
+            "type": "array"
+          },
+          "visits": {
+            "$ref": "#/components/schemas/VisitSummary"
+          }
+        },
+        "required": [
+          "month",
+          "through",
+          "renewal_grace_days",
+          "due_soon_days",
+          "statuses",
+          "paying_members",
+          "part_paid",
+          "due",
+          "overdue",
+          "plans",
+          "new_members",
+          "renewal",
+          "retention",
+          "paid",
+          "average_paid_paise",
+          "methods",
+          "visits",
+          "top_by_time",
+          "top_by_visits",
+          "months"
+        ],
+        "title": "Analytics",
+        "type": "object"
+      },
       "ApproveIn": {
         "properties": {
           "plan_id": {
@@ -757,6 +885,24 @@
           "is_given"
         ],
         "title": "ConsentIn",
+        "type": "object"
+      },
+      "CountAmount": {
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "members",
+          "amount_paise"
+        ],
+        "title": "CountAmount",
         "type": "object"
       },
       "Dashboard": {
@@ -4203,6 +4349,58 @@
         "title": "MessageOut",
         "type": "object"
       },
+      "MethodTotal": {
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "method",
+          "amount_paise",
+          "payments"
+        ],
+        "title": "MethodTotal",
+        "type": "object"
+      },
+      "MonthTrend": {
+        "properties": {
+          "active_members": {
+            "title": "Active Members",
+            "type": "integer"
+          },
+          "collected_paise": {
+            "title": "Collected Paise",
+            "type": "integer"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "new_members": {
+            "title": "New Members",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "collected_paise",
+          "active_members",
+          "new_members"
+        ],
+        "title": "MonthTrend",
+        "type": "object"
+      },
       "Movement": {
         "additionalProperties": false,
         "properties": {
@@ -4888,6 +5086,9 @@
             "title": "Streak Weeks",
             "type": "integer"
           },
+          "time": {
+            "$ref": "#/components/schemas/TimeSummary"
+          },
           "today": {
             "anyOf": [
               {
@@ -4904,6 +5105,13 @@
               "type": "string"
             },
             "title": "Visit Days",
+            "type": "array"
+          },
+          "visits": {
+            "items": {
+              "$ref": "#/components/schemas/VisitOut"
+            },
+            "title": "Visits",
             "type": "array"
           },
           "visits_this_month": {
@@ -4929,7 +5137,9 @@
           "productivity",
           "visits_this_month",
           "streak_weeks",
-          "weekly_average"
+          "weekly_average",
+          "time",
+          "visits"
         ],
         "title": "OwnVisits",
         "type": "object"
@@ -5421,6 +5631,35 @@
         "title": "PeriodOut",
         "type": "object"
       },
+      "PersonTime": {
+        "properties": {
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "member_id",
+          "name",
+          "visits",
+          "total_minutes"
+        ],
+        "title": "PersonTime",
+        "type": "object"
+      },
       "Place": {
         "additionalProperties": false,
         "properties": {
@@ -5578,6 +5817,30 @@
           "changed_at"
         ],
         "title": "PlanChange",
+        "type": "object"
+      },
+      "PlanCount": {
+        "properties": {
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id",
+          "name",
+          "members"
+        ],
+        "title": "PlanCount",
         "type": "object"
       },
       "PlanIn": {
@@ -5948,6 +6211,71 @@
           "reason"
         ],
         "title": "RefundIn",
+        "type": "object"
+      },
+      "RenewalRate": {
+        "properties": {
+          "ended": {
+            "title": "Ended",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "renewed": {
+            "title": "Renewed",
+            "type": "integer"
+          },
+          "waiting": {
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ended",
+          "renewed",
+          "waiting",
+          "percent"
+        ],
+        "title": "RenewalRate",
+        "type": "object"
+      },
+      "Retention": {
+        "properties": {
+          "at_start": {
+            "title": "At Start",
+            "type": "integer"
+          },
+          "kept": {
+            "title": "Kept",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          }
+        },
+        "required": [
+          "at_start",
+          "kept",
+          "percent"
+        ],
+        "title": "Retention",
         "type": "object"
       },
       "ReviewExercise": {
@@ -6649,6 +6977,24 @@
         "title": "StatsOut",
         "type": "object"
       },
+      "StatusCount": {
+        "properties": {
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "members"
+        ],
+        "title": "StatusCount",
+        "type": "object"
+      },
       "SuspendRequest": {
         "properties": {
           "reason": {
@@ -6910,6 +7256,41 @@
         "title": "TemplateOut",
         "type": "object"
       },
+      "TimeSummary": {
+        "properties": {
+          "average_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Minutes"
+          },
+          "timed_visits": {
+            "title": "Timed Visits",
+            "type": "integer"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          },
+          "untimed_visits": {
+            "title": "Untimed Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_minutes",
+          "timed_visits",
+          "untimed_visits",
+          "average_minutes"
+        ],
+        "title": "TimeSummary",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -6985,6 +7366,34 @@
             ],
             "title": "Correction Reason"
           },
+          "end_method": {
+            "anyOf": [
+              {
+                "enum": [
+                  "scan",
+                  "member",
+                  "staff"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Method"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -7001,6 +7410,17 @@
           "method": {
             "title": "Method",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
           },
           "original_started_at": {
             "anyOf": [
@@ -7047,9 +7467,64 @@
           "cancel_kind",
           "cancel_reason",
           "original_started_at",
-          "correction_reason"
+          "correction_reason",
+          "ended_at",
+          "end_method",
+          "minutes"
         ],
         "title": "VisitOut",
+        "type": "object"
+      },
+      "VisitSummary": {
+        "properties": {
+          "average_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Minutes"
+          },
+          "average_visits": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Visits"
+          },
+          "timed_visits": {
+            "title": "Timed Visits",
+            "type": "integer"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          },
+          "visiting_members": {
+            "title": "Visiting Members",
+            "type": "integer"
+          },
+          "visits": {
+            "title": "Visits",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "visits",
+          "visiting_members",
+          "average_visits",
+          "timed_visits",
+          "total_minutes",
+          "average_minutes"
+        ],
+        "title": "VisitSummary",
         "type": "object"
       },
       "VoidIn": {
@@ -7212,6 +7687,57 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/analytics": {
+      "get": {
+        "description": "Proposed DSH-6 to DSH-9: the owner's analytics for one month (any day of it may be\nsent; this month by default). Revenue and reports are the owner's alone.",
+        "operationId": "analytics_api_v1_analytics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analytics"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analytics",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "description": "AUTH-2: owners and front desk. A new device also needs a one-time code.",
@@ -9729,6 +10255,50 @@
         ]
       }
     },
+    "/api/v1/members/{member_id}/check-out": {
+      "post": {
+        "description": "Proposed ATT-22: the front desk checks a member out of today's open visit.",
+        "operationId": "check_out_member_api_v1_members__member_id__check_out_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Out Member",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
     "/api/v1/members/{member_id}/freeze": {
       "post": {
         "description": "MEM-7: the owner freezes the current period; the end date moves by the days.",
@@ -11842,6 +12412,50 @@
           }
         },
         "summary": "Check In By Staff",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/visits/{visit_id}/check-out": {
+      "post": {
+        "description": "Proposed ATT-22: the member says they are leaving; again moves the end to now.",
+        "operationId": "check_out_own_api_v1_visits__visit_id__check_out_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "visit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Visit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Out Own",
         "tags": [
           "attendance"
         ]

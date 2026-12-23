@@ -93,6 +93,8 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/api/v1/visits/{visit_id}/correct"): ("owner",),
     ("GET", "/api/v1/members/{member_id}/visits"): STAFF,
     ("GET", "/api/v1/me/visits"): ("member",),
+    ("POST", "/api/v1/visits/{visit_id}/check-out"): ("member",),
+    ("POST", "/api/v1/members/{member_id}/check-out"): STAFF,
     ("PUT", "/api/v1/me/consents/location"): SIGNED_IN,
     ("GET", "/api/v1/messages"): ("owner",),
     ("GET", "/api/v1/call-list"): STAFF,
@@ -100,6 +102,7 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("PUT", "/api/v1/me/promotions"): ("member",),
     ("GET", "/api/v1/dashboard"): STAFF,
     ("GET", "/api/v1/dashboard/busy-times"): ("owner",),
+    ("GET", "/api/v1/analytics"): ("owner",),
     ("GET", "/api/v1/me/fees"): ("member",),
     ("GET", "/api/v1/gym/devices"): ("owner",),
     ("POST", "/api/v1/gym/devices"): ("owner",),
@@ -329,7 +332,25 @@ def _visits_of_member_of_gym_a(world: World) -> tuple[str, str]:
     return "GET", f"/api/v1/members/{member['id']}/visits"
 
 
-cross_gym_resources.extend([_check_in_member_of_gym_a, _visit_of_gym_a, _visits_of_member_of_gym_a])
+def _check_out_of_visit_of_gym_a(world: World) -> tuple[str, str]:
+    _, path, _ = _visit_of_gym_a(world)
+    return "POST", path.replace("/correct", "/check-out")
+
+
+def _check_out_member_of_gym_a(world: World) -> tuple[str, str]:
+    _, path = _visits_of_member_of_gym_a(world)
+    return "POST", path.replace("/visits", "/check-out")
+
+
+cross_gym_resources.extend(
+    [
+        _check_in_member_of_gym_a,
+        _visit_of_gym_a,
+        _visits_of_member_of_gym_a,
+        _check_out_of_visit_of_gym_a,
+        _check_out_member_of_gym_a,
+    ]
+)
 
 
 def _device_of_gym_a(world: World) -> tuple[str, str]:

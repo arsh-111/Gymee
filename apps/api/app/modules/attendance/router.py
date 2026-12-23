@@ -74,6 +74,20 @@ def correct_visit(visit_id: UUID, body: schemas.CorrectionIn, ctx: OwnerOnly) ->
     return schemas.VisitOut(**attendance.describe_visit(visit))
 
 
+@router.post("/visits/{visit_id}/check-out", response_model=schemas.VisitOut)
+def check_out_own(visit_id: UUID, ctx: MemberOnly) -> schemas.VisitOut:
+    """Proposed ATT-22: the member says they are leaving; again moves the end to now."""
+    visit = attendance.check_out_own(ctx.session, gym_id=ctx.gym_id, user_id=ctx.user_id, visit_id=visit_id)
+    return schemas.VisitOut(**attendance.describe_visit(visit))
+
+
+@router.post("/members/{member_id}/check-out", response_model=schemas.VisitOut)
+def check_out_member(member_id: UUID, ctx: Staff) -> schemas.VisitOut:
+    """Proposed ATT-22: the front desk checks a member out of today's open visit."""
+    visit = attendance.check_out_by_staff(ctx.session, gym_id=ctx.gym_id, member_id=member_id, actor_name=ctx.name)
+    return schemas.VisitOut(**attendance.describe_visit(visit))
+
+
 @router.get("/members/{member_id}/visits", response_model=schemas.MemberVisits)
 def member_visits(member_id: UUID, ctx: Staff) -> schemas.MemberVisits:
     return schemas.MemberVisits.model_validate(attendance.member_visits(ctx.session, ctx.gym_id, member_id))

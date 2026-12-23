@@ -3,6 +3,7 @@
 Imported by other modules through attendance/service.py only.
 """
 
+from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
@@ -29,6 +30,24 @@ def visits_on(session: Session, gym_id: UUID, day: date) -> int:
             .where(Visit.gym_id == gym_id, Visit.visit_on == day, Visit.cancelled_at.is_(None))
         ).scalar_one()
     )
+
+
+@dataclass(frozen=True)
+class VisitTime:
+    member_id: UUID
+    visit_on: date
+    minutes: int | None
+
+
+def visit_times(session: Session, gym_id: UUID, first: date, last: date) -> list[VisitTime]:
+    """Counted visits between two days with the minutes spent (None without a check-out),
+    for the owner's analytics."""
+    rows = session.execute(
+        select(Visit.member_id, Visit.visit_on, Visit.started_at, Visit.ended_at).where(
+            Visit.gym_id == gym_id, Visit.cancelled_at.is_(None), Visit.visit_on.between(first, last)
+        )
+    )
+    return [VisitTime(r.member_id, r.visit_on, rules.visit_minutes(r.started_at, r.ended_at)) for r in rows]
 
 
 def busy_times(session: Session, gym_id: UUID) -> dict[str, Any]:

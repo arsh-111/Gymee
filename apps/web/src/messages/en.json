@@ -94,7 +94,9 @@
     "no_template": "No checked plan fits your answers yet. Build your own schedule.",
     "stale": "This schedule changed on another device. Load the latest version and try again.",
     "log_id_taken": "This workout could not be saved. Please log it again.",
-    "nothing_to_approve": "This has already been approved."
+    "nothing_to_approve": "This has already been approved.",
+    "visit_not_open": "This visit can no longer be checked out.",
+    "future_month": "Choose this month or an earlier one."
   },
   "status": {
     "active": "Active",
@@ -151,7 +153,8 @@
     "switch_gym": "Switch gym",
     "main_menu": "Main menu",
     "skip_to_content": "Skip to content",
-    "call_list": "Call list"
+    "call_list": "Call list",
+    "analytics": "Analytics"
   },
   "login": {
     "title": "Sign in",
@@ -629,7 +632,15 @@
     "per_week": "Visits per week",
     "not_yet": "Not yet",
     "streak": "Streak",
-    "streak_weeks": "Weeks: {count}"
+    "streak_weeks": "Weeks: {count}",
+    "today_in": "In the gym since {time}",
+    "today_done": "You trained for {time} today",
+    "check_out_hint": "Tap when you leave, or scan at the entrance on the way out.",
+    "check_out": "Check out",
+    "checked_out": "Checked out after {time}.",
+    "time_month": "Time in the gym this month: {total} · average {average} · visits checked out: {count}",
+    "time_none": "Time in the gym shows once you check out after a visit.",
+    "recent": "Visits this month"
   },
   "entrance": {
     "ready_title": "Scan your QR code",
@@ -1149,5 +1160,47 @@
     "slug": "Short name in the address (lower-case letters, numbers and dashes)",
     "content": "Exercise content (JSON)",
     "save": "Save for review"
+  },
+  "time": {
+    "minutes": "{minutes} min",
+    "hours": "{hours} h",
+    "hours_minutes": "{hours} h {minutes} min"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "subtitle": "How the gym is doing: people, money, visits and time.",
+    "month": "Month",
+    "now": "Right now",
+    "in_month": "In {month}",
+    "through": "up to {date}",
+    "paying": "Paying members",
+    "due": "Due in {days} days",
+    "overdue": "Overdue",
+    "part_paid": "Part paid",
+    "balance_left": "{amount} still to pay",
+    "statuses": "Members by status",
+    "plans": "Paying members by plan",
+    "none": "Nothing yet.",
+    "no_data": "None yet",
+    "collected": "Collected",
+    "payers": "From {count} members, {average} each on average",
+    "new_members": "New members",
+    "renewal": "Renewal rate",
+    "renewal_detail": "Renewed {renewed} of {ended} ended plans · still within {days} days: {waiting}",
+    "retention": "Retention",
+    "retention_detail": "{kept} of {start} paid-up members on the 1st are still paid up",
+    "visits": "Visits",
+    "visits_detail": "By {members} members, {average} each on average",
+    "time": "Time in the gym",
+    "time_detail": "{average} on average; {timed} of {visits} visits checked out",
+    "no_times": "No checked-out visits yet",
+    "revenue_title": "Collected in the last {count} months",
+    "as_table": "Show as a table",
+    "paid_up": "Paid up at month end",
+    "new": "New members",
+    "methods": "Collected by payment method",
+    "top_time": "Most time in the gym",
+    "top_visits": "Most visits",
+    "visits_count": "Visits: {count}"
   }
 }

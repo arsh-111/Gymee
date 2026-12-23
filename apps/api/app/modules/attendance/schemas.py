@@ -24,6 +24,18 @@ class VisitOut(BaseModel):
     cancel_reason: str | None
     original_started_at: datetime | None
     correction_reason: str | None
+    # Proposed ATT-21, ATT-22: when the member left, how that was known, and the minutes
+    # spent; all None when the visit was never checked out.
+    ended_at: datetime | None
+    end_method: Literal["scan", "member", "staff"] | None
+    minutes: int | None
+
+
+class TimeSummary(BaseModel):
+    total_minutes: int
+    timed_visits: int
+    untimed_visits: int
+    average_minutes: int | None
 
 
 class LocationResult(BaseModel):
@@ -67,6 +79,9 @@ class OwnVisits(BaseModel):
     visits_this_month: int
     streak_weeks: int
     weekly_average: float | None
+    # Proposed ATT-22: time in the gym this month, and the month's visits with times.
+    time: TimeSummary
+    visits: list[VisitOut]
 
 
 # --- Entrance codes and devices (B8) ---------------------------------------------

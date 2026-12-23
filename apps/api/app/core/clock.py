@@ -15,7 +15,7 @@ class Clock:
         return self.now().astimezone(ZoneInfo(timezone)).date()
 
     def freeze(self, moment: datetime) -> None:
-        """Tests only: pin the time. Must be timezone-aware."""
+        """Tests and the development seed only: pin the time. Must be timezone-aware."""
         assert moment.tzinfo is not None
         self._frozen = moment
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { api, newIdempotencyKey, unwrap } from "@/lib/api";
-import { formatDateTime } from "@/lib/dates";
+import { formatDateTime, formatDuration, formatTime, todayIso } from "@/lib/dates";
 import { t } from "@/lib/i18n";
 import { notifyMemberChanged } from "@/lib/member-events";
 import { useApi } from "@/lib/use-api";
@@ -20,8 +20,9 @@ import styles from "./attendance.module.css";
 
 type Visit = components["schemas"]["VisitOut"];
 
-/** Staff card on the member page: check in by name (ATT-4), recent visits with who
- * recorded them, the productivity rate, and the owner's corrections (ATT-6). */
+/** Staff card on the member page: check in and out by name (ATT-4, proposed ATT-22),
+ * recent visits with who recorded them and how long they lasted, the productivity rate,
+ * and the owner's corrections (ATT-6). */
 export function MemberVisits({ memberId }: { memberId: string }) {
   const { activeGym } = useSession();
   const isOwner = activeGym?.roles.includes("owner") ?? false;
@@ -53,13 +54,38 @@ export function MemberVisits({ memberId }: { memberId: string }) {
     notifyMemberChanged(memberId);
   }
 
+  async function checkOut() {
+    const answer = await run(async () =>
+      unwrap(
+        await api.POST("/api/v1/members/{member_id}/check-out", {
+          params: { path: { member_id: memberId } },
+        }),
+      ),
+    );
+    if (!answer) return;
+    setNotice(t("visits.checked_out", { time: formatDuration(answer.minutes ?? 0) }));
+    visits.reload();
+  }
+
+  // The server decides; this only hides the button when there is clearly nothing open.
+  const isInside = Boolean(
+    visits.data?.visits.some((v) => v.is_counted && !v.ended_at && v.visit_on === todayIso()),
+  );
+
   return (
     <Card>
       <div className="spread">
         <h2>{t("visits.title")}</h2>
-        <Button variant="primary" disabled={isBusy} onClick={() => void checkIn()}>
-          {t("visits.check_in")}
-        </Button>
+        <div className="row">
+          {isInside && (
+            <Button disabled={isBusy} onClick={() => void checkOut()}>
+              {t("visits.check_out")}
+            </Button>
+          )}
+          <Button variant="primary" disabled={isBusy} onClick={() => void checkIn()}>
+            {t("visits.check_in")}
+          </Button>
+        </div>
       </div>
       {notice && <Banner tone="ok">{notice}</Banner>}
       <FormError error={error} />
@@ -88,7 +114,11 @@ export function MemberVisits({ memberId }: { memberId: string }) {
                 {data.visits.map((v) => (
                   <li key={v.id} className="spread">
                     <span className={v.is_counted ? undefined : styles.removed}>
-                      {formatDateTime(v.started_at)} · {t(`visits.method_${v.method}`)}
+                      {formatDateTime(v.started_at)}
+                      {v.ended_at && v.minutes !== null
+                        ? ` – ${formatTime(v.ended_at)} (${formatDuration(v.minutes)})`
+                        : ""}{" "}
+                      · {t(`visits.method_${v.method}`)}
                       {v.recorded_by_name
                         ? ` · ${t("visits.by", { name: v.recorded_by_name })}`
                         : ""}

@@ -4,8 +4,9 @@ Safe to run again: everything is looked up before it is created. Sign-in codes a
 in the development inbox at http://localhost:3000/dev/inbox.
 """
 
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import update
 
@@ -13,6 +14,7 @@ from app.core.clock import clock
 from app.core.db import acting_as_user, scoped_session, set_scope
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import get_settings
+from app.modules.attendance import service as attendance
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
 from app.modules.identity.models import User
@@ -30,8 +32,9 @@ FRONT_DESK = ("Priya Shah", "+919800000003", "desk-pass-1")
 SECOND_OWNER = ("Asha Kulkarni", "+919800000010", "owner-pass-2")
 MEMBER = ("Rohan Mehta", "+919800000004")
 # Stands in for the qualified trainer who must review the library before launch (EXL-8).
-DEMO_TRAINER = ("Demo Trainer (development only)", "+919800000005")
-PERSONAL_USER = ("Neha Joshi", "+919800000006")
+# Accounts use numbers no sample member has, so joining a gym never matches a stranger.
+DEMO_TRAINER = ("Demo Trainer (development only)", "+919800000011")
+PERSONAL_USER = ("Neha Joshi", "+919800000012")
 GYM_DETAILS = {
     "address": "14 FC Road, Shivajinagar",
     "contact_number": "+919800000099",
@@ -141,6 +144,55 @@ def ensure_members(gym_id: UUID, owner_id: UUID) -> None:
             members.link_account(session, gym_id=gym_id, member_id=record.id, user_id=member_user)
 
 
+# Members who come regularly: mobile, arrival time, minutes stayed, every how many days.
+REGULARS = (
+    (MEMBER[1], time(6, 30), 70, 1),
+    ("+919800000005", time(7, 45), 50, 2),
+    ("+919800000006", time(18, 30), 95, 3),
+)
+
+
+def ensure_visits(gym_id: UUID, desk_id: UUID) -> None:
+    """Two weeks of visits with leaving times, so the owner's analytics and the member's
+    progress show time in the gym. Runs once: skipped when these members have visits."""
+    with scoped_session(gym_id=gym_id) as session:
+        zone = ZoneInfo(gyms.get_gym(session, gym_id).timezone)
+        today = clock.now().astimezone(zone).date()
+        regulars = []
+        for mobile, arrives, stays, every in REGULARS:
+            record = members.find_member_by_mobile(session, gym_id, mobile)
+            if record is not None:
+                regulars.append((record.id, arrives, stays, every))
+        ids = {member_id for member_id, *_ in regulars}
+        if any(v.member_id in ids for v in attendance.visit_times(session, gym_id, today - timedelta(days=14), today)):
+            return
+    try:
+        for days_ago in range(14, 0, -1):
+            day = today - timedelta(days=days_ago)
+            if day.weekday() == 6:  # The sample gym is closed on Sundays.
+                continue
+            for member_id, arrives, stays, every in regulars:
+                if days_ago % every:
+                    continue
+                arrived = datetime.combine(day, arrives, zone)
+                # The clock is set to each past moment, as the desk would have recorded it.
+                clock.freeze(arrived)
+                with scoped_session(gym_id=gym_id, user_id=desk_id) as session:
+                    attendance.check_in_by_staff(
+                        session,
+                        gym_id=gym_id,
+                        member_id=member_id,
+                        actor_id=desk_id,
+                        actor_name=FRONT_DESK[0],
+                        client_key=f"seed-visit-{member_id}-{day}",
+                    )
+                clock.freeze(arrived + timedelta(minutes=stays + days_ago % 4 * 5))
+                with scoped_session(gym_id=gym_id, user_id=desk_id) as session:
+                    attendance.check_out_by_staff(session, gym_id=gym_id, member_id=member_id, actor_name=FRONT_DESK[0])
+    finally:
+        clock.unfreeze()
+
+
 def ensure_library() -> None:
     """Load the library and approve it as the demo trainer, so development shows exercises.
     Production approval is a real trainer's job (EXL-8); this never runs there."""
@@ -170,6 +222,7 @@ def main() -> None:
     ensure_members(gym_id, owner_id)
     desk_id = ensure_user(*FRONT_DESK)
     ensure_role(gym_id, desk_id, "front_desk", FRONT_DESK[0], FRONT_DESK[1])
+    ensure_visits(gym_id, desk_id)
     # Left with its setup checklist unfinished, to show a new gym.
     ensure_default_plans(ensure_gym("strong-nashik", "Strong Gym", "Nashik", SECOND_OWNER))
     ensure_library()

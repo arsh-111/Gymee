@@ -1,0 +1,186 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.figure {
+  font-size: var(--text-title-phone);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.label {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.pairs {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.pairs div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.pairs dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Horizontal bars: thin marks in one hue, rounded data ends, numbers in text ink. */
+.bars {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(5rem, 9rem) 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.barName {
+  overflow-wrap: anywhere;
+}
+
+.barTrack {
+  height: 12px;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--primary);
+}
+
+.barValue {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Monthly columns, anchored to the baseline, with a 2px gap between them. */
+.columnsChart {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: 220px;
+}
+
+.column {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Each track's bottom edge joins the next, drawing one baseline under the bars. */
+.columnTrack {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+
+.columnFill,
+.columnFillChosen {
+  display: block;
+  width: min(32px, 70%);
+  min-height: 4px;
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+  opacity: 0.55;
+}
+
+/* The chosen month is the full colour and carries the only direct label. */
+.columnFillChosen {
+  opacity: 1;
+}
+
+.columnValue {
+  min-height: 1.2em;
+  font-size: var(--text-small);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.columnLabel {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+/* A narrow phone scrolls the table sideways rather than cutting a column off. */
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.top {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.top li {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.topValue {
+  font-weight: 700;
+  white-space: nowrap;
+}
