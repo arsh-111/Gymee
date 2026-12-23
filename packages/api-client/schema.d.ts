@@ -260,6 +260,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gym/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Join Code */
+        get: operations["read_join_code_api_v1_gym_code_get"];
+        /**
+         * Switch Join Code
+         * @description USR-5: switch the code off, or on again.
+         */
+        put: operations["switch_join_code_api_v1_gym_code_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/code/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace Join Code
+         * @description USR-5: a new code; the old one stops working at once.
+         */
+        post: operations["replace_join_code_api_v1_gym_code_replace_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gym/devices": {
         parameters: {
             query?: never;
@@ -399,6 +440,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gyms/lookup-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lookup Code
+         * @description USR-3: the gym's name and city for a code, so the person can confirm it.
+         */
+        post: operations["lookup_code_api_v1_gyms_lookup_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -450,6 +511,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invitations/{token}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline Invitation
+         * @description Whoever got the link says it is not for them; staff then correct the number.
+         */
+        post: operations["decline_invitation_api_v1_invitations__token__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations/{token}/send-code": {
         parameters: {
             query?: never;
@@ -478,6 +559,67 @@ export interface paths {
         get: operations["invoice_pdf_api_v1_invoices__invoice_id__pdf_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Join Requests
+         * @description USR-4: open requests for the owner to approve or decline, oldest first.
+         */
+        get: operations["list_join_requests_api_v1_join_requests_get"];
+        put?: never;
+        /**
+         * Join With Code
+         * @description USR-3: ask to join with the gym's code; joins at once if staff already added you.
+         */
+        post: operations["join_with_code_api_v1_join_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Join Request
+         * @description USR-4: the owner approves with a plan; the person becomes a member, Pending payment.
+         */
+        post: operations["approve_join_request_api_v1_join_requests__request_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/join-requests/{request_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline Join Request */
+        post: operations["decline_join_request_api_v1_join_requests__request_id__decline_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -521,6 +663,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download My Data
+         * @description USR-15, Part A "Privacy": everything kept about the person, as a JSON file.
+         */
+        get: operations["download_my_data_api_v1_me_data_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete My Account
+         * @description Part A "Privacy": erase the account; the gym keeps what tax law needs.
+         */
+        post: operations["delete_my_account_api_v1_me_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/delete/send-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Deletion Code
+         * @description A fresh code to the person's own number before the account is deleted.
+         */
+        post: operations["send_deletion_code_api_v1_me_delete_send_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/fees": {
         parameters: {
             query?: never;
@@ -541,6 +743,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/gyms/{gym_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave Gym
+         * @description USR-8: leave a gym. The gym is checked against the person's own roles.
+         */
+        post: operations["leave_gym_api_v1_me_gyms__gym_id__leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/invoices/{invoice_id}/pdf": {
         parameters: {
             query?: never;
@@ -552,6 +774,40 @@ export interface paths {
         get: operations["own_invoice_pdf_api_v1_me_invoices__invoice_id__pdf_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/join-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own Join Requests */
+        get: operations["own_join_requests_api_v1_me_join_requests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/join-requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Own Join Request */
+        post: operations["cancel_own_join_request_api_v1_me_join_requests__request_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -614,6 +870,26 @@ export interface paths {
          */
         put: operations["register_qr_key_api_v1_me_qr_key_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/training-data/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete Training Data
+         * @description USR-15: erase the person's training data and keep the account.
+         */
+        post: operations["delete_training_data_api_v1_me_training_data_delete_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1216,6 +1492,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/training/health-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Health Consent
+         * @description B11: give or withdraw consent for health answers; withdrawing erases them.
+         */
+        put: operations["set_health_consent_api_v1_training_health_consent_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Profile
+         * @description USR-10: the five answers, or null before they are given. The person's own only.
+         */
+        get: operations["read_profile_api_v1_training_profile_get"];
+        /** Save Profile */
+        put: operations["save_profile_api_v1_training_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/visits/location": {
         parameters: {
             query?: never;
@@ -1341,6 +1658,27 @@ export interface components {
             /** Recorded By Name */
             recorded_by_name: string;
         };
+        /** ApproveIn */
+        ApproveIn: {
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+        };
+        /** Approved */
+        Approved: {
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+        };
         /** Body_check_import_api_v1_members_import_check_post */
         Body_check_import_api_v1_members_import_check_post: {
             /**
@@ -1421,6 +1759,11 @@ export interface components {
             /** Mobile */
             mobile: string;
         };
+        /** CodeLookupIn */
+        CodeLookupIn: {
+            /** Code */
+            code: string;
+        };
         /** CodeRequest */
         CodeRequest: {
             /** Mobile */
@@ -1444,6 +1787,18 @@ export interface components {
              * @default true
              */
             sent: boolean;
+        };
+        /**
+         * CodedGymOut
+         * @description Only the name and city, so the person can confirm it is their gym (USR-3).
+         */
+        CodedGymOut: {
+            /** City */
+            city: string;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
         };
         /** ConsentIn */
         ConsentIn: {
@@ -1496,6 +1851,11 @@ export interface components {
             today: string;
             /** Visits Today */
             visits_today: number;
+        };
+        /** DeleteAccount */
+        DeleteAccount: {
+            /** Code */
+            code: string;
         };
         /** DeviceAdded */
         DeviceAdded: {
@@ -1593,6 +1953,59 @@ export interface components {
              * @default true
              */
             ok: boolean;
+        };
+        /** FitnessProfileIn */
+        FitnessProfileIn: {
+            /** Conditions */
+            conditions: string[];
+            /** Days Per Week */
+            days_per_week: number;
+            /**
+             * Equipment
+             * @enum {string}
+             */
+            equipment: "full_gym" | "dumbbells" | "none";
+            /**
+             * Experience
+             * @enum {string}
+             */
+            experience: "new" | "under_a_year" | "over_a_year";
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "lose_weight" | "build_muscle" | "general_fitness" | "strength";
+            /**
+             * Health Consent
+             * @default false
+             */
+            health_consent: boolean;
+        };
+        /** FitnessProfileOut */
+        FitnessProfileOut: {
+            /** Conditions */
+            conditions: string[];
+            /** Days Per Week */
+            days_per_week: number;
+            /**
+             * Equipment
+             * @enum {string}
+             */
+            equipment: "full_gym" | "dumbbells" | "none";
+            /**
+             * Experience
+             * @enum {string}
+             */
+            experience: "new" | "under_a_year" | "over_a_year";
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "lose_weight" | "build_muscle" | "general_fitness" | "strength";
+            /** Has Health Consent */
+            has_health_consent: boolean;
+            /** Needs Doctor */
+            needs_doctor: boolean;
         };
         /** FlaggedScanOut */
         FlaggedScanOut: {
@@ -1806,6 +2219,11 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HealthConsentIn */
+        HealthConsentIn: {
+            /** Is Given */
+            is_given: boolean;
+        };
         /** ImportCheck */
         ImportCheck: {
             /** Errors */
@@ -1866,6 +2284,82 @@ export interface components {
             role: string;
             /** State */
             state: string;
+        };
+        /** JoinCodeOut */
+        JoinCodeOut: {
+            /** Code */
+            code: string;
+            /** Is On */
+            is_on: boolean;
+            /** Link */
+            link: string;
+        };
+        /** JoinCodeSwitch */
+        JoinCodeSwitch: {
+            /** Is On */
+            is_on: boolean;
+        };
+        /** JoinIn */
+        JoinIn: {
+            /** Code */
+            code: string;
+            /**
+             * Route
+             * @default code
+             * @enum {string}
+             */
+            route: "code" | "link";
+            /**
+             * Share Date Of Birth
+             * @default false
+             */
+            share_date_of_birth: boolean;
+        };
+        /**
+         * JoinRequestOut
+         * @description What the owner sees: what the person chose to share, and when it expires.
+         */
+        JoinRequestOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Date Of Birth */
+            date_of_birth: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mobile */
+            mobile: string;
+            /** Name */
+            name: string;
+            /** Route */
+            route: string;
+        };
+        /**
+         * JoinResult
+         * @description 'joined' when staff had already added the number, 'open' while the owner decides.
+         */
+        JoinResult: {
+            /** Gym City */
+            gym_city: string;
+            /** Gym Name */
+            gym_name: string;
+            /** Request Id */
+            request_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "joined" | "open";
         };
         /** LastCall */
         LastCall: {
@@ -2142,6 +2636,40 @@ export interface components {
             payments: components["schemas"]["OwnPayment"][];
             /** Status */
             status: string;
+        };
+        /** OwnJoinRequest */
+        OwnJoinRequest: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Gym City */
+            gym_city: string;
+            /**
+             * Gym Id
+             * Format: uuid
+             */
+            gym_id: string;
+            /** Gym Name */
+            gym_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "approved" | "declined" | "cancelled" | "expired";
         };
         /** OwnPayment */
         OwnPayment: {
@@ -3237,6 +3765,79 @@ export interface operations {
             };
         };
     };
+    read_join_code_api_v1_gym_code_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinCodeOut"];
+                };
+            };
+        };
+    };
+    switch_join_code_api_v1_gym_code_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinCodeSwitch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinCodeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_join_code_api_v1_gym_code_replace_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinCodeOut"];
+                };
+            };
+        };
+    };
     list_devices_api_v1_gym_devices_get: {
         parameters: {
             query?: never;
@@ -3542,6 +4143,39 @@ export interface operations {
             };
         };
     };
+    lookup_code_api_v1_gyms_lookup_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeLookupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodedGymOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -3630,6 +4264,37 @@ export interface operations {
             };
         };
     };
+    decline_invitation_api_v1_invitations__token__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     send_invitation_code_api_v1_invitations__token__send_code_post: {
         parameters: {
             query?: never;
@@ -3678,6 +4343,125 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_join_requests_api_v1_join_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinRequestOut"][];
+                };
+            };
+        };
+    };
+    join_with_code_api_v1_join_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JoinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JoinResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_join_request_api_v1_join_requests__request_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Approved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_join_request_api_v1_join_requests__request_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3741,6 +4525,79 @@ export interface operations {
             };
         };
     };
+    download_my_data_api_v1_me_data_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The person's data as a file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    delete_my_account_api_v1_me_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccount"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_deletion_code_api_v1_me_delete_send_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+        };
+    };
     own_fees_api_v1_me_fees_get: {
         parameters: {
             query?: never;
@@ -3757,6 +4614,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnFees"];
+                };
+            };
+        };
+    };
+    leave_gym_api_v1_me_gyms__gym_id__leave_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3778,6 +4664,57 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_join_requests_api_v1_me_join_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnJoinRequest"][];
+                };
+            };
+        };
+    };
+    cancel_own_join_request_api_v1_me_join_requests__request_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3924,6 +4861,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    delete_training_data_api_v1_me_training_data_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5121,6 +6076,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyncScansOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_health_consent_api_v1_training_health_consent_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HealthConsentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_profile_api_v1_training_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitnessProfileOut"] | null;
+                };
+            };
+        };
+    };
+    save_profile_api_v1_training_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FitnessProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FitnessProfileOut"];
                 };
             };
             /** @description Validation Error */

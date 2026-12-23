@@ -1,6 +1,6 @@
 "use client";
 
-import { reloadTo } from "@/lib/navigation";
+import { reloadTo, safeNext } from "@/lib/navigation";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -53,7 +53,7 @@ export function SignupScreen() {
         }),
       ),
     );
-    if (done?.signed_in) reloadTo("/start");
+    if (done?.signed_in) reloadTo(safeNext(params.get("next")) ?? "/start");
   }
 
   return (
@@ -129,7 +129,11 @@ export function SignupScreen() {
       </form>
       <div className={styles.links}>
         <Link href="/join">{t("signup.have_gym_code")}</Link>
-        <Link href="/login">{t("signup.have_account")}</Link>
+        <Link
+          href={`/login${params.get("next") ? `?next=${encodeURIComponent(params.get("next") ?? "")}` : ""}`}
+        >
+          {t("signup.have_account")}
+        </Link>
       </div>
     </AuthFrame>
   );

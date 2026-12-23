@@ -20,6 +20,10 @@ class S3Storage:
             return None
         return body
 
+    def delete(self, key: str) -> None:
+        # S3 answers success for a key that is already gone, so repeating it is harmless.
+        self.client.delete_object(Bucket=self.bucket, Key=key)
+
     def link(self, key: str, seconds: int = 600) -> str:
         url: str = self.client.generate_presigned_url(
             "get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=seconds

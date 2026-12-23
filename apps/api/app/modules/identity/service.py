@@ -1,4 +1,5 @@
-"""Accounts, one-time codes, passwords and sessions (AUTH-1 to AUTH-5, USR-1, USR-9).
+"""Accounts, one-time codes, passwords, sessions, consents, and a person's data download
+and deletion (AUTH-1 to AUTH-5, USR-1, USR-9, USR-15).
 
 Other modules import only this file from identity.
 """
@@ -8,7 +9,7 @@ from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select, text, update
+from sqlalchemy import delete, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core import rate_limit
@@ -31,10 +32,16 @@ from app.core.security import (
 )
 from app.core.settings import get_settings
 from app.integrations.messaging import OutgoingMessage, get_whatsapp
+
+# Re-exported: other modules register their part of the data download and deletion here.
+from app.modules.identity import privacy as privacy
 from app.modules.identity import rules
 from app.modules.identity.models import Consent, OtpCode, TrustedDevice, User, UserSession
 
-CODE_PURPOSES = ("login", "signup", "second_factor", "invitation", "password_reset")
+# Re-exported: other modules import only service.py.
+from app.modules.identity.rules import is_minor as is_minor
+
+CODE_PURPOSES = ("login", "signup", "second_factor", "invitation", "password_reset", "delete_account")
 
 
 @dataclass(frozen=True)
@@ -339,6 +346,7 @@ def reset_password(session: Session, raw_mobile: str, code: str, new_password: s
     if user_id is None:
         raise AppError("account_not_found", "No account uses this number yet.", 404, "mobile")
     set_password(session, user_id, new_password)
+    session.execute(delete(TrustedDevice).where(TrustedDevice.user_id == user_id))
     end_all_sessions(session, user_id)
     return user_id
 
@@ -426,3 +434,77 @@ def end_all_sessions_for_staff(session: Session, target_user_id: UUID, gym_id: U
         {"target": target_user_id, "gym": gym_id},
     ).scalar_one()
     return int(count)
+
+
+# --- The person's data (USR-15, Part A "Privacy") -------------------------------------
+
+
+def export_personal_data(session: Session, user_id: UUID) -> dict[str, Any]:
+    """Everything kept about the signed-in person that they may take away: the account,
+    consents, and each module's part (gyms, requests, gym records, training answers)."""
+    user = get_user(session, user_id)
+    consents = session.scalars(select(Consent).where(Consent.user_id == user_id).order_by(Consent.given_at)).all()
+    return {
+        "exported_at": clock.now(),
+        "account": {
+            "name": user.name,
+            "mobile": user.mobile,
+            "date_of_birth": user.date_of_birth,
+            "email": user.email,
+            "created_at": user.created_at,
+        },
+        "consents": [
+            {
+                "purpose": c.purpose,
+                "notice_version": c.notice_version,
+                "given_at": c.given_at,
+                "withdrawn_at": c.withdrawn_at,
+                "given_by_parent_name": c.given_by_parent_name,
+            }
+            for c in consents
+        ],
+        **privacy.collect(session, user_id),
+    }
+
+
+def send_deletion_code(session: Session, user_id: UUID, client_ip: str) -> None:
+    """Deleting an account cannot be undone, so it needs a fresh code to the person's number."""
+    request_code(session, get_user(session, user_id).mobile, "delete_account", client_ip)
+
+
+def delete_account(session: Session, user_id: UUID, code: str) -> None:
+    """Part A "Privacy": erase the account at the person's request.
+
+    Refuses (409 has_gym_roles) while they hold a gym role other than member, so a gym
+    is never left without its owner. Then every module erases its part: training data,
+    join requests, and the person's details in gym records, whose payments stay as tax
+    law requires. Last, the number is freed for a new account and every session ends.
+    Raises wrong_code or code_expired for a bad code.
+    """
+    user = get_user(session, user_id)
+    privacy.check_deletion_allowed(session, user_id)
+    check_code(user.mobile, "delete_account", code)
+    privacy.erase_everywhere(session, user_id)
+    set_scope(session, user_id=user_id)
+    session.execute(
+        update(Consent)
+        .where(Consent.user_id == user_id, Consent.withdrawn_at.is_(None))
+        .values(withdrawn_at=clock.now())
+    )
+    session.execute(
+        update(User)
+        .where(User.id == user_id)
+        .values(
+            # The unique number is replaced, so the person can sign up again as new.
+            mobile=f"deleted:{user_id}",
+            name="Deleted account",
+            email=None,
+            date_of_birth=None,
+            password_hash=None,
+            photo_key=None,
+            promo_opt_out=True,
+            deleted_at=clock.now(),
+            version=User.version + 1,
+        )
+    )
+    end_all_sessions(session, user_id)

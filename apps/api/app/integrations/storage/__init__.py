@@ -20,6 +20,7 @@ class Storage(Protocol):
     def put(self, key: str, data: bytes, content_type: str) -> None: ...
     def get(self, key: str) -> bytes | None: ...
     def link(self, key: str, seconds: int = LINK_SECONDS) -> str: ...
+    def delete(self, key: str) -> None: ...
 
 
 def _signature(key: str, expires: int) -> str:
@@ -53,6 +54,9 @@ class LocalStorage:
     def link(self, key: str, seconds: int = LINK_SECONDS) -> str:
         expires = int(time.time()) + seconds
         return f"/api/v1/files/{key}?expires={expires}&signature={_signature(key, expires)}"
+
+    def delete(self, key: str) -> None:
+        self._path(key).unlink(missing_ok=True)
 
 
 @lru_cache

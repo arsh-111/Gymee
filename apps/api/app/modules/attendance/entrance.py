@@ -22,6 +22,7 @@ from app.modules.attendance.models import MemberCredential, Scan
 from app.modules.attendance.service import Method, ScanIn, record_scan
 from app.modules.gyms import service as gyms
 from app.modules.members import service as members
+from app.modules.members.events import MemberLeft, on_member_left
 
 UploadResult = Literal["saved", "duplicate", "flagged"]
 MAX_BATCH = 100
@@ -50,6 +51,14 @@ def _cancel_active(session: Session, member_id: UUID, kind: str) -> None:
         old.cancelled_at = clock.now()
         # Flush now: the database allows one active credential of a kind per member.
         session.flush()
+
+
+@on_member_left
+def _cancel_credentials_of_leaver(session: Session, event: MemberLeft) -> None:
+    """USR-8, lifecycle "Inactive": someone who left can no longer use their QR code or card.
+    The change reaches entrance devices with the next sync."""
+    for kind in ("qr_key", "card"):
+        _cancel_active(session, event.member_id, kind)
 
 
 def register_qr_key(session: Session, *, gym_id: UUID, user_id: UUID, public_key: str) -> MemberCredential:

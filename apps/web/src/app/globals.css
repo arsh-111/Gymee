@@ -77,6 +77,13 @@ a {
   gap: var(--space-4);
 }
 
+ul.stack,
+ol.stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .row {
   display: flex;
   gap: var(--space-3);

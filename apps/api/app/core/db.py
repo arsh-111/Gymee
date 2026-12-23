@@ -94,8 +94,9 @@ def acting_as_user(session: Session, user_id: UUID) -> AbstractContextManager[No
 
 
 def acting_in_gym(session: Session, gym_id: UUID) -> AbstractContextManager[None]:
-    """Write a new gym's first rows (opening hours, default plans) during registration,
-    which runs in platform scope where gym tables accept no rows."""
+    """Act in one gym for a few statements, then return to the previous scope: a new
+    gym's first rows during registration (platform scope accepts no gym rows), and a
+    person joining or leaving with their own account. Flush changes before it ends."""
     return _acting_with(session, "app.gym_id", gym_id)
 
 

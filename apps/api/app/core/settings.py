@@ -66,6 +66,11 @@ class Settings(BaseSettings):
     # A device clock off by more than this is shown to the owner (B8 "Watch it").
     DEVICE_CLOCK_WARN_SECONDS: int = 120
 
+    # Joining a gym (USR-4, USR-6)
+    JOIN_REQUEST_DAYS: int = 7
+    JOIN_CODE_MAX_TRIES: int = 5
+    JOIN_CODE_WAIT_MINUTES: int = 15
+
     MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
     DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
     WHATSAPP_PHONE_NUMBER_ID: str = ""

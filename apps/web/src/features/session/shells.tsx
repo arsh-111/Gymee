@@ -159,11 +159,22 @@ export function MemberShell({ children }: { children: React.ReactNode }) {
     { href: "/plan", label: t("shell.plan") },
     { href: "/exercises", label: t("shell.moves") },
   ];
-  if (activeGym?.roles.includes("member")) items.push({ href: "/fees", label: t("shell.fees") });
+  const isMember = activeGym?.roles.includes("member") ?? false;
+  if (isMember) items.push({ href: "/fees", label: t("shell.fees") });
   else items.push({ href: "/account", label: t("shell.account") });
   return (
     <>
-      <TopBar nav={[]} />
+      <TopBar
+        nav={[]}
+        action={
+          // Members have Fees in the bottom menu, so Account moves up here.
+          isMember ? (
+            <Link href="/account" className={styles.signOut}>
+              {t("shell.account")}
+            </Link>
+          ) : undefined
+        }
+      />
       <main id="main" className={styles.mainNarrow}>
         {children}
       </main>

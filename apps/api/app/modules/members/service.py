@@ -1,4 +1,5 @@
-"""Members, their membership periods and status (MEM-1, MEM-5 to MEM-11, USR-2).
+"""Members, their membership periods and status, and joining and leaving a gym
+(MEM-1, MEM-5 to MEM-11, USR-2 to USR-4, USR-8).
 
 Other modules import only this file from members.
 """
@@ -515,13 +516,15 @@ def own_profile(session: Session, gym_id: UUID, user_id: UUID) -> dict[str, Any]
     member = find_member_for_user(session, gym_id, user_id)
     if member is None:
         raise not_found("member")
+    # Part A: details already in the person's account carry over, so they are not asked twice.
+    account = identity.get_user(session, user_id)
     return {
         "name": member.name,
         "mobile": member.mobile,
-        "date_of_birth": member.date_of_birth,
+        "date_of_birth": member.date_of_birth or account.date_of_birth,
         "emergency_name": member.emergency_name,
         "emergency_mobile": member.emergency_mobile,
-        "email": member.email,
+        "email": member.email or account.email,
         "address": member.address,
         "gender": member.gender,
         "promo_opt_out": member.promo_opt_out,
@@ -554,9 +557,7 @@ def complete_own_profile(
     if not values.get("emergency_name") or not values.get("emergency_mobile"):
         raise AppError("invalid_input", "Add an emergency contact.", 422, "emergency_name")
     values["emergency_mobile"] = normalise_mobile(values["emergency_mobile"], field="emergency_mobile")
-    from app.modules.identity.rules import is_minor
-
-    minor = is_minor(birth, clock.now().date())
+    minor = identity.is_minor(birth, clock.now().date())
     if minor and not (parent_name and parent_name.strip()):
         raise AppError("parent_consent_required", "A parent or guardian must agree for under-18s.", 422, "parent_name")
     for key in OWN_PROFILE_FIELDS:
@@ -672,6 +673,9 @@ def set_period_payment_state(
     period.balance_due_on = balance_due_on if balance_paise > 0 else None
     if is_activated and not period.is_activated:
         period.activated_at = clock.now()
+        # Lifecycle "Inactive → Active: payment received": paying again means they are
+        # back, so reminders and status follow the new period.
+        get_member(session, gym_id, period.member_id).left_at = None
     period.is_activated = is_activated
     refresh_status(session, gym_id, period.member_id)
 
@@ -930,3 +934,10 @@ def member_snapshots(session: Session, gym_id: UUID) -> list[MemberSnapshot]:
             )
         )
     return snapshots
+
+
+# Re-exported last: joining.py builds on the functions above.
+from app.modules.members.joining import JoinOutcome as JoinOutcome  # noqa: E402
+from app.modules.members.joining import approve_join_request as approve_join_request  # noqa: E402
+from app.modules.members.joining import join_with_code as join_with_code  # noqa: E402
+from app.modules.members.joining import leave_gym as leave_gym  # noqa: E402

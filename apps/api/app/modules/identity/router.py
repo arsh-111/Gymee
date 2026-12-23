@@ -1,8 +1,10 @@
-"""Sign-in endpoints. Tokens travel only in HTTP-only cookies (B11)."""
+"""Sign-in endpoints, and the person's data download and deletion. Tokens travel only in
+HTTP-only cookies (B11)."""
 
 import ipaddress
 
 from fastapi import APIRouter, Request, Response
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
 from app.core.context import ACCESS_COOKIE, CurrentUser, DbSession
@@ -174,6 +176,35 @@ def me(user: CurrentUser) -> schemas.Me:
             "rfid": settings.FEATURE_RFID,
         },
     )
+
+
+@router.get(
+    "/me/data",
+    response_class=JSONResponse,
+    responses={200: {"content": {"application/json": {}}, "description": "The person's data as a file"}},
+)
+def download_my_data(user: CurrentUser) -> JSONResponse:
+    """USR-15, Part A "Privacy": everything kept about the person, as a JSON file."""
+    data = identity.export_personal_data(user.session, user.user_id)
+    return JSONResponse(
+        jsonable_encoder(data),
+        headers={"Content-Disposition": 'attachment; filename="my-gym-app-data.json"', "Cache-Control": "no-store"},
+    )
+
+
+@router.post("/me/delete/send-code", response_model=schemas.CodeSent, status_code=202)
+def send_deletion_code(request: Request, user: CurrentUser) -> schemas.CodeSent:
+    """A fresh code to the person's own number before the account is deleted."""
+    identity.send_deletion_code(user.session, user.user_id, client_ip(request))
+    return schemas.CodeSent()
+
+
+@router.post("/me/delete", response_model=schemas.LoginResult)
+def delete_my_account(body: schemas.DeleteAccount, user: CurrentUser, response: Response) -> schemas.LoginResult:
+    """Part A "Privacy": erase the account; the gym keeps what tax law needs."""
+    identity.delete_account(user.session, user.user_id, body.code)
+    clear_session_cookies(response)
+    return schemas.LoginResult(signed_in=False)
 
 
 @router.put("/me/consents/location", status_code=204)

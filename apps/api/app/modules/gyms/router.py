@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request, Response
 
-from app.core.context import DbSession, OwnerOnly, PlatformAdmin, Staff
+from app.core.context import CurrentUser, DbSession, OwnerOnly, PlatformAdmin, Staff
 from app.modules.gyms import schemas
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
@@ -75,6 +75,13 @@ def view_invitation(token: str, session: DbSession) -> schemas.InvitationView:
 )
 def send_invitation_code(token: str, request: Request, session: DbSession) -> schemas.Done:
     gyms.send_invitation_code(session, token, client_ip(request))
+    return schemas.Done()
+
+
+@router.post("/invitations/{token}/decline", response_model=schemas.Done, tags=["invitations"])
+def decline_invitation(token: str, session: DbSession) -> schemas.Done:
+    """Whoever got the link says it is not for them; staff then correct the number."""
+    gyms.decline_invitation(session, token)
     return schemas.Done()
 
 
@@ -179,3 +186,57 @@ def save_location(body: schemas.LocationIn, ctx: OwnerOnly) -> schemas.GymSettin
 def setup_checklist(ctx: OwnerOnly) -> schemas.SetupChecklist:
     has_plan = bool(plans.list_plans(ctx.session, ctx.gym_id, include_unpriced=False))
     return schemas.SetupChecklist.model_validate(gyms.setup_checklist(ctx.session, ctx.gym_id, has_plan))
+
+
+# --- Joining with the gym's code (USR-3 to USR-6) ----------------------------------
+
+
+@router.post("/gyms/lookup-code", response_model=schemas.CodedGymOut, tags=["joining"])
+def lookup_code(body: schemas.CodeLookupIn, user: CurrentUser) -> schemas.CodedGymOut:
+    """USR-3: the gym's name and city for a code, so the person can confirm it."""
+    gym = gyms.gym_for_code(user.session, user_id=user.user_id, raw_code=body.code)
+    return schemas.CodedGymOut(name=gym.name, city=gym.city, state=gym.state)
+
+
+@router.get("/me/join-requests", response_model=list[schemas.OwnJoinRequest], tags=["joining"])
+def own_join_requests(user: CurrentUser) -> list[schemas.OwnJoinRequest]:
+    return [schemas.OwnJoinRequest.model_validate(r) for r in gyms.own_join_requests(user.session)]
+
+
+@router.post("/me/join-requests/{request_id}/cancel", response_model=schemas.Done, tags=["joining"])
+def cancel_own_join_request(request_id: UUID, user: CurrentUser) -> schemas.Done:
+    gyms.cancel_own_request(user.session, user_id=user.user_id, request_id=request_id)
+    return schemas.Done()
+
+
+@router.get("/join-requests", response_model=list[schemas.JoinRequestOut], tags=["joining"])
+def list_join_requests(ctx: OwnerOnly) -> list[schemas.JoinRequestOut]:
+    """USR-4: open requests for the owner to approve or decline, oldest first."""
+    return [
+        schemas.JoinRequestOut.model_validate(r, from_attributes=True)
+        for r in gyms.list_open_requests(ctx.session, ctx.gym_id)
+    ]
+
+
+@router.post("/join-requests/{request_id}/decline", response_model=schemas.Done, tags=["joining"])
+def decline_join_request(request_id: UUID, ctx: OwnerOnly) -> schemas.Done:
+    gyms.decline_join_request(ctx.session, gym_id=ctx.gym_id, actor_id=ctx.user_id, request_id=request_id)
+    return schemas.Done()
+
+
+@router.get("/gym/code", response_model=schemas.JoinCodeOut, tags=["gym"])
+def read_join_code(ctx: OwnerOnly) -> schemas.JoinCodeOut:
+    return schemas.JoinCodeOut(**gyms.join_code_view(ctx.session, ctx.gym_id))
+
+
+@router.put("/gym/code", response_model=schemas.JoinCodeOut, tags=["gym"])
+def switch_join_code(body: schemas.JoinCodeSwitch, ctx: OwnerOnly) -> schemas.JoinCodeOut:
+    """USR-5: switch the code off, or on again."""
+    view = gyms.set_join_code_on(ctx.session, gym_id=ctx.gym_id, actor_id=ctx.user_id, is_on=body.is_on)
+    return schemas.JoinCodeOut(**view)
+
+
+@router.post("/gym/code/replace", response_model=schemas.JoinCodeOut, tags=["gym"])
+def replace_join_code(ctx: OwnerOnly) -> schemas.JoinCodeOut:
+    """USR-5: a new code; the old one stops working at once."""
+    return schemas.JoinCodeOut(**gyms.replace_join_code(ctx.session, gym_id=ctx.gym_id, actor_id=ctx.user_id))

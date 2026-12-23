@@ -70,7 +70,29 @@ class Invitation(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    declined_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class JoinRequest(Base):
+    """USR-3, USR-4: a person asks to join with the gym's code. Holds only what the
+    person chose to share."""
+
+    __tablename__ = "join_requests"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    gym_id: Mapped[UUID]
+    user_id: Mapped[UUID]
+    route: Mapped[str] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text)
+    mobile: Mapped[str] = mapped_column(Text)
+    date_of_birth: Mapped[date | None]
+    status: Mapped[str] = mapped_column(Text, default="open")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    member_id: Mapped[UUID | None]
+    decided_by: Mapped[UUID | None]
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

@@ -63,6 +63,8 @@
   color: var(--ink);
 }
 .signOut {
+  display: inline-flex;
+  align-items: center;
   background: transparent;
   border: none;
   color: var(--surface);

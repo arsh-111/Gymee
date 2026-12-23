@@ -35,6 +35,40 @@
         "title": "AdjustmentOut",
         "type": "object"
       },
+      "ApproveIn": {
+        "properties": {
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_id",
+          "starts_on"
+        ],
+        "title": "ApproveIn",
+        "type": "object"
+      },
+      "Approved": {
+        "properties": {
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id"
+        ],
+        "title": "Approved",
+        "type": "object"
+      },
       "Body_check_import_api_v1_members_import_check_post": {
         "properties": {
           "file": {
@@ -243,6 +277,21 @@
         "title": "CodeLogin",
         "type": "object"
       },
+      "CodeLookupIn": {
+        "properties": {
+          "code": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "CodeLookupIn",
+        "type": "object"
+      },
       "CodeRequest": {
         "properties": {
           "mobile": {
@@ -281,6 +330,30 @@
           }
         },
         "title": "CodeSent",
+        "type": "object"
+      },
+      "CodedGymOut": {
+        "description": "Only the name and city, so the person can confirm it is their gym (USR-3).",
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "city",
+          "state"
+        ],
+        "title": "CodedGymOut",
         "type": "object"
       },
       "ConsentIn": {
@@ -447,6 +520,21 @@
           "plan_lengths"
         ],
         "title": "Dashboard",
+        "type": "object"
+      },
+      "DeleteAccount": {
+        "properties": {
+          "code": {
+            "maxLength": 8,
+            "minLength": 4,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "DeleteAccount",
         "type": "object"
       },
       "DeviceAdded": {
@@ -721,6 +809,129 @@
           }
         },
         "title": "Done",
+        "type": "object"
+      },
+      "FitnessProfileIn": {
+        "properties": {
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Conditions",
+            "type": "array"
+          },
+          "days_per_week": {
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Days Per Week",
+            "type": "integer"
+          },
+          "equipment": {
+            "enum": [
+              "full_gym",
+              "dumbbells",
+              "none"
+            ],
+            "title": "Equipment",
+            "type": "string"
+          },
+          "experience": {
+            "enum": [
+              "new",
+              "under_a_year",
+              "over_a_year"
+            ],
+            "title": "Experience",
+            "type": "string"
+          },
+          "goal": {
+            "enum": [
+              "lose_weight",
+              "build_muscle",
+              "general_fitness",
+              "strength"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "health_consent": {
+            "default": false,
+            "title": "Health Consent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal",
+          "experience",
+          "days_per_week",
+          "equipment",
+          "conditions"
+        ],
+        "title": "FitnessProfileIn",
+        "type": "object"
+      },
+      "FitnessProfileOut": {
+        "properties": {
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "days_per_week": {
+            "title": "Days Per Week",
+            "type": "integer"
+          },
+          "equipment": {
+            "enum": [
+              "full_gym",
+              "dumbbells",
+              "none"
+            ],
+            "title": "Equipment",
+            "type": "string"
+          },
+          "experience": {
+            "enum": [
+              "new",
+              "under_a_year",
+              "over_a_year"
+            ],
+            "title": "Experience",
+            "type": "string"
+          },
+          "goal": {
+            "enum": [
+              "lose_weight",
+              "build_muscle",
+              "general_fitness",
+              "strength"
+            ],
+            "title": "Goal",
+            "type": "string"
+          },
+          "has_health_consent": {
+            "title": "Has Health Consent",
+            "type": "boolean"
+          },
+          "needs_doctor": {
+            "title": "Needs Doctor",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal",
+          "experience",
+          "days_per_week",
+          "equipment",
+          "conditions",
+          "has_health_consent",
+          "needs_doctor"
+        ],
+        "title": "FitnessProfileOut",
         "type": "object"
       },
       "FlaggedScanOut": {
@@ -1404,6 +1615,19 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HealthConsentIn": {
+        "properties": {
+          "is_given": {
+            "title": "Is Given",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_given"
+        ],
+        "title": "HealthConsentIn",
+        "type": "object"
+      },
       "ImportCheck": {
         "properties": {
           "errors": {
@@ -1573,6 +1797,167 @@
           "needs_password"
         ],
         "title": "InvitationView",
+        "type": "object"
+      },
+      "JoinCodeOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "is_on": {
+            "title": "Is On",
+            "type": "boolean"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "is_on",
+          "link"
+        ],
+        "title": "JoinCodeOut",
+        "type": "object"
+      },
+      "JoinCodeSwitch": {
+        "properties": {
+          "is_on": {
+            "title": "Is On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_on"
+        ],
+        "title": "JoinCodeSwitch",
+        "type": "object"
+      },
+      "JoinIn": {
+        "properties": {
+          "code": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "route": {
+            "default": "code",
+            "enum": [
+              "code",
+              "link"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "share_date_of_birth": {
+            "default": false,
+            "title": "Share Date Of Birth",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "JoinIn",
+        "type": "object"
+      },
+      "JoinRequestOut": {
+        "description": "What the owner sees: what the person chose to share, and when it expires.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mobile": {
+            "title": "Mobile",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "route": {
+            "title": "Route",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mobile",
+          "date_of_birth",
+          "route",
+          "created_at",
+          "expires_at"
+        ],
+        "title": "JoinRequestOut",
+        "type": "object"
+      },
+      "JoinResult": {
+        "description": "'joined' when staff had already added the number, 'open' while the owner decides.",
+        "properties": {
+          "gym_city": {
+            "title": "Gym City",
+            "type": "string"
+          },
+          "gym_name": {
+            "title": "Gym Name",
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "status": {
+            "enum": [
+              "joined",
+              "open"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "gym_name",
+          "gym_city",
+          "request_id"
+        ],
+        "title": "JoinResult",
         "type": "object"
       },
       "LastCall": {
@@ -2508,6 +2893,73 @@
           "payments"
         ],
         "title": "OwnFees",
+        "type": "object"
+      },
+      "OwnJoinRequest": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "gym_city": {
+            "title": "Gym City",
+            "type": "string"
+          },
+          "gym_id": {
+            "format": "uuid",
+            "title": "Gym Id",
+            "type": "string"
+          },
+          "gym_name": {
+            "title": "Gym Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "approved",
+              "declined",
+              "cancelled",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "gym_id",
+          "gym_name",
+          "gym_city",
+          "status",
+          "created_at",
+          "expires_at",
+          "decided_at"
+        ],
+        "title": "OwnJoinRequest",
         "type": "object"
       },
       "OwnPayment": {
@@ -4897,6 +5349,89 @@
         ]
       }
     },
+    "/api/v1/gym/code": {
+      "get": {
+        "operationId": "read_join_code_api_v1_gym_code_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinCodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Join Code",
+        "tags": [
+          "gym"
+        ]
+      },
+      "put": {
+        "description": "USR-5: switch the code off, or on again.",
+        "operationId": "switch_join_code_api_v1_gym_code_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinCodeSwitch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinCodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch Join Code",
+        "tags": [
+          "gym"
+        ]
+      }
+    },
+    "/api/v1/gym/code/replace": {
+      "post": {
+        "description": "USR-5: a new code; the old one stops working at once.",
+        "operationId": "replace_join_code_api_v1_gym_code_replace_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinCodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Replace Join Code",
+        "tags": [
+          "gym"
+        ]
+      }
+    },
     "/api/v1/gym/devices": {
       "get": {
         "operationId": "list_devices_api_v1_gym_devices_get",
@@ -5272,6 +5807,48 @@
         ]
       }
     },
+    "/api/v1/gyms/lookup-code": {
+      "post": {
+        "description": "USR-3: the gym's name and city for a code, so the person can confirm it.",
+        "operationId": "lookup_code_api_v1_gyms_lookup_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeLookupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodedGymOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lookup Code",
+        "tags": [
+          "joining"
+        ]
+      }
+    },
     "/api/v1/health": {
       "get": {
         "operationId": "health_api_v1_health_get",
@@ -5391,6 +5968,49 @@
         ]
       }
     },
+    "/api/v1/invitations/{token}/decline": {
+      "post": {
+        "description": "Whoever got the link says it is not for them; staff then correct the number.",
+        "operationId": "decline_invitation_api_v1_invitations__token__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decline Invitation",
+        "tags": [
+          "invitations"
+        ]
+      }
+    },
     "/api/v1/invitations/{token}/send-code": {
       "post": {
         "operationId": "send_invitation_code_api_v1_invitations__token__send_code_post",
@@ -5469,6 +6089,169 @@
         ]
       }
     },
+    "/api/v1/join-requests": {
+      "get": {
+        "description": "USR-4: open requests for the owner to approve or decline, oldest first.",
+        "operationId": "list_join_requests_api_v1_join_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JoinRequestOut"
+                  },
+                  "title": "Response List Join Requests Api V1 Join Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Join Requests",
+        "tags": [
+          "joining"
+        ]
+      },
+      "post": {
+        "description": "USR-3: ask to join with the gym's code; joins at once if staff already added you.",
+        "operationId": "join_with_code_api_v1_join_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join With Code",
+        "tags": [
+          "joining"
+        ]
+      }
+    },
+    "/api/v1/join-requests/{request_id}/approve": {
+      "post": {
+        "description": "USR-4: the owner approves with a plan; the person becomes a member, Pending payment.",
+        "operationId": "approve_join_request_api_v1_join_requests__request_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Approved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Join Request",
+        "tags": [
+          "joining"
+        ]
+      }
+    },
+    "/api/v1/join-requests/{request_id}/decline": {
+      "post": {
+        "operationId": "decline_join_request_api_v1_join_requests__request_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decline Join Request",
+        "tags": [
+          "joining"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "me_api_v1_me_get",
@@ -5525,6 +6308,90 @@
         ]
       }
     },
+    "/api/v1/me/data": {
+      "get": {
+        "description": "USR-15, Part A \"Privacy\": everything kept about the person, as a JSON file.",
+        "operationId": "download_my_data_api_v1_me_data_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "The person's data as a file"
+          }
+        },
+        "summary": "Download My Data",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/v1/me/delete": {
+      "post": {
+        "description": "Part A \"Privacy\": erase the account; the gym keeps what tax law needs.",
+        "operationId": "delete_my_account_api_v1_me_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete My Account",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/v1/me/delete/send-code": {
+      "post": {
+        "description": "A fresh code to the person's own number before the account is deleted.",
+        "operationId": "send_deletion_code_api_v1_me_delete_send_code_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Send Deletion Code",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
     "/api/v1/me/fees": {
       "get": {
         "description": "APP-2: the member's plan, days left, next payment, and payments with receipts.",
@@ -5544,6 +6411,43 @@
         "summary": "Own Fees",
         "tags": [
           "billing"
+        ]
+      }
+    },
+    "/api/v1/me/gyms/{gym_id}/leave": {
+      "post": {
+        "description": "USR-8: leave a gym. The gym is checked against the person's own roles.",
+        "operationId": "leave_gym_api_v1_me_gyms__gym_id__leave_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gym_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Gym Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Leave Gym",
+        "tags": [
+          "joining"
         ]
       }
     },
@@ -5580,6 +6484,74 @@
         "summary": "Own Invoice Pdf",
         "tags": [
           "billing"
+        ]
+      }
+    },
+    "/api/v1/me/join-requests": {
+      "get": {
+        "operationId": "own_join_requests_api_v1_me_join_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnJoinRequest"
+                  },
+                  "title": "Response Own Join Requests Api V1 Me Join Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Join Requests",
+        "tags": [
+          "joining"
+        ]
+      }
+    },
+    "/api/v1/me/join-requests/{request_id}/cancel": {
+      "post": {
+        "operationId": "cancel_own_join_request_api_v1_me_join_requests__request_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Own Join Request",
+        "tags": [
+          "joining"
         ]
       }
     },
@@ -5737,6 +6709,21 @@
         "summary": "Register Qr Key",
         "tags": [
           "entrance"
+        ]
+      }
+    },
+    "/api/v1/me/training-data/delete": {
+      "post": {
+        "description": "USR-15: erase the person's training data and keep the account.",
+        "operationId": "delete_training_data_api_v1_me_training_data_delete_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Delete Training Data",
+        "tags": [
+          "training"
         ]
       }
     },
@@ -7592,6 +8579,110 @@
         "summary": "Sync Scans",
         "tags": [
           "entrance"
+        ]
+      }
+    },
+    "/api/v1/training/health-consent": {
+      "put": {
+        "description": "B11: give or withdraw consent for health answers; withdrawing erases them.",
+        "operationId": "set_health_consent_api_v1_training_health_consent_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthConsentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Health Consent",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/training/profile": {
+      "get": {
+        "description": "USR-10: the five answers, or null before they are given. The person's own only.",
+        "operationId": "read_profile_api_v1_training_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FitnessProfileOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Profile Api V1 Training Profile Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Profile",
+        "tags": [
+          "training"
+        ]
+      },
+      "put": {
+        "operationId": "save_profile_api_v1_training_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FitnessProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitnessProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Profile",
+        "tags": [
+          "training"
         ]
       }
     },

@@ -113,6 +113,28 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/api/v1/webhooks/whatsapp"): WEBHOOK,
     # Signed link, checked by signature; a link names one gym's file and expires.
     ("GET", "/api/v1/files/{key}"): PUBLIC,
+    # Joining (USR-3 to USR-8): a person without a gym uses these. Another person's
+    # request or a gym they are not in is tested in tests/integration/test_joining.py.
+    ("POST", "/api/v1/invitations/{token}/decline"): PUBLIC,
+    ("POST", "/api/v1/gyms/lookup-code"): SIGNED_IN,
+    ("POST", "/api/v1/join-requests"): SIGNED_IN,
+    ("GET", "/api/v1/me/join-requests"): SIGNED_IN,
+    ("POST", "/api/v1/me/join-requests/{request_id}/cancel"): SIGNED_IN,
+    ("POST", "/api/v1/me/gyms/{gym_id}/leave"): SIGNED_IN,
+    ("GET", "/api/v1/join-requests"): ("owner",),
+    ("POST", "/api/v1/join-requests/{request_id}/approve"): ("owner",),
+    ("POST", "/api/v1/join-requests/{request_id}/decline"): ("owner",),
+    ("GET", "/api/v1/gym/code"): ("owner",),
+    ("PUT", "/api/v1/gym/code"): ("owner",),
+    ("POST", "/api/v1/gym/code/replace"): ("owner",),
+    # The person's own training answers and data (USR-10, USR-15): personal, never a gym's.
+    ("GET", "/api/v1/training/profile"): SIGNED_IN,
+    ("PUT", "/api/v1/training/profile"): SIGNED_IN,
+    ("PUT", "/api/v1/training/health-consent"): SIGNED_IN,
+    ("POST", "/api/v1/me/training-data/delete"): SIGNED_IN,
+    ("GET", "/api/v1/me/data"): SIGNED_IN,
+    ("POST", "/api/v1/me/delete/send-code"): SIGNED_IN,
+    ("POST", "/api/v1/me/delete"): SIGNED_IN,
 }
 
 
@@ -293,3 +315,16 @@ def _card_for_member_of_gym_a(world: World) -> tuple[str, str]:
 
 
 cross_gym_resources.extend([_device_of_gym_a, _card_for_member_of_gym_a])
+
+
+def _join_request_of_gym_a(world: World, action: str) -> tuple[str, str, dict[str, object]]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    code = client(world.gym_a.owner_id).get("/api/v1/gym/code").json()["code"]  # type: ignore[attr-defined]
+    person = make_user("Wants In")
+    request_id = client(person).post("/api/v1/join-requests", json={"code": code}).json()["request_id"]
+    body: dict[str, object] = {"plan_id": str(uuid4()), "starts_on": "2026-12-24"} if action == "approve" else {}
+    return "POST", f"/api/v1/join-requests/{request_id}/{action}", body
+
+
+cross_gym_resources.append(lambda world: _join_request_of_gym_a(world, "approve"))
+cross_gym_resources.append(lambda world: _join_request_of_gym_a(world, "decline"))
