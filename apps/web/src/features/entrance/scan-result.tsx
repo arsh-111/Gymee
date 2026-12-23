@@ -50,7 +50,7 @@ function headline(verdict: Verdict): { tone: string; title: string; body: string
   const body =
     verdict.status === "frozen"
       ? t("entrance.frozen")
-      : days === 0
+      : days === 1
         ? t("entrance.ends_today")
         : t("entrance.days_left", { count: days });
   return {

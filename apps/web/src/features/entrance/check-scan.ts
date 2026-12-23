@@ -34,11 +34,14 @@ export function displayStatus(
   nowMs: number,
 ): { status: DisplayStatus; daysLeft: number | null } {
   if (!member.ends_on) return { status: "expired", daysLeft: null };
-  const daysLeft = Math.round(
-    (Date.parse(`${member.ends_on}T00:00:00Z`) - Date.parse(`${localIsoDate(nowMs)}T00:00:00Z`)) /
-      DAY_MS,
-  );
-  if (daysLeft < 0) return { status: "expired", daysLeft: null };
+  // The end date is the last day the member may train, so it counts: ends today = 1 day left,
+  // the same count staff and the member see.
+  const daysLeft =
+    Math.round(
+      (Date.parse(`${member.ends_on}T00:00:00Z`) - Date.parse(`${localIsoDate(nowMs)}T00:00:00Z`)) /
+        DAY_MS,
+    ) + 1;
+  if (daysLeft < 1) return { status: "expired", daysLeft: null };
   if (member.status === "frozen") return { status: "frozen", daysLeft };
   if (member.status === "due_soon") return { status: "due", daysLeft };
   return { status: "active", daysLeft };

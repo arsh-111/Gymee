@@ -71,3 +71,32 @@ class RefundIn(BaseModel):
     amount_paise: int = Field(gt=0)
     method: Method
     reason: str = Field(min_length=1, max_length=300)
+
+
+class OwnPeriod(BaseModel):
+    plan_name: str
+    price_paise: int
+    starts_on: date
+    ends_on: date
+    is_activated: bool
+    balance_paise: int
+    balance_due_on: date | None
+    days_left: int
+
+
+class OwnPayment(BaseModel):
+    id: UUID
+    amount_paise: int
+    refunded_paise: int
+    method: str
+    paid_on: date
+    status: str
+    receipt_number: str | None
+    invoice_id: UUID | None
+
+
+class OwnFees(BaseModel):
+    status: str
+    current_period: OwnPeriod | None
+    next_payment: PaymentQuote | None
+    payments: list[OwnPayment]

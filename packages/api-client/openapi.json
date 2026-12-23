@@ -80,6 +80,30 @@
         "title": "Body_upload_photo_api_v1_members__member_id__photo_post",
         "type": "object"
       },
+      "BusyTimes": {
+        "properties": {
+          "counts": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "weeks": {
+            "title": "Weeks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weeks",
+          "counts"
+        ],
+        "title": "BusyTimes",
+        "type": "object"
+      },
       "CallList": {
         "properties": {
           "items": {
@@ -306,6 +330,123 @@
           "reason"
         ],
         "title": "CorrectionIn",
+        "type": "object"
+      },
+      "Dashboard": {
+        "properties": {
+          "active_members": {
+            "title": "Active Members",
+            "type": "integer"
+          },
+          "collected_this_month_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collected This Month Paise"
+          },
+          "collected_today_paise": {
+            "title": "Collected Today Paise",
+            "type": "integer"
+          },
+          "due_amount_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Amount Paise"
+          },
+          "due_members": {
+            "title": "Due Members",
+            "type": "integer"
+          },
+          "due_soon_days": {
+            "title": "Due Soon Days",
+            "type": "integer"
+          },
+          "not_visited": {
+            "items": {
+              "$ref": "#/components/schemas/NotVisited"
+            },
+            "title": "Not Visited",
+            "type": "array"
+          },
+          "not_visited_count": {
+            "title": "Not Visited Count",
+            "type": "integer"
+          },
+          "not_visited_days": {
+            "title": "Not Visited Days",
+            "type": "integer"
+          },
+          "overdue_members": {
+            "title": "Overdue Members",
+            "type": "integer"
+          },
+          "overdue_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overdue Paise"
+          },
+          "plan_lengths": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Plan Lengths",
+            "type": "array"
+          },
+          "productivity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RateSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "visits_today": {
+            "title": "Visits Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "today",
+          "active_members",
+          "due_soon_days",
+          "due_members",
+          "overdue_members",
+          "visits_today",
+          "collected_today_paise",
+          "not_visited_days",
+          "not_visited_count",
+          "not_visited",
+          "collected_this_month_paise",
+          "due_amount_paise",
+          "overdue_paise",
+          "productivity",
+          "plan_lengths"
+        ],
+        "title": "Dashboard",
         "type": "object"
       },
       "DeviceAdded": {
@@ -2271,6 +2412,48 @@
         "title": "MessageOut",
         "type": "object"
       },
+      "NotVisited": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_visit_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Visit On"
+          },
+          "mobile": {
+            "title": "Mobile",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mobile",
+          "last_visit_on",
+          "status"
+        ],
+        "title": "NotVisited",
+        "type": "object"
+      },
       "OfferIn": {
         "properties": {
           "is_offered": {
@@ -2282,6 +2465,172 @@
           "is_offered"
         ],
         "title": "OfferIn",
+        "type": "object"
+      },
+      "OwnFees": {
+        "properties": {
+          "current_period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnPeriod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaymentQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/OwnPayment"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "current_period",
+          "next_payment",
+          "payments"
+        ],
+        "title": "OwnFees",
+        "type": "object"
+      },
+      "OwnPayment": {
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "invoice_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Id"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "receipt_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Number"
+          },
+          "refunded_paise": {
+            "title": "Refunded Paise",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "amount_paise",
+          "refunded_paise",
+          "method",
+          "paid_on",
+          "status",
+          "receipt_number",
+          "invoice_id"
+        ],
+        "title": "OwnPayment",
+        "type": "object"
+      },
+      "OwnPeriod": {
+        "properties": {
+          "balance_due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Due On"
+          },
+          "balance_paise": {
+            "title": "Balance Paise",
+            "type": "integer"
+          },
+          "days_left": {
+            "title": "Days Left",
+            "type": "integer"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "is_activated": {
+            "title": "Is Activated",
+            "type": "boolean"
+          },
+          "plan_name": {
+            "title": "Plan Name",
+            "type": "string"
+          },
+          "price_paise": {
+            "title": "Price Paise",
+            "type": "integer"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_name",
+          "price_paise",
+          "starts_on",
+          "ends_on",
+          "is_activated",
+          "balance_paise",
+          "balance_due_on",
+          "days_left"
+        ],
+        "title": "OwnPeriod",
         "type": "object"
       },
       "OwnProfile": {
@@ -2481,6 +2830,10 @@
           "productivity": {
             "$ref": "#/components/schemas/Productivity"
           },
+          "streak_weeks": {
+            "title": "Streak Weeks",
+            "type": "integer"
+          },
           "today": {
             "anyOf": [
               {
@@ -2498,13 +2851,31 @@
             },
             "title": "Visit Days",
             "type": "array"
+          },
+          "visits_this_month": {
+            "title": "Visits This Month",
+            "type": "integer"
+          },
+          "weekly_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Average"
           }
         },
         "required": [
           "month",
           "visit_days",
           "today",
-          "productivity"
+          "productivity",
+          "visits_this_month",
+          "streak_weeks",
+          "weekly_average"
         ],
         "title": "OwnVisits",
         "type": "object"
@@ -3304,6 +3675,51 @@
           "max_age_seconds"
         ],
         "title": "QrKeyOut",
+        "type": "object"
+      },
+      "RateSummary": {
+        "properties": {
+          "average_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Percent"
+          },
+          "irregular": {
+            "title": "Irregular",
+            "type": "integer"
+          },
+          "members": {
+            "title": "Members",
+            "type": "integer"
+          },
+          "rarely": {
+            "title": "Rarely",
+            "type": "integer"
+          },
+          "regular": {
+            "title": "Regular",
+            "type": "integer"
+          },
+          "too_early": {
+            "title": "Too Early",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "members",
+          "average_percent",
+          "regular",
+          "irregular",
+          "rarely",
+          "too_early"
+        ],
+        "title": "RateSummary",
         "type": "object"
       },
       "ReasonIn": {
@@ -4327,6 +4743,80 @@
         ]
       }
     },
+    "/api/v1/dashboard": {
+      "get": {
+        "description": "DSH-1, DSH-2, DSH-5. Money other than today's collection is the owner's alone.",
+        "operationId": "dashboard_api_v1_dashboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "plan_months",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 36,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Plan Months"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dashboard",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/busy-times": {
+      "get": {
+        "description": "DSH-3: visits by weekday and hour.",
+        "operationId": "busy_times_api_v1_dashboard_busy_times_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusyTimes"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Busy Times",
+        "tags": [
+          "dashboard"
+        ]
+      }
+    },
     "/api/v1/dev/inbox": {
       "get": {
         "operationId": "dev_inbox_api_v1_dev_inbox_get",
@@ -5032,6 +5522,28 @@
         "summary": "Set Location Consent",
         "tags": [
           "sign-in"
+        ]
+      }
+    },
+    "/api/v1/me/fees": {
+      "get": {
+        "description": "APP-2: the member's plan, days left, next payment, and payments with receipts.",
+        "operationId": "own_fees_api_v1_me_fees_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnFees"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Fees",
+        "tags": [
+          "billing"
         ]
       }
     },

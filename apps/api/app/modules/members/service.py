@@ -16,6 +16,7 @@ from app.core.clock import clock
 from app.core.errors import AppError, conflict, forbidden, not_found
 from app.core.ids import new_id
 from app.core.mobile import normalise_mobile
+from app.core.settings import get_settings
 from app.integrations.storage import get_storage
 from app.integrations.storage.images import clean_photo
 from app.modules.audit import service as audit
@@ -26,7 +27,6 @@ from app.modules.members import rules
 from app.modules.members.models import Freeze, Member, Membership
 from app.modules.plans import service as plans
 
-NOT_VISITED_DAYS = 10  # DSH-2 and the "not visited recently" filter.
 DEFAULT_PAGE, MAX_PAGE = 50, 100
 LIST_FILTERS = (*rules.STATUSES, "not_visited")
 
@@ -199,7 +199,7 @@ def list_members(
     else:
         statement = statement.where(Member.is_removed.is_(False))
         if status == "not_visited":
-            cutoff = facts.today - timedelta(days=NOT_VISITED_DAYS)
+            cutoff = facts.today - timedelta(days=get_settings().NOT_VISITED_DAYS)
             statement = statement.where(
                 Member.status_cached.in_(("active", "due_soon")),
                 or_(Member.last_visit_on.is_(None), Member.last_visit_on < cutoff),
@@ -868,3 +868,65 @@ def device_members(session: Session, gym_id: UUID, changed_after: datetime | Non
 
 def photo_link_for_key(photo_key: str, seconds: int) -> str:
     return get_storage().link(photo_key, seconds)
+
+
+# --- Home screens (DSH-1, DSH-2, DSH-5) ---------------------------------------------
+
+
+@dataclass(frozen=True)
+class MemberSnapshot:
+    """One member as the dashboard needs it, with status worked out from today's dates."""
+
+    id: UUID
+    name: str
+    mobile: str
+    status: str
+    plan_id: UUID | None
+    starts_on: date | None
+    ends_on: date | None
+    is_activated: bool
+    balance_paise: int
+    balance_due_on: date | None
+    last_visit_on: date | None
+    frozen: list[tuple[date, date]]
+
+
+def member_snapshots(session: Session, gym_id: UUID) -> list[MemberSnapshot]:
+    """Every member who is not removed, in three queries whatever the gym's size. The
+    status is worked out now (B9), not read from the saved copy."""
+    facts = gym_facts(session, gym_id)
+    people = list(session.scalars(select(Member).where(Member.gym_id == gym_id, Member.is_removed.is_(False))))
+    current = {
+        p.member_id: p
+        for p in session.scalars(select(Membership).where(Membership.gym_id == gym_id, Membership.is_current))
+    }
+    freezes: dict[UUID, list[Freeze]] = {}
+    for f in session.scalars(select(Freeze).where(Freeze.gym_id == gym_id)):
+        freezes.setdefault(f.member_id, []).append(f)
+    snapshots = []
+    for member in people:
+        period = current.get(member.id)
+        own = freezes.get(member.id, [])
+        status = rules.membership_status(
+            _facts(member, period, own, facts.timezone),
+            facts.today,
+            due_soon_days=facts.due_soon_days,
+            inactive_after_days=facts.inactive_after_days,
+        )
+        snapshots.append(
+            MemberSnapshot(
+                id=member.id,
+                name=member.name,
+                mobile=member.mobile,
+                status=status,
+                plan_id=period.plan_id if period else None,
+                starts_on=period.starts_on if period else None,
+                ends_on=period.ends_on if period else None,
+                is_activated=bool(period and period.is_activated),
+                balance_paise=period.balance_paise if period else 0,
+                balance_due_on=period.balance_due_on if period else None,
+                last_visit_on=member.last_visit_on,
+                frozen=[(f.starts_on, f.ends_on) for f in own if period and f.membership_id == period.id],
+            )
+        )
+    return snapshots

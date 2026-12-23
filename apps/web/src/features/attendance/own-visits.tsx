@@ -21,7 +21,8 @@ function monthGrid(monthIso: string): (string | null)[] {
   return cells;
 }
 
-/** The member's visits this month (APP-1) and productivity rate (APP-3, B9). */
+/** The member's visits this month (APP-1), visits per week, streak and productivity rate
+ * (APP-3, B9). */
 export function OwnVisits({ version = 0 }: { version?: number }) {
   const visits = useApi(async () => unwrap(await api.GET("/api/v1/me/visits")), [version]);
   return (
@@ -36,12 +37,23 @@ export function OwnVisits({ version = 0 }: { version?: number }) {
         return (
           <Card>
             <div className="spread">
-              <div>
-                <h2>{t("visits.this_month", { month: monthName })}</h2>
-                <p className="muted">{t("visits.count", { count: data.visit_days.length })}</p>
-              </div>
+              <h2>{t("visits.this_month", { month: monthName })}</h2>
               <ProductivityDial percent={data.productivity.percent} />
             </div>
+            <dl className={styles.figures}>
+              <div>
+                <dt>{t("visits.this_month_count")}</dt>
+                <dd>{data.visits_this_month}</dd>
+              </div>
+              <div>
+                <dt>{t("visits.per_week")}</dt>
+                <dd>{data.weekly_average ?? t("visits.not_yet")}</dd>
+              </div>
+              <div>
+                <dt>{t("visits.streak")}</dt>
+                <dd>{t("visits.streak_weeks", { count: data.streak_weeks })}</dd>
+              </div>
+            </dl>
             <div className={styles.calendar} role="list" aria-label={t("visits.calendar")}>
               {monthGrid(data.month).map((day, index) =>
                 day === null ? (

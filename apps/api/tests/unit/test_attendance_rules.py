@@ -81,3 +81,52 @@ def test_members_are_regular_irregular_or_rarely_come() -> None:
     assert classify(59, regular=60, irregular=30) == "irregular"
     assert classify(30, regular=60, irregular=30) == "irregular"
     assert classify(29, regular=60, irregular=30) == "rarely"
+
+
+# --- APP-3 and DSH-5 -------------------------------------------------------------
+
+from app.modules.attendance.rules import rate_summary, streak_weeks, weekly_average  # noqa: E402
+
+MONDAY = date(2026, 12, 21)
+
+
+def week_of(monday: date, count: int) -> set[date]:
+    return {monday + timedelta(days=n) for n in range(count)}
+
+
+def test_a_streak_counts_weeks_in_a_row_with_three_or_more_visits() -> None:
+    days = (
+        week_of(MONDAY - timedelta(weeks=3), 3)
+        | week_of(MONDAY - timedelta(weeks=2), 4)
+        | week_of(MONDAY - timedelta(weeks=1), 3)
+    )
+    # The current week has one visit so far: it neither counts nor breaks the streak (B9).
+    assert streak_weeks(days | {MONDAY}, MONDAY + timedelta(days=2), min_visits=3) == 3
+    # Once it reaches three, it counts.
+    assert streak_weeks(days | week_of(MONDAY, 3), MONDAY + timedelta(days=2), min_visits=3) == 4
+
+
+def test_a_week_with_two_visits_breaks_the_streak() -> None:
+    days = (
+        week_of(MONDAY - timedelta(weeks=3), 3)
+        | week_of(MONDAY - timedelta(weeks=2), 2)
+        | week_of(MONDAY - timedelta(weeks=1), 3)
+    )
+    assert streak_weeks(days, MONDAY, min_visits=3) == 1
+    assert streak_weeks(set(), MONDAY, min_visits=3) == 0
+
+
+def test_visits_per_week_averages_the_last_four_full_weeks_since_joining() -> None:
+    days = week_of(MONDAY - timedelta(weeks=2), 4) | week_of(MONDAY - timedelta(weeks=1), 2) | {MONDAY}
+    # Joined two weeks ago: two full weeks, 6 visits; this week's visit is not a full week.
+    assert weekly_average(days, MONDAY + timedelta(days=3), since=MONDAY - timedelta(weeks=2)) == 3.0
+    # Joined long ago: four full weeks, 6 visits.
+    assert weekly_average(days, MONDAY + timedelta(days=3), since=date(2026, 1, 1)) == 1.5
+    # No full week yet: too early to say.
+    assert weekly_average({MONDAY}, MONDAY + timedelta(days=3), since=MONDAY) is None
+
+
+def test_the_average_rate_and_groups_leave_out_members_too_early_to_say() -> None:
+    summary = rate_summary([80, 60, 59, 30, 29, None], regular=60, irregular=30)
+    assert summary == {"average_percent": 52, "regular": 2, "irregular": 2, "rarely": 1, "too_early": 1}
+    assert rate_summary([None], regular=60, irregular=30)["average_percent"] is None
