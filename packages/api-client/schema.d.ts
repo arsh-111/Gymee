@@ -426,6 +426,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/consents/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Location Consent
+         * @description ATT-16: give or withdraw consent to read location when the app opens.
+         */
+        put: operations["set_location_consent_api_v1_me_consents_location_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/invoices/{invoice_id}/pdf": {
         parameters: {
             query?: never;
@@ -474,6 +494,26 @@ export interface paths {
          * @description MSG-7: stop or allow promotional messages. Payment notices still go out.
          */
         put: operations["set_promotions_api_v1_me_promotions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Visits
+         * @description APP-1: days visited in a month (any day of the month may be sent).
+         */
+        get: operations["own_visits_api_v1_me_visits_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -704,6 +744,23 @@ export interface paths {
         put?: never;
         /** Restore Member */
         post: operations["restore_member_api_v1_members__member_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Member Visits */
+        get: operations["member_visits_api_v1_members__member_id__visits_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -963,6 +1020,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visits/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check In By Location
+         * @description ATT-15, ATT-17: the member's phone sends one reading; the server decides.
+         */
+        post: operations["check_in_by_location_api_v1_visits_location_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check In By Staff
+         * @description ATT-4: check a member in by name. The visit records who did it.
+         */
+        post: operations["check_in_by_staff_api_v1_visits_manual_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visit_id}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct Visit
+         * @description ATT-6: remove or move a visit with a reason; the original is kept.
+         */
+        post: operations["correct_visit_api_v1_visits__visit_id__correct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/visits/{visit_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Visit
+         * @description ATT-18: "Not at the gym?" on the same day.
+         */
+        post: operations["undo_visit_api_v1_visits__visit_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/whatsapp": {
         parameters: {
             query?: never;
@@ -1099,6 +1236,23 @@ export interface components {
              * @default true
              */
             sent: boolean;
+        };
+        /** ConsentIn */
+        ConsentIn: {
+            /** Is Given */
+            is_given: boolean;
+        };
+        /** CorrectionIn */
+        CorrectionIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "remove" | "move";
+            /** Reason */
+            reason: string;
+            /** Started At */
+            started_at?: string | null;
         };
         /** Done */
         Done: {
@@ -1374,22 +1528,14 @@ export interface components {
             /** Outcome */
             outcome: string;
         };
-        /** LocationIn */
-        LocationIn: {
+        /** LocationResult */
+        LocationResult: {
             /**
-             * Checkin Radius M
-             * @default 100
+             * Result
+             * @enum {string}
              */
-            checkin_radius_m: number;
-            /**
-             * Is Location Checkin On
-             * @default true
-             */
-            is_location_checkin_on: boolean;
-            /** Latitude */
-            latitude: number | null;
-            /** Longitude */
-            longitude: number | null;
+            result: "checked_in" | "already_checked_in" | "undone" | "too_far" | "not_accurate" | "closed" | "off";
+            visit: components["schemas"]["VisitOut"] | null;
         };
         /** LoginResult */
         LoginResult: {
@@ -1400,6 +1546,20 @@ export interface components {
             second_factor_required: boolean;
             /** Signed In */
             signed_in: boolean;
+        };
+        /** ManualIn */
+        ManualIn: {
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+        };
+        /** ManualResult */
+        ManualResult: {
+            /** Is New Visit */
+            is_new_visit: boolean;
+            visit: components["schemas"]["VisitOut"];
         };
         /** Me */
         Me: {
@@ -1554,6 +1714,12 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** MemberVisits */
+        MemberVisits: {
+            productivity: components["schemas"]["Productivity"];
+            /** Visits */
+            visits: components["schemas"]["VisitOut"][];
+        };
         /** MessageList */
         MessageList: {
             /** Items */
@@ -1648,6 +1814,18 @@ export interface components {
             gender?: string | null;
             /** Parent Name */
             parent_name?: string | null;
+        };
+        /** OwnVisits */
+        OwnVisits: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            productivity: components["schemas"]["Productivity"];
+            today: components["schemas"]["VisitOut"] | null;
+            /** Visit Days */
+            visit_days: string[];
         };
         /** PasswordLogin */
         PasswordLogin: {
@@ -1925,6 +2103,17 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** Productivity */
+        Productivity: {
+            /** Group */
+            group: ("regular" | "irregular" | "rarely") | null;
+            /** Open Days */
+            open_days: number;
+            /** Percent */
+            percent: number | null;
+            /** Visited Days */
+            visited_days: number;
+        };
         /** PromotionsIn */
         PromotionsIn: {
             /** Allowed */
@@ -2058,10 +2247,70 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VisitOut */
+        VisitOut: {
+            /** Cancel Kind */
+            cancel_kind: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Correction Reason */
+            correction_reason: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Counted */
+            is_counted: boolean;
+            /** Member Status */
+            member_status: string;
+            /** Method */
+            method: string;
+            /** Original Started At */
+            original_started_at: string | null;
+            /** Recorded By Name */
+            recorded_by_name: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Visit On
+             * Format: date
+             */
+            visit_on: string;
+        };
         /** VoidIn */
         VoidIn: {
             /** Reason */
             reason: string;
+        };
+        /** LocationIn */
+        app__modules__attendance__schemas__LocationIn: {
+            /** Accuracy M */
+            accuracy_m: number;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+        };
+        /** LocationIn */
+        app__modules__gyms__schemas__LocationIn: {
+            /**
+             * Checkin Radius M
+             * @default 100
+             */
+            checkin_radius_m: number;
+            /**
+             * Is Location Checkin On
+             * @default true
+             */
+            is_location_checkin_on: boolean;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
         };
     };
     responses: never;
@@ -2420,7 +2669,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LocationIn"];
+                "application/json": components["schemas"]["app__modules__gyms__schemas__LocationIn"];
             };
         };
         responses: {
@@ -2800,6 +3049,37 @@ export interface operations {
             };
         };
     };
+    set_location_consent_api_v1_me_consents_location_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     own_invoice_pdf_api_v1_me_invoices__invoice_id__pdf_get: {
         parameters: {
             query?: never;
@@ -2901,6 +3181,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_visits_api_v1_me_visits_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnVisits"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3394,6 +3705,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    member_visits_api_v1_members__member_id__visits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberVisits"];
                 };
             };
             /** @description Validation Error */
@@ -3927,6 +4269,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GymStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_in_by_location_api_v1_visits_location_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__attendance__schemas__LocationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_in_by_staff_api_v1_visits_manual_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManualResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    correct_visit_api_v1_visits__visit_id__correct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_visit_api_v1_visits__visit_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
                 };
             };
             /** @description Validation Error */

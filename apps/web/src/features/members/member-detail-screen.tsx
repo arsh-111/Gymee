@@ -31,7 +31,7 @@ export function MemberDetailScreen({
   children,
 }: {
   memberId: string;
-  /** The billing card, given by the route so the two features stay apart. */
+  /** The visits and billing cards, given by the route so the features stay apart. */
   children?: React.ReactNode;
 }) {
   const params = useSearchParams();

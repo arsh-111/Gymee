@@ -84,6 +84,13 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/api/v1/payments/{payment_id}/refund"): ("owner",),
     ("GET", "/api/v1/invoices/{invoice_id}/pdf"): STAFF,
     ("GET", "/api/v1/me/invoices/{invoice_id}/pdf"): ("member",),
+    ("POST", "/api/v1/visits/location"): ("member",),
+    ("POST", "/api/v1/visits/manual"): STAFF,
+    ("POST", "/api/v1/visits/{visit_id}/undo"): ("member",),
+    ("POST", "/api/v1/visits/{visit_id}/correct"): ("owner",),
+    ("GET", "/api/v1/members/{member_id}/visits"): STAFF,
+    ("GET", "/api/v1/me/visits"): ("member",),
+    ("PUT", "/api/v1/me/consents/location"): SIGNED_IN,
     ("GET", "/api/v1/messages"): ("owner",),
     ("GET", "/api/v1/call-list"): STAFF,
     ("POST", "/api/v1/members/{member_id}/calls"): STAFF,
@@ -187,8 +194,9 @@ cross_gym_resources: list[CrossGymCase] = []
 def test_real_resources_of_another_gym_answer_not_found(case: CrossGymCase, world: World) -> None:
     method, path, *body = case(world)
     outsider = client(world.outsider_all_roles, world.gym_b_id)  # type: ignore[arg-type]
-    if body:  # A valid body, so the answer comes from the gym check, not from validation.
-        assert outsider.request(method, path, json=body[0]).status_code == 404
+    if body:  # A valid request, so the answer comes from the gym check, not from validation.
+        headers = {"Idempotency-Key": "cross-gym-key-1"}
+        assert outsider.request(method, path, json=body[0], headers=headers).status_code == 404
     else:
         assert call(outsider, method, path) == 404
 
@@ -223,3 +231,28 @@ def _call_note_on_member_of_gym_a(world: World) -> tuple[str, str, dict[str, obj
 
 
 cross_gym_resources.append(_call_note_on_member_of_gym_a)
+
+
+def _check_in_member_of_gym_a(world: World) -> tuple[str, str, dict[str, object]]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    member = add_member(world.gym_a)  # type: ignore[arg-type]
+    return "POST", "/api/v1/visits/manual", {"member_id": member["id"]}
+
+
+def _visit_of_gym_a(world: World) -> tuple[str, str, dict[str, object]]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    member = add_member(world.gym_a)  # type: ignore[arg-type]
+    desk = client(world.gym_a.front_desk_id)  # type: ignore[attr-defined]
+    visit = desk.post(
+        "/api/v1/visits/manual", json={"member_id": member["id"]}, headers={"Idempotency-Key": "visit-of-gym-a"}
+    ).json()["visit"]
+    return "POST", f"/api/v1/visits/{visit['id']}/correct", {"action": "remove", "reason": "test"}
+
+
+def _visits_of_member_of_gym_a(world: World) -> tuple[str, str]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    member = add_member(world.gym_a)  # type: ignore[arg-type]
+    return "GET", f"/api/v1/members/{member['id']}/visits"
+
+
+cross_gym_resources.extend([_check_in_member_of_gym_a, _visit_of_gym_a, _visits_of_member_of_gym_a])

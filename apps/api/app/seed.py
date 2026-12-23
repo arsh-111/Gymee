@@ -87,7 +87,21 @@ def ensure_setup(gym_id: UUID, owner_id: UUID) -> None:
             gyms.update_settings(
                 session, gym_id=gym_id, actor_id=owner_id, version=current["version"], changes=GYM_DETAILS
             )
+        if current.get("latitude") is None:
+            # A sample point, so location check-in can be tried with a browser's fake location.
+            gyms.set_location(
+                session,
+                gym_id=gym_id,
+                actor_id=owner_id,
+                latitude=SAMPLE_LOCATION[0],
+                longitude=SAMPLE_LOCATION[1],
+                radius_m=100,
+                is_on=True,
+            )
         gyms.refresh_setup_status(session, gym_id)
+
+
+SAMPLE_LOCATION = (18.5204, 73.8567)
 
 
 def sample_ledger() -> bytes:

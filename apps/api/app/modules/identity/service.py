@@ -208,6 +208,18 @@ def withdraw_consent(session: Session, user_id: UUID, purpose: str) -> None:
     )
 
 
+def set_location_consent(session: Session, user_id: UUID, is_given: bool) -> None:
+    """ATT-16, B11: location consent is asked for on its own and can be withdrawn at any
+    time. Raises location_needs_adult for an account under 18."""
+    if is_given:
+        birth = get_user(session, user_id).date_of_birth
+        if rules.is_minor(birth, clock.now().date()):
+            raise AppError("location_needs_adult", "Location check-in is for members aged 18 or over.", 422)
+        record_consent(session, user_id, "location")
+    else:
+        withdraw_consent(session, user_id, "location")
+
+
 def active_consents(session: Session, user_id: UUID) -> set[str]:
     return set(
         session.scalars(select(Consent.purpose).where(Consent.user_id == user_id, Consent.withdrawn_at.is_(None)))

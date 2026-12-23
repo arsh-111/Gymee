@@ -246,6 +246,55 @@
         "title": "CodeSent",
         "type": "object"
       },
+      "ConsentIn": {
+        "properties": {
+          "is_given": {
+            "title": "Is Given",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_given"
+        ],
+        "title": "ConsentIn",
+        "type": "object"
+      },
+      "CorrectionIn": {
+        "properties": {
+          "action": {
+            "enum": [
+              "remove",
+              "move"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ],
+        "title": "CorrectionIn",
+        "type": "object"
+      },
       "Done": {
         "properties": {
           "ok": {
@@ -1083,46 +1132,37 @@
         "title": "LastCall",
         "type": "object"
       },
-      "LocationIn": {
+      "LocationResult": {
         "properties": {
-          "checkin_radius_m": {
-            "default": 100,
-            "title": "Checkin Radius M",
-            "type": "integer"
+          "result": {
+            "enum": [
+              "checked_in",
+              "already_checked_in",
+              "undone",
+              "too_far",
+              "not_accurate",
+              "closed",
+              "off"
+            ],
+            "title": "Result",
+            "type": "string"
           },
-          "is_location_checkin_on": {
-            "default": true,
-            "title": "Is Location Checkin On",
-            "type": "boolean"
-          },
-          "latitude": {
+          "visit": {
             "anyOf": [
               {
-                "type": "number"
+                "$ref": "#/components/schemas/VisitOut"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Latitude"
-          },
-          "longitude": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Longitude"
+            ]
           }
         },
         "required": [
-          "latitude",
-          "longitude"
+          "result",
+          "visit"
         ],
-        "title": "LocationIn",
+        "title": "LocationResult",
         "type": "object"
       },
       "LoginResult": {
@@ -1141,6 +1181,37 @@
           "signed_in"
         ],
         "title": "LoginResult",
+        "type": "object"
+      },
+      "ManualIn": {
+        "properties": {
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id"
+        ],
+        "title": "ManualIn",
+        "type": "object"
+      },
+      "ManualResult": {
+        "properties": {
+          "is_new_visit": {
+            "title": "Is New Visit",
+            "type": "boolean"
+          },
+          "visit": {
+            "$ref": "#/components/schemas/VisitOut"
+          }
+        },
+        "required": [
+          "is_new_visit",
+          "visit"
+        ],
+        "title": "ManualResult",
         "type": "object"
       },
       "Me": {
@@ -1697,6 +1768,26 @@
         "title": "MemberRow",
         "type": "object"
       },
+      "MemberVisits": {
+        "properties": {
+          "productivity": {
+            "$ref": "#/components/schemas/Productivity"
+          },
+          "visits": {
+            "items": {
+              "$ref": "#/components/schemas/VisitOut"
+            },
+            "title": "Visits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "visits",
+          "productivity"
+        ],
+        "title": "MemberVisits",
+        "type": "object"
+      },
       "MessageList": {
         "properties": {
           "items": {
@@ -2040,6 +2131,44 @@
           "accepted_notice"
         ],
         "title": "OwnProfileIn",
+        "type": "object"
+      },
+      "OwnVisits": {
+        "properties": {
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "productivity": {
+            "$ref": "#/components/schemas/Productivity"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visit_days": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Visit Days",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "visit_days",
+          "today",
+          "productivity"
+        ],
+        "title": "OwnVisits",
         "type": "object"
       },
       "PasswordLogin": {
@@ -2727,6 +2856,53 @@
         "title": "PlatformGym",
         "type": "object"
       },
+      "Productivity": {
+        "properties": {
+          "group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "regular",
+                  "irregular",
+                  "rarely"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "open_days": {
+            "title": "Open Days",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "visited_days": {
+            "title": "Visited Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "percent",
+          "visited_days",
+          "open_days",
+          "group"
+        ],
+        "title": "Productivity",
+        "type": "object"
+      },
       "PromotionsIn": {
         "properties": {
           "allowed": {
@@ -3055,6 +3231,108 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VisitOut": {
+        "properties": {
+          "cancel_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Kind"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_counted": {
+            "title": "Is Counted",
+            "type": "boolean"
+          },
+          "member_status": {
+            "title": "Member Status",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "original_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Started At"
+          },
+          "recorded_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded By Name"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "visit_on": {
+            "format": "date",
+            "title": "Visit On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "visit_on",
+          "method",
+          "member_status",
+          "recorded_by_name",
+          "is_counted",
+          "cancel_kind",
+          "cancel_reason",
+          "original_started_at",
+          "correction_reason"
+        ],
+        "title": "VisitOut",
+        "type": "object"
+      },
       "VoidIn": {
         "properties": {
           "reason": {
@@ -3068,6 +3346,76 @@
           "reason"
         ],
         "title": "VoidIn",
+        "type": "object"
+      },
+      "app__modules__attendance__schemas__LocationIn": {
+        "properties": {
+          "accuracy_m": {
+            "minimum": 0.0,
+            "title": "Accuracy M",
+            "type": "number"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracy_m"
+        ],
+        "title": "LocationIn",
+        "type": "object"
+      },
+      "app__modules__gyms__schemas__LocationIn": {
+        "properties": {
+          "checkin_radius_m": {
+            "default": 100,
+            "title": "Checkin Radius M",
+            "type": "integer"
+          },
+          "is_location_checkin_on": {
+            "default": true,
+            "title": "Is Location Checkin On",
+            "type": "boolean"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "LocationIn",
         "type": "object"
       }
     }
@@ -3502,7 +3850,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LocationIn"
+                "$ref": "#/components/schemas/app__modules__gyms__schemas__LocationIn"
               }
             }
           },
@@ -3981,6 +4329,41 @@
         ]
       }
     },
+    "/api/v1/me/consents/location": {
+      "put": {
+        "description": "ATT-16: give or withdraw consent to read location when the app opens.",
+        "operationId": "set_location_consent_api_v1_me_consents_location_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Location Consent",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
     "/api/v1/me/invoices/{invoice_id}/pdf": {
       "get": {
         "operationId": "own_invoice_pdf_api_v1_me_invoices__invoice_id__pdf_get",
@@ -4109,6 +4492,57 @@
         "summary": "Set Promotions",
         "tags": [
           "reminders"
+        ]
+      }
+    },
+    "/api/v1/me/visits": {
+      "get": {
+        "description": "APP-1: days visited in a month (any day of the month may be sent).",
+        "operationId": "own_visits_api_v1_me_visits_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnVisits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Own Visits",
+        "tags": [
+          "attendance"
         ]
       }
     },
@@ -4869,6 +5303,49 @@
         "summary": "Restore Member",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/members/{member_id}/visits": {
+      "get": {
+        "operationId": "member_visits_api_v1_members__member_id__visits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberVisits"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Member Visits",
+        "tags": [
+          "attendance"
         ]
       }
     },
@@ -5657,6 +6134,214 @@
         "summary": "Suspend Gym",
         "tags": [
           "platform"
+        ]
+      }
+    },
+    "/api/v1/visits/location": {
+      "post": {
+        "description": "ATT-15, ATT-17: the member's phone sends one reading; the server decides.",
+        "operationId": "check_in_by_location_api_v1_visits_location_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__attendance__schemas__LocationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check In By Location",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/visits/manual": {
+      "post": {
+        "description": "ATT-4: check a member in by name. The visit records who did it.",
+        "operationId": "check_in_by_staff_api_v1_visits_manual_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 8,
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManualResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check In By Staff",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/visits/{visit_id}/correct": {
+      "post": {
+        "description": "ATT-6: remove or move a visit with a reason; the original is kept.",
+        "operationId": "correct_visit_api_v1_visits__visit_id__correct_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "visit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Visit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correct Visit",
+        "tags": [
+          "attendance"
+        ]
+      }
+    },
+    "/api/v1/visits/{visit_id}/undo": {
+      "post": {
+        "description": "ATT-18: \"Not at the gym?\" on the same day.",
+        "operationId": "undo_visit_api_v1_visits__visit_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "visit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Visit Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Visit",
+        "tags": [
+          "attendance"
         ]
       }
     },

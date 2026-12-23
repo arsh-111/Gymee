@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     MESSAGE_SEND_FROM_HOUR: int = 9
     MESSAGE_SEND_UNTIL_HOUR: int = 20
 
+    # Attendance (ATT-3, ATT-17).
+    VISIT_MERGE_HOURS: int = 4
+    LOCATION_MAX_ACCURACY_M: int = 100
+
     MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
     DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
     WHATSAPP_PHONE_NUMBER_ID: str = ""

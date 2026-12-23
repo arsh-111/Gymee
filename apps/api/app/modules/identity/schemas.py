@@ -66,3 +66,7 @@ class Me(BaseModel):
     consents: list[str]
     gyms: list[GymMembership]
     features: dict[str, bool]
+
+
+class ConsentIn(BaseModel):
+    is_given: bool

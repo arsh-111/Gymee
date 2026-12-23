@@ -791,3 +791,35 @@ def set_promo_opt_out(session: Session, gym_id: UUID, user_id: UUID, opt_out: bo
     if member is None:
         raise not_found("member")
     member.promo_opt_out = opt_out
+
+
+# --- Attendance -----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RatePeriod:
+    """What the productivity rate needs about the current period (B9)."""
+
+    starts_on: date
+    ends_on: date
+    frozen: list[tuple[date, date]]
+
+
+def rate_period(session: Session, member_id: UUID) -> RatePeriod | None:
+    """The current paid period with its frozen days, or None before the first payment."""
+    period = current_period(session, member_id)
+    if period is None or not period.is_activated:
+        return None
+    frozen = [(f.starts_on, f.ends_on) for f in freezes_for(session, member_id) if f.membership_id == period.id]
+    return RatePeriod(period.starts_on, period.ends_on, frozen)
+
+
+def adult_birth_date(session: Session, gym_id: UUID, user_id: UUID) -> date | None:
+    """The member's birth date from the gym record, for the under-18 check (B11)."""
+    member = find_member_for_user(session, gym_id, user_id)
+    return member.date_of_birth if member else None
+
+
+def set_last_visit_day(session: Session, gym_id: UUID, member_id: UUID, visit_day: date | None) -> None:
+    """After an undo or correction the last visit can move back, which can change status."""
+    get_member(session, gym_id, member_id).last_visit_on = visit_day
