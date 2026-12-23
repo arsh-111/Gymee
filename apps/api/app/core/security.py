@@ -70,9 +70,10 @@ def read_access_token(token: str) -> tuple[UUID, UUID] | None:
             token,
             get_settings().SESSION_SECRET,
             algorithms=["HS256"],
-            options={"verify_exp": False},
+            options={"verify_exp": False, "verify_iat": False},
         )
-        # Expiry is checked against the shared clock so tests can move time.
+        # Expiry is checked against the shared clock so tests can move time; the library
+        # would use the real clock, also for the issue time.
         if int(claims["exp"]) < int(clock.now().timestamp()):
             return None
         return UUID(claims["sub"]), UUID(claims["sid"])

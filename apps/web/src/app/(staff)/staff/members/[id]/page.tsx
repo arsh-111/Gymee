@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { MemberVisits } from "@/features/attendance/member-visits";
 import { MemberBilling } from "@/features/billing/member-billing";
 import { MemberDetailScreen } from "@/features/members/member-detail-screen";
 
@@ -7,6 +8,7 @@ export default async function MemberPage({ params }: PageProps<"/staff/members/[
   return (
     <Suspense>
       <MemberDetailScreen memberId={id}>
+        <MemberVisits memberId={id} />
         <MemberBilling memberId={id} />
       </MemberDetailScreen>
     </Suspense>

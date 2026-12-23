@@ -174,3 +174,9 @@ def me(user: CurrentUser) -> schemas.Me:
             "rfid": settings.FEATURE_RFID,
         },
     )
+
+
+@router.put("/me/consents/location", status_code=204)
+def set_location_consent(body: schemas.ConsentIn, user: CurrentUser) -> None:
+    """ATT-16: give or withdraw consent to read location when the app opens."""
+    identity.set_location_consent(user.session, user.user_id, body.is_given)

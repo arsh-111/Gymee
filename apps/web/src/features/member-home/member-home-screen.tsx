@@ -15,7 +15,7 @@ import { useSession } from "@/features/session/use-session";
 
 /** Member home. Until the profile is done it asks for it (MEM-9); the full member home
  * (HOME-1 to HOME-6) replaces the rest in phase 7. */
-export function MemberHomeScreen() {
+export function MemberHomeScreen({ children }: { children?: React.ReactNode }) {
   const { me, activeGym } = useSession();
   const isMember = activeGym?.roles.includes("member") ?? false;
   const profile = useApi(
@@ -34,7 +34,11 @@ export function MemberHomeScreen() {
               title={t("staff_home.greeting", { name: data.name })}
               subtitle={activeGym?.name}
             />
-            <PromotionsCard isAllowed={!data.promo_opt_out} onSaved={profile.reload} />
+            {/* Attendance, given by the route so the features stay apart. */}
+            <div className="stack">
+              {children}
+              <PromotionsCard isAllowed={!data.promo_opt_out} onSaved={profile.reload} />
+            </div>
           </>
         ) : (
           <ProfileForm gymName={activeGym?.name ?? ""} onSaved={profile.reload} />
