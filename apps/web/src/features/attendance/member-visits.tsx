@@ -89,7 +89,7 @@ export function MemberVisits({ memberId }: { memberId: string }) {
                   <li key={v.id} className="spread">
                     <span className={v.is_counted ? undefined : styles.removed}>
                       {formatDateTime(v.started_at)} · {t(`visits.method_${v.method}`)}
-                      {v.recorded_by_name && v.method === "manual"
+                      {v.recorded_by_name
                         ? ` · ${t("visits.by", { name: v.recorded_by_name })}`
                         : ""}
                       {v.member_status === "expired" && (

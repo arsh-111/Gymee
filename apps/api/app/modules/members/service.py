@@ -5,7 +5,7 @@ Other modules import only this file from members.
 
 import base64
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -823,3 +823,48 @@ def adult_birth_date(session: Session, gym_id: UUID, user_id: UUID) -> date | No
 def set_last_visit_day(session: Session, gym_id: UUID, member_id: UUID, visit_day: date | None) -> None:
     """After an undo or correction the last visit can move back, which can change status."""
     get_member(session, gym_id, member_id).last_visit_on = visit_day
+
+
+@dataclass(frozen=True)
+class DeviceMember:
+    """What an entrance device keeps about a member (B8 "What the device saves"): never
+    a mobile number, payment, health answer or address."""
+
+    id: UUID
+    name: str
+    photo_key: str | None
+    ends_on: date | None
+    status: str
+    is_removed: bool
+    changed_at: datetime
+
+
+def device_members(session: Session, gym_id: UUID, changed_after: datetime | None) -> list[DeviceMember]:
+    """ATT-10: every member for a first download (removed ones left out), or every
+    member changed after `changed_after`, removed ones included so the device drops them."""
+    query = (
+        select(Member, Membership.ends_on, Membership.is_activated)
+        .outerjoin(Membership, (Membership.member_id == Member.id) & Membership.is_current)
+        .where(Member.gym_id == gym_id)
+        .order_by(Member.sync_changed_at, Member.id)
+    )
+    if changed_after is None:
+        query = query.where(Member.is_removed.is_(False))
+    else:
+        query = query.where(Member.sync_changed_at > changed_after)
+    return [
+        DeviceMember(
+            id=m.id,
+            name=m.name,
+            photo_key=m.photo_key,
+            ends_on=ends_on if is_activated else None,
+            status=m.status_cached,
+            is_removed=m.is_removed,
+            changed_at=m.sync_changed_at,
+        )
+        for m, ends_on, is_activated in session.execute(query)
+    ]
+
+
+def photo_link_for_key(photo_key: str, seconds: int) -> str:
+    return get_storage().link(photo_key, seconds)

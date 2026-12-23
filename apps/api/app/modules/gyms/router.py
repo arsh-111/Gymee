@@ -119,6 +119,28 @@ def sign_out_staff(role_id: UUID, ctx: OwnerOnly) -> schemas.Done:
     return schemas.Done()
 
 
+# --- Entrance devices (AUTH-6, ATT-13, ATT-14) -------------------------------------
+
+
+@router.get("/gym/devices", response_model=list[schemas.DeviceOut], tags=["gym"])
+def list_devices(ctx: OwnerOnly) -> list[schemas.DeviceOut]:
+    return [schemas.DeviceOut.model_validate(d) for d in gyms.list_devices(ctx.session, ctx.gym_id)]
+
+
+@router.post("/gym/devices", response_model=schemas.DeviceAdded, status_code=201, tags=["gym"])
+def add_device(body: schemas.DeviceIn, ctx: OwnerOnly) -> schemas.DeviceAdded:
+    device, token = gyms.add_device(ctx.session, gym_id=ctx.gym_id, actor_id=ctx.user_id, name=body.name)
+    return schemas.DeviceAdded(device=schemas.DeviceOut.model_validate(gyms.describe_device(device)), token=token)
+
+
+@router.post("/gym/devices/{device_id}/cancel", response_model=schemas.DeviceOut, tags=["gym"])
+def cancel_device(device_id: UUID, ctx: OwnerOnly) -> schemas.DeviceOut:
+    device = gyms.cancel_device(
+        ctx.session, gym_id=ctx.gym_id, actor_id=ctx.user_id, actor_name=ctx.name, device_id=device_id
+    )
+    return schemas.DeviceOut.model_validate(gyms.describe_device(device))
+
+
 # --- Settings (GYM-5, ATT-19) ----------------------------------------------------
 
 

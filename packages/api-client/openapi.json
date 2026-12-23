@@ -185,6 +185,19 @@
         "title": "CallNoteIn",
         "type": "object"
       },
+      "CardOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "CardOut",
+        "type": "object"
+      },
       "CodeLogin": {
         "properties": {
           "code": {
@@ -295,6 +308,269 @@
         "title": "CorrectionIn",
         "type": "object"
       },
+      "DeviceAdded": {
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/DeviceOut"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "device",
+          "token"
+        ],
+        "title": "DeviceAdded",
+        "type": "object"
+      },
+      "DeviceIn": {
+        "properties": {
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "DeviceIn",
+        "type": "object"
+      },
+      "DeviceMemberOut": {
+        "properties": {
+          "card_hashes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Card Hashes",
+            "type": "array"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Key"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "qr_keys": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceQrKey"
+            },
+            "title": "Qr Keys",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "photo_key",
+          "photo_url",
+          "ends_on",
+          "status",
+          "qr_keys",
+          "card_hashes"
+        ],
+        "title": "DeviceMemberOut",
+        "type": "object"
+      },
+      "DeviceOut": {
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "cancelled_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled By Name"
+          },
+          "clock_offset_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Offset Ms"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_clock_wrong": {
+            "title": "Is Clock Wrong",
+            "type": "boolean"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pending_scans": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Scans"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "app_version",
+          "last_sync_at",
+          "clock_offset_ms",
+          "is_clock_wrong",
+          "pending_scans",
+          "created_at",
+          "cancelled_at",
+          "cancelled_by_name"
+        ],
+        "title": "DeviceOut",
+        "type": "object"
+      },
+      "DeviceQrKey": {
+        "properties": {
+          "credential_id": {
+            "format": "uuid",
+            "title": "Credential Id",
+            "type": "string"
+          },
+          "public_key": {
+            "title": "Public Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credential_id",
+          "public_key"
+        ],
+        "title": "DeviceQrKey",
+        "type": "object"
+      },
+      "DeviceScanIn": {
+        "properties": {
+          "code": {
+            "maxLength": 200,
+            "title": "Code",
+            "type": "string"
+          },
+          "scan_id": {
+            "format": "uuid",
+            "title": "Scan Id",
+            "type": "string"
+          },
+          "scanned_at": {
+            "format": "date-time",
+            "title": "Scanned At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scan_id",
+          "scanned_at",
+          "code"
+        ],
+        "title": "DeviceScanIn",
+        "type": "object"
+      },
       "Done": {
         "properties": {
           "ok": {
@@ -304,6 +580,68 @@
           }
         },
         "title": "Done",
+        "type": "object"
+      },
+      "FlaggedScanOut": {
+        "properties": {
+          "device_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Name"
+          },
+          "flag": {
+            "title": "Flag",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "member_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Id"
+          },
+          "member_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Name"
+          },
+          "scanned_at": {
+            "format": "date-time",
+            "title": "Scanned At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scanned_at",
+          "flag",
+          "member_id",
+          "member_name",
+          "device_name"
+        ],
+        "title": "FlaggedScanOut",
         "type": "object"
       },
       "FreezeIn": {
@@ -2916,6 +3254,58 @@
         "title": "PromotionsIn",
         "type": "object"
       },
+      "QrKeyIn": {
+        "properties": {
+          "public_key": {
+            "maxLength": 100,
+            "minLength": 80,
+            "title": "Public Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_key"
+        ],
+        "title": "QrKeyIn",
+        "type": "object"
+      },
+      "QrKeyOut": {
+        "properties": {
+          "credential_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Id"
+          },
+          "max_age_seconds": {
+            "title": "Max Age Seconds",
+            "type": "integer"
+          },
+          "refresh_seconds": {
+            "title": "Refresh Seconds",
+            "type": "integer"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credential_id",
+          "server_time",
+          "refresh_seconds",
+          "max_age_seconds"
+        ],
+        "title": "QrKeyOut",
+        "type": "object"
+      },
       "ReasonIn": {
         "properties": {
           "reason": {
@@ -2964,6 +3354,42 @@
           "reason"
         ],
         "title": "RefundIn",
+        "type": "object"
+      },
+      "ScanAnswer": {
+        "properties": {
+          "flag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flag"
+          },
+          "result": {
+            "enum": [
+              "saved",
+              "duplicate",
+              "flagged"
+            ],
+            "title": "Result",
+            "type": "string"
+          },
+          "scan_id": {
+            "format": "uuid",
+            "title": "Scan Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scan_id",
+          "result",
+          "flag"
+        ],
+        "title": "ScanAnswer",
         "type": "object"
       },
       "SetupChecklist": {
@@ -3189,6 +3615,144 @@
           }
         },
         "title": "SuspendRequest",
+        "type": "object"
+      },
+      "SyncMembersOut": {
+        "properties": {
+          "clock_offset_ms": {
+            "title": "Clock Offset Ms",
+            "type": "integer"
+          },
+          "code_max_age_seconds": {
+            "title": "Code Max Age Seconds",
+            "type": "integer"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          },
+          "is_full": {
+            "title": "Is Full",
+            "type": "boolean"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceMemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "removed": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Removed",
+            "type": "array"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "members",
+          "removed",
+          "cursor",
+          "is_full",
+          "server_time",
+          "clock_offset_ms",
+          "code_max_age_seconds"
+        ],
+        "title": "SyncMembersOut",
+        "type": "object"
+      },
+      "SyncScansIn": {
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "device_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Time"
+          },
+          "pending_scans": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Scans"
+          },
+          "scans": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceScanIn"
+            },
+            "maxItems": 100,
+            "title": "Scans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "scans"
+        ],
+        "title": "SyncScansIn",
+        "type": "object"
+      },
+      "SyncScansOut": {
+        "properties": {
+          "clock_offset_ms": {
+            "title": "Clock Offset Ms",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ScanAnswer"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "server_time": {
+            "format": "date-time",
+            "title": "Server Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "results",
+          "server_time",
+          "clock_offset_ms"
+        ],
+        "title": "SyncScansOut",
         "type": "object"
       },
       "ValidationError": {
@@ -3840,6 +4404,113 @@
         "summary": "Read File",
         "tags": [
           "files"
+        ]
+      }
+    },
+    "/api/v1/gym/devices": {
+      "get": {
+        "operationId": "list_devices_api_v1_gym_devices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceOut"
+                  },
+                  "title": "Response List Devices Api V1 Gym Devices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Devices",
+        "tags": [
+          "gym"
+        ]
+      },
+      "post": {
+        "operationId": "add_device_api_v1_gym_devices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Device",
+        "tags": [
+          "gym"
+        ]
+      }
+    },
+    "/api/v1/gym/devices/{device_id}/cancel": {
+      "post": {
+        "operationId": "cancel_device_api_v1_gym_devices__device_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Device Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Device",
+        "tags": [
+          "gym"
         ]
       }
     },
@@ -4495,6 +5166,68 @@
         ]
       }
     },
+    "/api/v1/me/qr-key": {
+      "get": {
+        "description": "The member's active QR key, so the phone knows whether its own key still works.",
+        "operationId": "own_qr_key_api_v1_me_qr_key_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrKeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Qr Key",
+        "tags": [
+          "entrance"
+        ]
+      },
+      "put": {
+        "description": "B8: the phone's public key. A new key cancels the old one.",
+        "operationId": "register_qr_key_api_v1_me_qr_key_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QrKeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QrKeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register Qr Key",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
     "/api/v1/me/visits": {
       "get": {
         "description": "APP-1: days visited in a month (any day of the month may be sent).",
@@ -4906,6 +5639,50 @@
         "summary": "Record Call",
         "tags": [
           "reminders"
+        ]
+      }
+    },
+    "/api/v1/members/{member_id}/card": {
+      "post": {
+        "description": "MEM-8: print or replace a member's card; the old one stops working at once.",
+        "operationId": "issue_card_api_v1_members__member_id__card_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Issue Card",
+        "tags": [
+          "entrance"
         ]
       }
     },
@@ -6134,6 +6911,175 @@
         "summary": "Suspend Gym",
         "tags": [
           "platform"
+        ]
+      }
+    },
+    "/api/v1/scans/flagged": {
+      "get": {
+        "operationId": "flagged_scans_api_v1_scans_flagged_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FlaggedScanOut"
+                  },
+                  "title": "Response Flagged Scans Api V1 Scans Flagged Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Flagged Scans",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/v1/sync/members": {
+      "get": {
+        "description": "ATT-10: the whole list first, then changes only.",
+        "operationId": "sync_members_api_v1_sync_members_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_time",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "app_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "App Version"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pending_scans",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pending Scans"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncMembersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Members",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/v1/sync/scans": {
+      "post": {
+        "description": "ATT-5, ATT-11: each scan carries its own ID, so sending it again changes nothing.",
+        "operationId": "sync_scans_api_v1_sync_scans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncScansIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncScansOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Scans",
+        "tags": [
+          "entrance"
         ]
       }
     },

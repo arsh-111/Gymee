@@ -220,6 +220,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gym/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Devices */
+        get: operations["list_devices_api_v1_gym_devices_get"];
+        put?: never;
+        /** Add Device */
+        post: operations["add_device_api_v1_gym_devices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gym/devices/{device_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Device */
+        post: operations["cancel_device_api_v1_gym_devices__device_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gym/location": {
         parameters: {
             query?: never;
@@ -501,6 +536,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/qr-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Qr Key
+         * @description The member's active QR key, so the phone knows whether its own key still works.
+         */
+        get: operations["own_qr_key_api_v1_me_qr_key_get"];
+        /**
+         * Register Qr Key
+         * @description B8: the phone's public key. A new key cancels the old one.
+         */
+        put: operations["register_qr_key_api_v1_me_qr_key_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/visits": {
         parameters: {
             query?: never;
@@ -602,6 +661,26 @@ export interface paths {
         put?: never;
         /** Record Call */
         post: operations["record_call_api_v1_members__member_id__calls_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Issue Card
+         * @description MEM-8: print or replace a member's card; the old one stops working at once.
+         */
+        post: operations["issue_card_api_v1_members__member_id__card_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1020,6 +1099,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scans/flagged": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Flagged Scans */
+        get: operations["flagged_scans_api_v1_scans_flagged_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sync/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sync Members
+         * @description ATT-10: the whole list first, then changes only.
+         */
+        get: operations["sync_members_api_v1_sync_members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sync/scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Scans
+         * @description ATT-5, ATT-11: each scan carries its own ID, so sending it again changes nothing.
+         */
+        post: operations["sync_scans_api_v1_sync_scans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/visits/location": {
         parameters: {
             query?: never;
@@ -1206,6 +1342,11 @@ export interface components {
              */
             outcome: "will_pay" | "no_answer" | "not_coming_back" | "other";
         };
+        /** CardOut */
+        CardOut: {
+            /** Code */
+            code: string;
+        };
         /** CodeLogin */
         CodeLogin: {
             /** Code */
@@ -1254,6 +1395,95 @@ export interface components {
             /** Started At */
             started_at?: string | null;
         };
+        /** DeviceAdded */
+        DeviceAdded: {
+            device: components["schemas"]["DeviceOut"];
+            /** Token */
+            token: string;
+        };
+        /** DeviceIn */
+        DeviceIn: {
+            /** Name */
+            name: string;
+        };
+        /** DeviceMemberOut */
+        DeviceMemberOut: {
+            /** Card Hashes */
+            card_hashes: string[];
+            /** Ends On */
+            ends_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Photo Key */
+            photo_key: string | null;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Qr Keys */
+            qr_keys: components["schemas"]["DeviceQrKey"][];
+            /** Status */
+            status: string;
+        };
+        /** DeviceOut */
+        DeviceOut: {
+            /** App Version */
+            app_version: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancelled By Name */
+            cancelled_by_name: string | null;
+            /** Clock Offset Ms */
+            clock_offset_ms: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Clock Wrong */
+            is_clock_wrong: boolean;
+            /** Last Sync At */
+            last_sync_at: string | null;
+            /** Name */
+            name: string;
+            /** Pending Scans */
+            pending_scans: number | null;
+            /** Status */
+            status: string;
+        };
+        /** DeviceQrKey */
+        DeviceQrKey: {
+            /**
+             * Credential Id
+             * Format: uuid
+             */
+            credential_id: string;
+            /** Public Key */
+            public_key: string;
+        };
+        /** DeviceScanIn */
+        DeviceScanIn: {
+            /** Code */
+            code: string;
+            /**
+             * Scan Id
+             * Format: uuid
+             */
+            scan_id: string;
+            /**
+             * Scanned At
+             * Format: date-time
+             */
+            scanned_at: string;
+        };
         /** Done */
         Done: {
             /**
@@ -1261,6 +1491,27 @@ export interface components {
              * @default true
              */
             ok: boolean;
+        };
+        /** FlaggedScanOut */
+        FlaggedScanOut: {
+            /** Device Name */
+            device_name: string | null;
+            /** Flag */
+            flag: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Member Id */
+            member_id: string | null;
+            /** Member Name */
+            member_name: string | null;
+            /**
+             * Scanned At
+             * Format: date-time
+             */
+            scanned_at: string;
         };
         /** FreezeIn */
         FreezeIn: {
@@ -2119,6 +2370,25 @@ export interface components {
             /** Allowed */
             allowed: boolean;
         };
+        /** QrKeyIn */
+        QrKeyIn: {
+            /** Public Key */
+            public_key: string;
+        };
+        /** QrKeyOut */
+        QrKeyOut: {
+            /** Credential Id */
+            credential_id: string | null;
+            /** Max Age Seconds */
+            max_age_seconds: number;
+            /** Refresh Seconds */
+            refresh_seconds: number;
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+        };
         /** ReasonIn */
         ReasonIn: {
             /** Reason */
@@ -2135,6 +2405,21 @@ export interface components {
             method: "cash" | "upi" | "card" | "bank_transfer";
             /** Reason */
             reason: string;
+        };
+        /** ScanAnswer */
+        ScanAnswer: {
+            /** Flag */
+            flag: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "saved" | "duplicate" | "flagged";
+            /**
+             * Scan Id
+             * Format: uuid
+             */
+            scan_id: string;
         };
         /** SetupChecklist */
         SetupChecklist: {
@@ -2233,6 +2518,49 @@ export interface components {
         SuspendRequest: {
             /** Reason */
             reason?: string | null;
+        };
+        /** SyncMembersOut */
+        SyncMembersOut: {
+            /** Clock Offset Ms */
+            clock_offset_ms: number;
+            /** Code Max Age Seconds */
+            code_max_age_seconds: number;
+            /** Cursor */
+            cursor: string | null;
+            /** Is Full */
+            is_full: boolean;
+            /** Members */
+            members: components["schemas"]["DeviceMemberOut"][];
+            /** Removed */
+            removed: string[];
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
+        };
+        /** SyncScansIn */
+        SyncScansIn: {
+            /** App Version */
+            app_version?: string | null;
+            /** Device Time */
+            device_time?: string | null;
+            /** Pending Scans */
+            pending_scans?: number | null;
+            /** Scans */
+            scans: components["schemas"]["DeviceScanIn"][];
+        };
+        /** SyncScansOut */
+        SyncScansOut: {
+            /** Clock Offset Ms */
+            clock_offset_ms: number;
+            /** Results */
+            results: components["schemas"]["ScanAnswer"][];
+            /**
+             * Server Time
+             * Format: date-time
+             */
+            server_time: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -2648,6 +2976,90 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_devices_api_v1_gym_devices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"][];
+                };
+            };
+        };
+    };
+    add_device_api_v1_gym_devices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_device_api_v1_gym_devices__device_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3193,6 +3605,59 @@ export interface operations {
             };
         };
     };
+    own_qr_key_api_v1_me_qr_key_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrKeyOut"];
+                };
+            };
+        };
+    };
+    register_qr_key_api_v1_me_qr_key_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QrKeyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrKeyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     own_visits_api_v1_me_visits_get: {
         parameters: {
             query?: {
@@ -3444,6 +3909,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_card_api_v1_members__member_id__card_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -4269,6 +4765,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GymStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    flagged_scans_api_v1_scans_flagged_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlaggedScanOut"][];
+                };
+            };
+        };
+    };
+    sync_members_api_v1_sync_members_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                device_time?: string | null;
+                app_version?: string | null;
+                pending_scans?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncMembersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_scans_api_v1_sync_scans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncScansIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyncScansOut"];
                 };
             };
             /** @description Validation Error */

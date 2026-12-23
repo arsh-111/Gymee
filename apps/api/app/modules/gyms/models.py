@@ -1,7 +1,7 @@
 from datetime import date, datetime, time
 from uuid import UUID
 
-from sqlalchemy import DateTime, SmallInteger, Text, func
+from sqlalchemy import BigInteger, DateTime, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -84,3 +84,23 @@ class GymOpeningRule(Base):
     opens_at: Mapped[time]
     closes_at: Mapped[time]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Device(Base):
+    """An entrance device (AUTH-6, ATT-13, ATT-14). Only its token's hash is kept."""
+
+    __tablename__ = "devices"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    gym_id: Mapped[UUID]
+    name: Mapped[str] = mapped_column(Text)
+    token_hash: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, default="active")
+    app_version: Mapped[str | None] = mapped_column(Text)
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    clock_offset_ms: Mapped[int | None] = mapped_column(BigInteger)
+    pending_scans: Mapped[int | None]
+    created_by: Mapped[UUID | None]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_by_name: Mapped[str | None] = mapped_column(Text)

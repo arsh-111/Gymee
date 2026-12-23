@@ -38,6 +38,7 @@ class ScanIn:
     recorded_by: UUID | None = None
     recorded_by_name: str | None = None
     device_id: UUID | None = None
+    credential_id: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -128,6 +129,7 @@ def record_scan(session: Session, gym_id: UUID, scan: ScanIn) -> ScanOutcome:
             scanned_at=scan.scanned_at,
             client_key=scan.client_key,
             device_id=scan.device_id,
+            credential_id=scan.credential_id,
             recorded_by=scan.recorded_by,
             recorded_by_name=scan.recorded_by_name,
             visit_id=visit.id,

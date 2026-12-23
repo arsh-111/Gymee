@@ -68,7 +68,12 @@ export function GymSettingsScreen() {
       <PageHeader
         title={t("settings.title")}
         subtitle={t("settings.subtitle")}
-        action={<Link href="/staff/settings/staff">{t("settings.staff_link")}</Link>}
+        action={
+          <span className="row">
+            <Link href="/staff/settings/staff">{t("settings.staff_link")}</Link>
+            <Link href="/staff/settings/devices">{t("settings.devices_link")}</Link>
+          </span>
+        }
       />
       <div className="stack">
         {notice && <Banner tone="ok">{notice}</Banner>}
