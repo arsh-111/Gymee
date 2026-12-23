@@ -524,6 +524,7 @@ def own_profile(session: Session, gym_id: UUID, user_id: UUID) -> dict[str, Any]
         "email": member.email,
         "address": member.address,
         "gender": member.gender,
+        "promo_opt_out": member.promo_opt_out,
         "is_profile_complete": member.profile_completed_at is not None,
     }
 
@@ -747,3 +748,46 @@ def freeze_membership(
     session.flush()
     refresh_status(session, gym_id, member_id)
     return freeze
+
+
+# --- Reminders ------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RenewalDue:
+    member_id: UUID
+    name: str
+    mobile: str
+    ends_on: date
+    status: str
+
+
+def renewals_ending_between(session: Session, gym_id: UUID, first: date, last: date) -> list[RenewalDue]:
+    """Members whose current paid period ends between two dates, for reminders and the
+    call list (MSG-1, MSG-2). A renewal paid in advance becomes the current period, so
+    a member who has paid drops out here at once (MSG-3)."""
+    facts = gym_facts(session, gym_id)
+    rows = session.execute(
+        select(Member, Membership.ends_on)
+        .join(Membership, (Membership.member_id == Member.id) & Membership.is_current)
+        .where(
+            Member.gym_id == gym_id,
+            Member.is_removed.is_(False),
+            Member.left_at.is_(None),
+            Membership.is_activated,
+            Membership.ends_on.between(first, last),
+        )
+        .order_by(Membership.ends_on, Member.name)
+    )
+    return [
+        RenewalDue(member.id, member.name, member.mobile, ends_on, status_of(session, member, facts))
+        for member, ends_on in rows
+    ]
+
+
+def set_promo_opt_out(session: Session, gym_id: UUID, user_id: UUID, opt_out: bool) -> None:
+    """MSG-7: the member's own choice. Payment notices are sent whatever it says."""
+    member = find_member_for_user(session, gym_id, user_id)
+    if member is None:
+        raise not_found("member")
+    member.promo_opt_out = opt_out

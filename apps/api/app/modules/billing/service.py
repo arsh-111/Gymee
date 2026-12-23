@@ -20,7 +20,6 @@ from app.core.ids import new_id
 from app.core.money import format_rupees
 from app.core.outbox import enqueue
 from app.core.settings import get_settings
-from app.integrations.messaging import get_whatsapp
 from app.integrations.messaging.base import OutgoingMessage
 from app.integrations.storage import get_storage
 from app.modules.audit import service as audit
@@ -28,6 +27,7 @@ from app.modules.billing import documents, rules
 from app.modules.billing.models import Invoice, InvoiceFile, Payment, PaymentAdjustment
 from app.modules.gyms import service as gyms
 from app.modules.members import service as members
+from app.modules.messages import service as messages
 from app.modules.plans import service as plans
 
 METHODS = ("cash", "upi", "card", "bank_transfer")
@@ -560,21 +560,26 @@ def send_receipt_job(gym_id: UUID | None, payload: dict[str, Any]) -> None:
         else:
             key = stored.storage_key
         link = settings.APP_BASE_URL.rstrip("/") + storage.link(key, settings.RECEIPT_LINK_DAYS * 86_400)
-        message = OutgoingMessage(
-            invoice.buyer["mobile"],
-            "receipt",
-            {
-                "name": invoice.buyer["name"],
-                "amount": format_rupees(invoice.total_paise),
-                "gym_name": invoice.seller["gym_name"],
-                "number": invoice.number_text,
-                "link": link,
-            },
-            document_url=link,
+        delivery = messages.Delivery(
+            member_id=payment.member_id,
+            message=OutgoingMessage(
+                invoice.buyer["mobile"],
+                "receipt",
+                {
+                    "name": invoice.buyer["name"],
+                    "amount": format_rupees(invoice.total_paise),
+                    "gym_name": invoice.seller["gym_name"],
+                    "number": invoice.number_text,
+                    "link": link,
+                },
+                document_url=link,
+            ),
+            purpose="payment",
+            dedupe_key=f"receipt:{invoice.id}",
         )
-    result = get_whatsapp().send(message)
-    if result.status == "failed":
-        raise RuntimeError(f"receipt not sent: {result.error}")
+    # A retried job never sends a receipt twice; a failure raises so the job retries (rule 4).
+    if messages.deliver(gym_id, delivery) == "failed":
+        raise RuntimeError("receipt not sent")
 
 
 def receipt_file(session: Session, gym_id: UUID, invoice: Invoice) -> bytes:

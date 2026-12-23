@@ -11,6 +11,7 @@ const TONE: Record<string, "ok" | "warn" | "bad" | "idle"> = {
   removed: "idle",
   sent: "ok",
   delivered: "ok",
+  read: "ok",
   queued: "idle",
   failed: "bad",
 };

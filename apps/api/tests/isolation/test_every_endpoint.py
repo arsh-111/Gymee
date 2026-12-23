@@ -84,6 +84,13 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/api/v1/payments/{payment_id}/refund"): ("owner",),
     ("GET", "/api/v1/invoices/{invoice_id}/pdf"): STAFF,
     ("GET", "/api/v1/me/invoices/{invoice_id}/pdf"): ("member",),
+    ("GET", "/api/v1/messages"): ("owner",),
+    ("GET", "/api/v1/call-list"): STAFF,
+    ("POST", "/api/v1/members/{member_id}/calls"): STAFF,
+    ("PUT", "/api/v1/me/promotions"): ("member",),
+    # Signed by Meta with the app secret; reports name provider ids, never a gym.
+    ("GET", "/api/v1/webhooks/whatsapp"): WEBHOOK,
+    ("POST", "/api/v1/webhooks/whatsapp"): WEBHOOK,
     # Signed link, checked by signature; a link names one gym's file and expires.
     ("GET", "/api/v1/files/{key}"): PUBLIC,
 }
@@ -172,15 +179,18 @@ def test_users_of_another_gym_cannot_reach_this_gym(method: str, path: str, worl
 
 
 # Real resources of gym A, opened while acting in gym B: always 404, never 403 (B5).
-CrossGymCase = Callable[[World], tuple[str, str]]
+CrossGymCase = Callable[[World], tuple[str, str] | tuple[str, str, dict[str, object]]]
 cross_gym_resources: list[CrossGymCase] = []
 
 
 @pytest.mark.parametrize("case", cross_gym_resources)
 def test_real_resources_of_another_gym_answer_not_found(case: CrossGymCase, world: World) -> None:
-    method, path = case(world)
+    method, path, *body = case(world)
     outsider = client(world.outsider_all_roles, world.gym_b_id)  # type: ignore[arg-type]
-    assert call(outsider, method, path) == 404
+    if body:  # A valid body, so the answer comes from the gym check, not from validation.
+        assert outsider.request(method, path, json=body[0]).status_code == 404
+    else:
+        assert call(outsider, method, path) == 404
 
 
 def _staff_role_of_gym_a(world: World) -> tuple[str, str]:
@@ -204,3 +214,12 @@ def _plan_of_gym_a(world: World) -> tuple[str, str]:
 
 
 cross_gym_resources.extend([_member_of_gym_a, _plan_of_gym_a])
+
+
+def _call_note_on_member_of_gym_a(world: World) -> tuple[str, str, dict[str, object]]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    member = add_member(world.gym_a)  # type: ignore[arg-type]
+    return "POST", f"/api/v1/members/{member['id']}/calls", {"outcome": "no_answer"}
+
+
+cross_gym_resources.append(_call_note_on_member_of_gym_a)

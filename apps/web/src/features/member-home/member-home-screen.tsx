@@ -29,15 +29,42 @@ export function MemberHomeScreen() {
     <StateView loadable={profile}>
       {(data) =>
         data.is_profile_complete ? (
-          <PageHeader
-            title={t("staff_home.greeting", { name: data.name })}
-            subtitle={activeGym?.name}
-          />
+          <>
+            <PageHeader
+              title={t("staff_home.greeting", { name: data.name })}
+              subtitle={activeGym?.name}
+            />
+            <PromotionsCard isAllowed={!data.promo_opt_out} onSaved={profile.reload} />
+          </>
         ) : (
           <ProfileForm gymName={activeGym?.name ?? ""} onSaved={profile.reload} />
         )
       }
     </StateView>
+  );
+}
+
+/** MSG-7: the member stops or allows offers. Payment notices go out either way. */
+function PromotionsCard({ isAllowed, onSaved }: { isAllowed: boolean; onSaved: () => void }) {
+  const { isBusy, error, run } = useFormAction();
+  async function change(allowed: boolean) {
+    const isSaved = await run(async () => {
+      unwrap(await api.PUT("/api/v1/me/promotions", { body: { allowed } }));
+      return true;
+    });
+    if (isSaved) onSaved();
+  }
+  return (
+    <Card>
+      <CheckboxField
+        label={t("profile.allow_promotions")}
+        checked={isAllowed}
+        disabled={isBusy}
+        onChange={(e) => void change(e.target.checked)}
+      />
+      <p className="muted small">{t("profile.payment_notices_always")}</p>
+      <FormError error={error} />
+    </Card>
   );
 }
 

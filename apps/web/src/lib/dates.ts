@@ -18,6 +18,18 @@ export function formatTime(isoDateTime: string, timeZone = "Asia/Kolkata"): stri
   });
 }
 
+/** A moment (with time zone) as date and time in the gym's zone, e.g. "23 Dec 2026, 10:15 am". */
+export function formatDateTime(isoDateTime: string, timeZone = "Asia/Kolkata"): string {
+  return new Date(isoDateTime).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone,
+  });
+}
+
 export function todayIso(): string {
   const now = new Date();
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);

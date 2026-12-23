@@ -134,6 +134,7 @@ class OwnProfile(BaseModel):
     email: str | None
     address: str | None
     gender: str | None
+    promo_opt_out: bool
     is_profile_complete: bool
 
 
