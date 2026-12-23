@@ -12,7 +12,7 @@ Order of authority: the user's message, Part A of `projectguide.md`, Part B, moc
 
 ## Commands
 
-Create these in phase 0 and keep this list true.
+Created in phase 0. Keep this list true. Run make from a POSIX shell (Git Bash on Windows).
 
 | Command | Does |
 | --- | --- |

@@ -1,0 +1,112 @@
+"""Settings read from the environment (B12). Checked once at start-up."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Values shipped in .env.example. Production must never run with them (B12).
+SAMPLE_SECRETS = frozenset(
+    {
+        "change-me-session-secret-at-least-32-characters",
+        "change-me-field-encryption-key-32-chars-min",
+        "sample-access-key",
+        "sample-secret-key",
+    }
+)
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=(".env", "../../.env"), extra="ignore")
+
+    APP_ENV: Literal["development", "test", "production"] = "development"
+    APP_NAME: str = "Gym App"
+    APP_BASE_URL: str = "http://localhost:3000"
+    API_BASE_URL: str = "http://localhost:8000"
+
+    DATABASE_URL: str = "postgresql+psycopg://gymee_app:gymee_app@localhost:5433/gymee"
+    DATABASE_MIGRATION_URL: str = (
+        "postgresql+psycopg://gymee_owner:gymee_owner@localhost:5433/gymee"
+    )
+
+    # Sample defaults below are refused in production by refuse_unsafe_production.
+    SESSION_SECRET: str = "change-me-session-secret-at-least-32-characters"  # noqa: S105
+    FIELD_ENCRYPTION_KEY: str = "change-me-field-encryption-key-32-chars-min"
+
+    STORAGE_PROVIDER: Literal["fake", "s3"] = "fake"
+    STORAGE_LOCAL_DIR: str = "var/storage"
+    S3_ENDPOINT: str = ""
+    S3_BUCKET: str = ""
+    S3_ACCESS_KEY: str = "sample-access-key"
+    S3_SECRET_KEY: str = "sample-secret-key"  # noqa: S105
+
+    MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
+    DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
+    WHATSAPP_PHONE_NUMBER_ID: str = ""
+    WHATSAPP_ACCESS_TOKEN: str = ""
+    WHATSAPP_WEBHOOK_SECRET: str = ""
+
+    SMS_PROVIDER: Literal["fake", "msg91"] = "fake"
+    SMS_API_KEY: str = ""
+    SMS_SENDER_ID: str = ""
+
+    PAYMENTS_PROVIDER: Literal["fake", "razorpay"] = "fake"
+    RAZORPAY_KEY_ID: str = ""
+    RAZORPAY_KEY_SECRET: str = ""
+    RAZORPAY_WEBHOOK_SECRET: str = ""
+
+    FEATURE_ONLINE_PAYMENTS: bool = False
+    FEATURE_AUTOPAY: bool = False
+    FEATURE_SMS_FALLBACK: bool = False
+    FEATURE_TRAINER_FEES: bool = False
+    FEATURE_DIET_PLANS: bool = False
+    FEATURE_RFID: bool = False
+
+    ERROR_TRACKING_DSN: str = ""
+    LOG_LEVEL: str = "INFO"
+
+    @property
+    def is_production(self) -> bool:
+        return self.APP_ENV == "production"
+
+    @model_validator(mode="after")
+    def refuse_unsafe_production(self) -> "Settings":
+        if len(self.SESSION_SECRET) < 32:
+            raise ValueError("SESSION_SECRET must be at least 32 characters")
+        if not self.is_production:
+            return self
+        fakes = [
+            name
+            for name in (
+                "STORAGE_PROVIDER",
+                "MESSAGING_PROVIDER",
+                "SMS_PROVIDER",
+                "PAYMENTS_PROVIDER",
+            )
+            if getattr(self, name) == "fake"
+        ]
+        # SMS and payments are Release 2: fake is acceptable while their flags are off.
+        if not self.FEATURE_SMS_FALLBACK and "SMS_PROVIDER" in fakes:
+            fakes.remove("SMS_PROVIDER")
+        if (
+            not (self.FEATURE_ONLINE_PAYMENTS or self.FEATURE_AUTOPAY)
+            and "PAYMENTS_PROVIDER" in fakes
+        ):
+            fakes.remove("PAYMENTS_PROVIDER")
+        if fakes:
+            raise ValueError(f"Production cannot use fake providers: {', '.join(fakes)}")
+        secrets = {
+            self.SESSION_SECRET,
+            self.FIELD_ENCRYPTION_KEY,
+            self.S3_ACCESS_KEY,
+            self.S3_SECRET_KEY,
+        }
+        if secrets & SAMPLE_SECRETS:
+            raise ValueError("Production cannot use sample secrets from .env.example")
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

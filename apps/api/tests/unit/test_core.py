@@ -1,0 +1,42 @@
+import pytest
+
+from app.core.ids import new_id
+from app.core.logging import redact
+from app.core.money import format_rupees
+from app.core.settings import Settings
+
+
+def test_format_rupees_uses_indian_grouping() -> None:
+    assert format_rupees(250_000) == "₹2,500"
+    assert format_rupees(1_67_00_000) == "₹1,67,000"
+    assert format_rupees(250_050) == "₹2,500.50"
+    assert format_rupees(0) == "₹0"
+
+
+def test_new_ids_are_version_7_and_time_ordered() -> None:
+    first, second = new_id(), new_id()
+    assert first.version == 7
+    assert str(first)[:8] <= str(second)[:8]
+
+
+def test_logs_never_contain_coordinates_mobiles_or_codes() -> None:
+    line = 'lat=18.520430 lng=73.856743 mobile +919876543210 {"code": "123456"} Bearer abc.def'
+    cleaned = redact(line)
+    for secret in ("18.520430", "73.856743", "9876543210", "123456", "abc.def"):
+        assert secret not in cleaned
+
+
+def test_production_refuses_fake_providers() -> None:
+    with pytest.raises(ValueError, match="fake providers"):
+        Settings(APP_ENV="production", SESSION_SECRET="x" * 40, FIELD_ENCRYPTION_KEY="y" * 40)
+
+
+def test_production_refuses_sample_secrets() -> None:
+    with pytest.raises(ValueError, match="sample secrets"):
+        Settings(
+            APP_ENV="production",
+            STORAGE_PROVIDER="s3",
+            MESSAGING_PROVIDER="whatsapp",
+            S3_ACCESS_KEY="real",
+            S3_SECRET_KEY="real",
+        )
