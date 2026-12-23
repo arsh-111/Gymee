@@ -2,11 +2,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request, Response
 
-from app.core.context import DbSession, OwnerOnly, PlatformAdmin
+from app.core.context import DbSession, OwnerOnly, PlatformAdmin, Staff
 from app.modules.gyms import schemas
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
 from app.modules.identity.router import client_ip, set_session_cookies
+from app.modules.plans import service as plans
 
 router = APIRouter()
 
@@ -116,3 +117,43 @@ def remove_staff(role_id: UUID, ctx: OwnerOnly) -> schemas.Done:
 def sign_out_staff(role_id: UUID, ctx: OwnerOnly) -> schemas.Done:
     gyms.sign_out_staff(ctx.session, gym_id=ctx.gym_id, actor_user_id=ctx.user_id, role_id=role_id)
     return schemas.Done()
+
+
+# --- Settings (GYM-5, ATT-19) ----------------------------------------------------
+
+
+@router.get("/gym/settings", response_model=schemas.GymSettings, tags=["gym"])
+def read_settings(ctx: Staff) -> schemas.GymSettings:
+    return schemas.GymSettings.model_validate(gyms.read_gym_settings(ctx.session, ctx.gym_id))
+
+
+@router.put("/gym/settings", response_model=schemas.GymSettings, tags=["gym"])
+def save_settings(body: schemas.GymSettingsIn, ctx: OwnerOnly) -> schemas.GymSettings:
+    changes = body.model_dump(exclude={"version"}, exclude_none=True)
+    # Clearing the GST number is a real change (PAY-5), so an empty string is kept.
+    if body.gst_number == "":
+        changes["gst_number"] = None
+    saved = gyms.update_settings(
+        ctx.session, gym_id=ctx.gym_id, actor_id=ctx.user_id, version=body.version, changes=changes
+    )
+    return schemas.GymSettings.model_validate(saved)
+
+
+@router.put("/gym/location", response_model=schemas.GymSettings, tags=["gym"])
+def save_location(body: schemas.LocationIn, ctx: OwnerOnly) -> schemas.GymSettings:
+    saved = gyms.set_location(
+        ctx.session,
+        gym_id=ctx.gym_id,
+        actor_id=ctx.user_id,
+        latitude=body.latitude,
+        longitude=body.longitude,
+        radius_m=body.checkin_radius_m,
+        is_on=body.is_location_checkin_on,
+    )
+    return schemas.GymSettings.model_validate(saved)
+
+
+@router.get("/gym/setup-checklist", response_model=schemas.SetupChecklist, tags=["gym"])
+def setup_checklist(ctx: OwnerOnly) -> schemas.SetupChecklist:
+    has_plan = bool(plans.list_plans(ctx.session, ctx.gym_id, include_unpriced=False))
+    return schemas.SetupChecklist.model_validate(gyms.setup_checklist(ctx.session, ctx.gym_id, has_plan))

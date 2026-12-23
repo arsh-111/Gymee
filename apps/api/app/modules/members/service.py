@@ -1,0 +1,571 @@
+"""Members, their membership periods and status (MEM-1, MEM-5 to MEM-11, USR-2).
+
+Other modules import only this file from members.
+"""
+
+import base64
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import ColumnElement, func, or_, select, update
+from sqlalchemy.orm import Session
+
+from app.core.clock import clock
+from app.core.errors import AppError, conflict, forbidden, not_found
+from app.core.ids import new_id
+from app.core.mobile import normalise_mobile
+from app.integrations.storage import get_storage
+from app.integrations.storage.images import clean_photo
+from app.modules.audit import service as audit
+from app.modules.gyms import service as gyms
+from app.modules.gyms.events import InvitationAccepted, on_invitation_accepted
+from app.modules.identity import service as identity
+from app.modules.members import rules
+from app.modules.members.models import Freeze, Member, Membership
+from app.modules.plans import service as plans
+
+NOT_VISITED_DAYS = 10  # DSH-2 and the "not visited recently" filter.
+DEFAULT_PAGE, MAX_PAGE = 50, 100
+LIST_FILTERS = (*rules.STATUSES, "not_visited")
+
+
+@dataclass(frozen=True)
+class GymFacts:
+    """The settings status rules need, read once per request."""
+
+    timezone: str
+    due_soon_days: int
+    inactive_after_days: int
+
+    @property
+    def today(self) -> date:
+        return clock.today_in(self.timezone)
+
+
+def gym_facts(session: Session, gym_id: UUID) -> GymFacts:
+    gym = gyms.get_gym(session, gym_id)
+    return GymFacts(gym.timezone, max(gym.reminder_days or [7]), gym.inactive_after_days)
+
+
+# --- Reading --------------------------------------------------------------------
+
+
+def get_member(session: Session, gym_id: UUID, member_id: UUID, *, lock: bool = False) -> Member:
+    member = session.get(Member, member_id, with_for_update=lock)
+    if member is None or member.gym_id != gym_id:
+        raise not_found("member")
+    return member
+
+
+def current_period(session: Session, member_id: UUID) -> Membership | None:
+    return session.scalars(select(Membership).where(Membership.member_id == member_id, Membership.is_current)).first()
+
+
+def periods(session: Session, member_id: UUID) -> list[Membership]:
+    return list(
+        session.scalars(
+            select(Membership).where(Membership.member_id == member_id).order_by(Membership.starts_on.desc())
+        )
+    )
+
+
+def freezes_for(session: Session, member_id: UUID) -> list[Freeze]:
+    return list(session.scalars(select(Freeze).where(Freeze.member_id == member_id).order_by(Freeze.starts_on)))
+
+
+def _facts(member: Member, period: Membership | None, freezes: list[Freeze], timezone: str) -> rules.StatusFacts:
+    current = [(f.starts_on, f.ends_on) for f in freezes if period and f.membership_id == period.id]
+    left_on = member.left_at.astimezone(clock.now().tzinfo).date() if member.left_at else None
+    return rules.StatusFacts(
+        period=rules.Period(period.starts_on, period.ends_on, period.is_activated) if period else None,
+        freezes=tuple(current),
+        is_removed=member.is_removed,
+        left_on=left_on,
+        last_visit_on=member.last_visit_on,
+    )
+
+
+def status_of(session: Session, member: Member, facts: GymFacts) -> str:
+    """Worked out from dates now, so a read never shows a status older than its dates (B9)."""
+    period = current_period(session, member.id)
+    return rules.membership_status(
+        _facts(member, period, freezes_for(session, member.id), facts.timezone),
+        facts.today,
+        due_soon_days=facts.due_soon_days,
+        inactive_after_days=facts.inactive_after_days,
+    )
+
+
+def refresh_status(session: Session, gym_id: UUID, member_id: UUID) -> str:
+    """Save the worked-out status for searching. Called after every change and daily."""
+    member = get_member(session, gym_id, member_id)
+    member.status_cached = status_of(session, member, gym_facts(session, gym_id))
+    return member.status_cached
+
+
+def refresh_all_statuses(session: Session, gym_id: UUID) -> int:
+    """Daily job: save today's status for every member of one gym. Safe to repeat."""
+    facts = gym_facts(session, gym_id)
+    changed = 0
+    for member in session.scalars(select(Member).where(Member.gym_id == gym_id)):
+        status = status_of(session, member, facts)
+        if status != member.status_cached:
+            member.status_cached = status
+            changed += 1
+    return changed
+
+
+def photo_link(member: Member) -> str | None:
+    return get_storage().link(member.photo_key) if member.photo_key else None
+
+
+def describe_period(period: Membership, today: date, plan_name: str) -> dict[str, Any]:
+    return {
+        "id": period.id,
+        "plan_id": period.plan_id,
+        "plan_name": plan_name,
+        "price_paise": period.price_paise,
+        "starts_on": period.starts_on,
+        "ends_on": period.ends_on,
+        "is_activated": period.is_activated,
+        "is_current": period.is_current,
+        "balance_paise": period.balance_paise,
+        "balance_due_on": period.balance_due_on,
+        "source": period.source,
+        "days_left": max(0, (period.ends_on - today).days + 1) if today <= period.ends_on else 0,
+    }
+
+
+def member_detail(session: Session, gym_id: UUID, member_id: UUID) -> dict[str, Any]:
+    """Everything staff see about a member. Never health answers (rule 6)."""
+    member = get_member(session, gym_id, member_id)
+    facts = gym_facts(session, gym_id)
+    names = {p.id: p.name for p in plans.list_plans(session, gym_id, include_unpriced=True)}
+    history = periods(session, member_id)
+    current = next((p for p in history if p.is_current), None)
+    return {
+        "id": member.id,
+        "name": member.name,
+        "mobile": member.mobile,
+        "photo_url": photo_link(member),
+        "date_of_birth": member.date_of_birth,
+        "emergency_name": member.emergency_name,
+        "emergency_mobile": member.emergency_mobile,
+        "email": member.email,
+        "address": member.address,
+        "gender": member.gender,
+        "joined_on": member.joined_on,
+        "has_account": member.user_id is not None,
+        "is_profile_complete": member.profile_completed_at is not None,
+        "status": status_of(session, member, facts),
+        "last_visit_on": member.last_visit_on,
+        "is_removed": member.is_removed,
+        "left_at": member.left_at,
+        "promo_opt_out": member.promo_opt_out,
+        "version": member.version,
+        "current_period": describe_period(current, facts.today, names.get(current.plan_id, "")) if current else None,
+        "periods": [describe_period(p, facts.today, names.get(p.plan_id, "")) for p in history],
+        "freezes": [
+            {"id": f.id, "starts_on": f.starts_on, "ends_on": f.ends_on, "days": f.days, "reason": f.reason}
+            for f in freezes_for(session, member_id)
+        ],
+    }
+
+
+def _cursor_encode(name: str, member_id: UUID) -> str:
+    return base64.urlsafe_b64encode(f"{name}\x00{member_id}".encode()).decode()
+
+
+def _cursor_decode(cursor: str) -> tuple[str, UUID]:
+    try:
+        name, raw_id = base64.urlsafe_b64decode(cursor.encode()).decode().split("\x00")
+        return name, UUID(raw_id)
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise AppError("invalid_cursor", "That page link is no longer valid.", 422, "cursor") from exc
+
+
+def list_members(
+    session: Session, gym_id: UUID, *, query: str | None, status: str | None, cursor: str | None, limit: int | None
+) -> dict[str, Any]:
+    """MEM-5: search by name or mobile, filter by status. Cursor pages of 50, at most 100."""
+    size = min(limit or DEFAULT_PAGE, MAX_PAGE)
+    facts = gym_facts(session, gym_id)
+    statement = select(Member).where(Member.gym_id == gym_id)
+    if status == "removed":
+        statement = statement.where(Member.is_removed)
+    else:
+        statement = statement.where(Member.is_removed.is_(False))
+        if status == "not_visited":
+            cutoff = facts.today - timedelta(days=NOT_VISITED_DAYS)
+            statement = statement.where(
+                Member.status_cached.in_(("active", "due_soon")),
+                or_(Member.last_visit_on.is_(None), Member.last_visit_on < cutoff),
+            )
+        elif status:
+            if status not in LIST_FILTERS:
+                raise AppError("invalid_input", "Unknown status filter.", 422, "status")
+            statement = statement.where(Member.status_cached == status)
+    if query and query.strip():
+        term = query.strip()
+        digits = "".join(ch for ch in term if ch.isdigit())
+        conditions: list[ColumnElement[bool]] = [Member.name.ilike(f"%{term}%")]
+        if len(digits) >= 3:
+            conditions.append(Member.mobile.contains(digits))
+        statement = statement.where(or_(*conditions))
+    if cursor:
+        name, member_id = _cursor_decode(cursor)
+        statement = statement.where(
+            or_(func.lower(Member.name) > name, (func.lower(Member.name) == name) & (Member.id > member_id))
+        )
+    rows = list(session.scalars(statement.order_by(func.lower(Member.name), Member.id).limit(size + 1)))
+    page, has_more = rows[:size], len(rows) > size
+    items = []
+    for member in page:
+        period = current_period(session, member.id)
+        items.append(
+            {
+                "id": member.id,
+                "name": member.name,
+                "mobile": member.mobile,
+                "photo_url": photo_link(member),
+                "status": status_of(session, member, facts),
+                "ends_on": period.ends_on if period else None,
+                "last_visit_on": member.last_visit_on,
+                "is_profile_complete": member.profile_completed_at is not None,
+                "balance_paise": period.balance_paise if period else 0,
+            }
+        )
+    next_cursor = _cursor_encode(page[-1].name.lower(), page[-1].id) if has_more else None
+    return {"items": items, "next_cursor": next_cursor}
+
+
+# --- Adding and editing ---------------------------------------------------------
+
+
+def _find_by_mobile(session: Session, gym_id: UUID, mobile: str) -> Member | None:
+    return session.scalars(select(Member).where(Member.gym_id == gym_id, Member.mobile == mobile)).first()
+
+
+def create_period(
+    session: Session,
+    *,
+    gym_id: UUID,
+    member_id: UUID,
+    plan_id: UUID,
+    starts_on: date,
+    source: str,
+    start_reason: str | None = None,
+    ends_on: date | None = None,
+    price_paise: int | None = None,
+    allow_unpriced: bool = False,
+) -> Membership:
+    """Make this the member's one current period, using the plan's current version (MEM-4)."""
+    plan = (
+        plans.get_plan(session, gym_id, plan_id) if allow_unpriced else plans.choosable_plan(session, gym_id, plan_id)
+    )
+    session.execute(
+        update(Membership).where(Membership.member_id == member_id, Membership.is_current).values(is_current=False)
+    )
+    session.flush()
+    period = Membership(
+        id=new_id(),
+        gym_id=gym_id,
+        member_id=member_id,
+        plan_id=plan.id,
+        plan_version_id=plan.version_id,
+        price_paise=price_paise
+        if price_paise is not None
+        else (plan.price_paise or 0) + (plan.joining_fee_paise if source == "new" else 0),
+        starts_on=starts_on,
+        ends_on=ends_on or rules.period_end(starts_on, plan.length_months),
+        is_current=True,
+        source=source,
+        start_reason=start_reason,
+        created_at=clock.now(),
+    )
+    session.add(period)
+    session.flush()
+    return period
+
+
+def add_member(
+    session: Session,
+    *,
+    gym_id: UUID,
+    actor_id: UUID,
+    name: str,
+    raw_mobile: str,
+    plan_id: UUID,
+    starts_on: date,
+    date_of_birth: date | None = None,
+) -> Member:
+    """MEM-1, USR-2: add a member by name, number, plan and start date. The gym's record
+    works at once. An existing account gets a request to accept; a new number gets a link
+    to sign up. Both arrive on WhatsApp."""
+    gyms.require_members_allowed(session, gym_id)
+    if not name.strip():
+        raise AppError("invalid_input", "Enter the member's name.", 422, "name")
+    mobile = normalise_mobile(raw_mobile)
+    existing = _find_by_mobile(session, gym_id, mobile)
+    if existing:
+        code = "member_removed" if existing.is_removed else "member_exists"
+        raise conflict(code, "A member with this number already exists.", {"member_id": str(existing.id)})
+    member = Member(
+        id=new_id(),
+        gym_id=gym_id,
+        name=name.strip(),
+        mobile=mobile,
+        date_of_birth=date_of_birth,
+        joined_on=starts_on,
+        created_by=actor_id,
+        created_at=clock.now(),
+    )
+    session.add(member)
+    session.flush()
+    create_period(session, gym_id=gym_id, member_id=member.id, plan_id=plan_id, starts_on=starts_on, source="new")
+    send_member_invitation(session, gym_id=gym_id, member=member, actor_id=actor_id)
+    audit.record(
+        session,
+        gym_id=gym_id,
+        actor_user_id=actor_id,
+        action="member.added",
+        entity="member",
+        entity_id=member.id,
+        after={"name": member.name, "plan_id": str(plan_id), "starts_on": starts_on},
+    )
+    refresh_status(session, gym_id, member.id)
+    return member
+
+
+def send_member_invitation(session: Session, *, gym_id: UUID, member: Member, actor_id: UUID | None) -> str:
+    """USR-2, MEM-9: a link to accept (existing account) or sign up (new number), then
+    complete their own profile and consent."""
+    has_account = identity.find_user_id(session, member.mobile) is not None
+    return gyms.create_invitation(
+        session,
+        gym_id=gym_id,
+        mobile=member.mobile,
+        name=member.name,
+        role="member",
+        created_by=actor_id,
+        subject_id=member.id,
+        template="member_invitation" if has_account else "member_signup_link",
+    )
+
+
+@on_invitation_accepted("member")
+def _link_account(session: Session, event: InvitationAccepted) -> None:
+    """The person accepted: link their one account to the gym's member record (USR-1)."""
+    if event.subject_id is None:
+        return
+    member = session.get(Member, event.subject_id)
+    if member is not None and member.gym_id == event.gym_id and member.user_id is None:
+        member.user_id = event.user_id
+
+
+def link_account(session: Session, *, gym_id: UUID, member_id: UUID, user_id: UUID) -> None:
+    """Joining by gym code when staff already added the number (USR-3)."""
+    member = get_member(session, gym_id, member_id)
+    if member.user_id is None:
+        member.user_id = user_id
+
+
+def find_member_by_mobile(session: Session, gym_id: UUID, mobile: str) -> Member | None:
+    return _find_by_mobile(session, gym_id, mobile)
+
+
+def find_member_for_user(session: Session, gym_id: UUID, user_id: UUID) -> Member | None:
+    return session.scalars(select(Member).where(Member.gym_id == gym_id, Member.user_id == user_id)).first()
+
+
+EDITABLE_BY_STAFF = (
+    "name",
+    "mobile",
+    "date_of_birth",
+    "emergency_name",
+    "emergency_mobile",
+    "email",
+    "address",
+    "gender",
+    "promo_opt_out",
+)
+
+
+def update_member(
+    session: Session, *, gym_id: UUID, actor_id: UUID, member_id: UUID, version: int, changes: dict[str, Any]
+) -> Member:
+    """Edit contact details. Two staff saving at once: the second is refused with the
+    newer details (B4)."""
+    member = get_member(session, gym_id, member_id, lock=True)
+    if version != member.version:
+        raise conflict("stale_version", "Someone else changed this member.", {"version": member.version})
+    changes = {k: v for k, v in changes.items() if k in EDITABLE_BY_STAFF}
+    if "mobile" in changes:
+        changes["mobile"] = normalise_mobile(changes["mobile"])
+        other = _find_by_mobile(session, gym_id, changes["mobile"])
+        if other and other.id != member.id:
+            raise conflict("member_exists", "Another member uses this number.", {"member_id": str(other.id)})
+    if changes.get("emergency_mobile"):
+        changes["emergency_mobile"] = normalise_mobile(changes["emergency_mobile"], field="emergency_mobile")
+    before = {k: getattr(member, k) for k in changes}
+    for key, value in changes.items():
+        setattr(member, key, value)
+    member.version += 1
+    audit.record(
+        session,
+        gym_id=gym_id,
+        actor_user_id=actor_id,
+        action="member.edited",
+        entity="member",
+        entity_id=member_id,
+        before=before,
+        after=changes,
+    )
+    return member
+
+
+def set_photo(session: Session, *, gym_id: UUID, actor_id: UUID, member_id: UUID, data: bytes) -> str:
+    member = get_member(session, gym_id, member_id)
+    key = f"gyms/{gym_id}/members/{member_id}/{new_id()}.jpg"
+    get_storage().put(key, clean_photo(data), "image/jpeg")
+    member.photo_key = key
+    member.version += 1
+    audit.record(
+        session,
+        gym_id=gym_id,
+        actor_user_id=actor_id,
+        action="member.photo_changed",
+        entity="member",
+        entity_id=member_id,
+    )
+    return get_storage().link(key)
+
+
+def remove_member(session: Session, *, gym_id: UUID, actor_id: UUID, member_id: UUID, reason: str | None) -> None:
+    """MEM-6: hides the record and stops messages and automatic payments. History is kept."""
+    member = get_member(session, gym_id, member_id, lock=True)
+    if member.is_removed:
+        return
+    member.is_removed, member.removed_at, member.removed_reason = True, clock.now(), reason
+    member.version += 1
+    audit.record(
+        session,
+        gym_id=gym_id,
+        actor_user_id=actor_id,
+        action="member.removed",
+        entity="member",
+        entity_id=member_id,
+        reason=reason,
+    )
+    refresh_status(session, gym_id, member_id)
+
+
+def restore_member(session: Session, *, gym_id: UUID, actor_id: UUID, member_id: UUID) -> None:
+    member = get_member(session, gym_id, member_id, lock=True)
+    if not member.is_removed:
+        return
+    member.is_removed, member.removed_at, member.removed_reason = False, None, None
+    member.version += 1
+    audit.record(
+        session, gym_id=gym_id, actor_user_id=actor_id, action="member.restored", entity="member", entity_id=member_id
+    )
+    refresh_status(session, gym_id, member_id)
+
+
+def mark_left(session: Session, *, gym_id: UUID, actor_id: UUID, member_id: UUID) -> None:
+    """MEM-11: staff mark someone as left; they become Inactive and reminders stop."""
+    member = get_member(session, gym_id, member_id, lock=True)
+    # MEM-11: only an expired member can be marked as left; others are still paid up.
+    if status_of(session, member, gym_facts(session, gym_id)) != "expired":
+        raise conflict("not_expired", "Only an expired member can be marked as left.")
+    member.left_at = clock.now()
+    member.version += 1
+    audit.record(
+        session,
+        gym_id=gym_id,
+        actor_user_id=actor_id,
+        action="member.marked_left",
+        entity="member",
+        entity_id=member_id,
+    )
+    refresh_status(session, gym_id, member_id)
+
+
+def clear_left(session: Session, gym_id: UUID, member_id: UUID) -> None:
+    """Inactive → Expired when staff check a returning member in (lifecycle diagram)."""
+    member = get_member(session, gym_id, member_id)
+    if member.left_at is not None:
+        member.left_at = None
+
+
+def record_visit_day(session: Session, gym_id: UUID, member_id: UUID, visit_day: date) -> None:
+    member = get_member(session, gym_id, member_id)
+    if member.last_visit_on is None or visit_day > member.last_visit_on:
+        member.last_visit_on = visit_day
+
+
+# --- The member's own view ------------------------------------------------------
+
+
+def own_profile(session: Session, gym_id: UUID, user_id: UUID) -> dict[str, Any]:
+    """What a member sees of their own gym record: never other members, never staff notes."""
+    member = find_member_for_user(session, gym_id, user_id)
+    if member is None:
+        raise not_found("member")
+    return {
+        "name": member.name,
+        "mobile": member.mobile,
+        "date_of_birth": member.date_of_birth,
+        "emergency_name": member.emergency_name,
+        "emergency_mobile": member.emergency_mobile,
+        "email": member.email,
+        "address": member.address,
+        "gender": member.gender,
+        "is_profile_complete": member.profile_completed_at is not None,
+    }
+
+
+OWN_PROFILE_FIELDS = ("date_of_birth", "emergency_name", "emergency_mobile", "email", "address", "gender")
+
+
+def complete_own_profile(
+    session: Session,
+    *,
+    gym_id: UUID,
+    user_id: UUID,
+    values: dict[str, Any],
+    accepted_notice: bool,
+    allow_promotions: bool,
+    parent_name: str | None,
+) -> Member:
+    """MEM-9: the member completes their details and consent from the link."""
+    member = find_member_for_user(session, gym_id, user_id)
+    if member is None:
+        raise forbidden()
+    if not accepted_notice:
+        raise AppError("consent_required", "Please read and accept the privacy notice.", 422, "accepted_notice")
+    birth = values.get("date_of_birth")
+    if birth is None:
+        raise AppError("invalid_input", "Enter your birth date.", 422, "date_of_birth")
+    if not values.get("emergency_name") or not values.get("emergency_mobile"):
+        raise AppError("invalid_input", "Add an emergency contact.", 422, "emergency_name")
+    values["emergency_mobile"] = normalise_mobile(values["emergency_mobile"], field="emergency_mobile")
+    from app.modules.identity.rules import is_minor
+
+    minor = is_minor(birth, clock.now().date())
+    if minor and not (parent_name and parent_name.strip()):
+        raise AppError("parent_consent_required", "A parent or guardian must agree for under-18s.", 422, "parent_name")
+    for key in OWN_PROFILE_FIELDS:
+        if key in values:
+            setattr(member, key, values[key])
+    member.promo_opt_out = not allow_promotions
+    member.profile_completed_at = clock.now()
+    member.version += 1
+    identity.record_consent(session, user_id, "privacy_notice", parent_name if minor else None)
+    if allow_promotions:
+        identity.record_consent(session, user_id, "promotional_messages")
+    else:
+        identity.withdraw_consent(session, user_id, "promotional_messages")
+    return member

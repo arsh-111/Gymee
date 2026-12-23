@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  inboxSize,
+  inboxMark,
   latestCode,
   randomMobile,
   SEED,
@@ -20,7 +20,7 @@ test("The platform administrator registers a second gym, and its owner signs in"
 
   const code = `e2e-${Date.now().toString(36)}`;
   const ownerMobile = randomMobile();
-  const before = await inboxSize(page.request);
+  const before = await inboxMark(page.request);
   await page.getByLabel("Gym name").fill("Peak Fitness");
   await page.getByLabel("Gym code").fill(code);
   await page.getByLabel("City").fill("Satara");
@@ -40,7 +40,7 @@ test("The platform administrator registers a second gym, and its owner signs in"
   const owner = await (await browser.newContext()).newPage();
   await owner.goto(invitation.params.link.replace(/^https?:\/\/[^/]+/, ""));
   await expect(owner.getByText("Hi Meera, Peak Fitness in Satara")).toBeVisible();
-  const beforeCode = await inboxSize(owner.request);
+  const beforeCode = await inboxMark(owner.request);
   await owner.getByRole("button", { name: "Send code" }).click();
   await owner.getByLabel("Code").fill(await latestCode(owner.request, ownerMobile, beforeCode));
   await owner.getByLabel("Choose a password").fill("peak-pass-123");

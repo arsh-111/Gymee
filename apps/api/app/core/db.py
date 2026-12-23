@@ -7,7 +7,7 @@ that reuses the pooled connection.
 """
 
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from typing import Literal
 from uuid import UUID
 
@@ -66,16 +66,15 @@ def set_scope(
 
 
 @contextmanager
-def acting_as_user(session: Session, user_id: UUID) -> Iterator[None]:
-    """Read one person's own rows, then return to the previous scope. Used by sign-in
-    and invitation steps after the person has proved who they are."""
+def _acting_with(session: Session, setting: str, value: UUID) -> Iterator[None]:
+    """Set one scope value for a few statements, then put back the previous scope."""
     previous = session.execute(
         text(
             "select current_setting('app.gym_id', true), current_setting('app.user_id', true),"
             " current_setting('app.scope', true)"
         )
     ).one()
-    session.execute(text("select set_config('app.user_id', :u, true)"), {"u": str(user_id)})
+    session.execute(text("select set_config(:name, :value, true)"), {"name": setting, "value": str(value)})
     try:
         yield
     finally:
@@ -86,6 +85,18 @@ def acting_as_user(session: Session, user_id: UUID) -> Iterator[None]:
             ),
             {"g": previous[0] or "", "u": previous[1] or "", "s": previous[2] or ""},
         )
+
+
+def acting_as_user(session: Session, user_id: UUID) -> AbstractContextManager[None]:
+    """Read one person's own rows, then return to the previous scope. Used by sign-in
+    and invitation steps after the person has proved who they are."""
+    return _acting_with(session, "app.user_id", user_id)
+
+
+def acting_in_gym(session: Session, gym_id: UUID) -> AbstractContextManager[None]:
+    """Write a new gym's first rows (opening hours, default plans) during registration,
+    which runs in platform scope where gym tables accept no rows."""
+    return _acting_with(session, "app.gym_id", gym_id)
 
 
 @contextmanager

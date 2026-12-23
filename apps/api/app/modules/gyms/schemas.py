@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -89,3 +89,61 @@ class StaffInviteRequest(BaseModel):
 
 class Done(BaseModel):
     ok: bool = True
+
+
+class GymSettings(BaseModel):
+    code: str
+    name: str
+    city: str
+    state: str
+    timezone: str
+    status: str
+    address: str | None
+    contact_number: str | None
+    receipt_name: str | None
+    receipt_prefix: str | None
+    gst_number: str | None
+    upi_id: str | None
+    opens_at: time
+    closes_at: time
+    closed_weekdays: list[int]
+    reminder_days: list[int]
+    inactive_after_days: int
+    regular_percent: int
+    irregular_percent: int
+    latitude: float | None
+    longitude: float | None
+    checkin_radius_m: int
+    is_location_checkin_on: bool
+    version: int
+
+
+class GymSettingsIn(BaseModel):
+    version: int
+    name: str | None = Field(default=None, max_length=120)
+    address: str | None = Field(default=None, max_length=300)
+    contact_number: str | None = Field(default=None, max_length=20)
+    receipt_name: str | None = Field(default=None, max_length=120)
+    receipt_prefix: str | None = Field(default=None, max_length=10, pattern=r"^[A-Za-z0-9-]*$")
+    gst_number: str | None = Field(default=None, max_length=15)
+    upi_id: str | None = Field(default=None, max_length=100)
+    opens_at: time | None = None
+    closes_at: time | None = None
+    closed_weekdays: list[int] | None = None
+    reminder_days: list[int] | None = None
+    inactive_after_days: int | None = None
+    regular_percent: int | None = None
+    irregular_percent: int | None = None
+
+
+class LocationIn(BaseModel):
+    latitude: float | None
+    longitude: float | None
+    checkin_radius_m: int = 100
+    is_location_checkin_on: bool = True
+
+
+class SetupChecklist(BaseModel):
+    steps: dict[str, bool]
+    can_add_members: bool
+    is_complete: bool
