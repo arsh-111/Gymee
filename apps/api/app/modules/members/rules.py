@@ -54,13 +54,15 @@ def membership_status(facts: StatusFacts, today: date, *, due_soon_days: int, in
     """Status from dates, payments, freezes and visits; nobody sets it by hand (MEM-10, MEM-11)."""
     if facts.is_removed:
         return "removed"
+    # MEM-11, USR-8: someone who has left is Inactive, even with paid days left. Paying
+    # again or a check-in by staff clears the leaving date.
+    if facts.left_on is not None and facts.left_on <= today:
+        return "inactive"
     period = facts.period
     if period is None or not period.is_activated:
         return "pending_payment"
     if any(start <= today <= end for start, end in facts.freezes):
         return "frozen"
-    if facts.left_on is not None and facts.left_on <= today and today > period.ends_on:
-        return "inactive"
     if today <= period.ends_on:
         return "due_soon" if (period.ends_on - today).days <= due_soon_days else "active"
     # Expired: the plan ended but they may still be training (ATT-9).

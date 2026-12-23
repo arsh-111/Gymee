@@ -1,4 +1,5 @@
-from datetime import datetime, time
+from datetime import date, datetime, time
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -171,3 +172,51 @@ class DeviceAdded(BaseModel):
     device: DeviceOut
     # Shown once, to open the entrance screen on the device; only its hash is kept.
     token: str
+
+
+# --- Joining a gym (USR-3 to USR-6) ------------------------------------------------
+
+
+class CodeLookupIn(BaseModel):
+    code: str = Field(min_length=1, max_length=20)
+
+
+class CodedGymOut(BaseModel):
+    """Only the name and city, so the person can confirm it is their gym (USR-3)."""
+
+    name: str
+    city: str
+    state: str
+
+
+class OwnJoinRequest(BaseModel):
+    id: UUID
+    gym_id: UUID
+    gym_name: str
+    gym_city: str
+    status: Literal["open", "approved", "declined", "cancelled", "expired"]
+    created_at: datetime
+    expires_at: datetime
+    decided_at: datetime | None
+
+
+class JoinRequestOut(BaseModel):
+    """What the owner sees: what the person chose to share, and when it expires."""
+
+    id: UUID
+    name: str
+    mobile: str
+    date_of_birth: date | None
+    route: str
+    created_at: datetime
+    expires_at: datetime
+
+
+class JoinCodeOut(BaseModel):
+    code: str
+    is_on: bool
+    link: str
+
+
+class JoinCodeSwitch(BaseModel):
+    is_on: bool

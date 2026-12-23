@@ -21,7 +21,18 @@ export function InvitationScreen({ token }: { token: string }) {
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
+  const [isDeclined, setIsDeclined] = useState(false);
   const { isBusy, error, run } = useFormAction();
+
+  async function decline() {
+    if (!window.confirm(t("invite.confirm_decline"))) return;
+    const done = await run(async () =>
+      unwrap(
+        await api.POST("/api/v1/invitations/{token}/decline", { params: { path: { token } } }),
+      ),
+    );
+    if (done) setIsDeclined(true);
+  }
 
   async function sendCode() {
     const sent = await run(async () =>
@@ -49,9 +60,11 @@ export function InvitationScreen({ token }: { token: string }) {
     <AuthFrame title={t("invite.title")}>
       <StateView loadable={invitation}>
         {(view) =>
-          view.state !== "valid" ? (
+          view.state !== "valid" || isDeclined ? (
             <div className="stack">
-              <Banner tone="bad">{t(`invite.state_${view.state}`)}</Banner>
+              <Banner tone="bad">
+                {t(`invite.state_${isDeclined ? "declined" : view.state}`)}
+              </Banner>
               <ButtonLink href="/login">{t("invite.go_to_sign_in")}</ButtonLink>
             </div>
           ) : (
@@ -101,6 +114,10 @@ export function InvitationScreen({ token }: { token: string }) {
                   </Button>
                 </>
               )}
+              {/* USR-2: an existing account can say no; the gym's record stays as staff made it. */}
+              <Button variant="ghost" fullWidth onClick={() => void decline()} disabled={isBusy}>
+                {t("invite.decline")}
+              </Button>
             </form>
           )
         }

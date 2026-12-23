@@ -22,7 +22,6 @@ from app.modules.attendance.models import Scan, Visit
 from app.modules.attendance.stats import own_streaks
 from app.modules.audit import service as audit
 from app.modules.gyms import service as gyms
-from app.modules.identity import rules as identity_rules
 from app.modules.identity import service as identity
 from app.modules.members import service as members
 
@@ -147,7 +146,7 @@ def record_scan(session: Session, gym_id: UUID, scan: ScanIn) -> ScanOutcome:
 def _is_adult(session: Session, gym_id: UUID, user_id: UUID, today: date) -> bool:
     """B11: location check-in stays off for under-18s, and for anyone whose age is unknown."""
     birth = members.adult_birth_date(session, gym_id, user_id) or identity.get_user(session, user_id).date_of_birth
-    return birth is not None and not identity_rules.is_minor(birth, today)
+    return birth is not None and not identity.is_minor(birth, today)
 
 
 def check_in_by_location(

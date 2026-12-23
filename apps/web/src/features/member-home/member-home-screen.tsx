@@ -13,9 +13,18 @@ import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
 import { useSession } from "@/features/session/use-session";
 
-/** Member home. Until the profile is done it asks for it (MEM-9); the full member home
- * (HOME-1 to HOME-6) replaces the rest in phase 7. */
-export function MemberHomeScreen({ children }: { children?: React.ReactNode }) {
+/** Member home. Until the profile is done it asks for it (MEM-9). A person without a gym
+ * sees `withoutGym` (USR-9); `prompts` (the five questions) show to everyone until done.
+ * The parts come from the route so the features stay apart. */
+export function MemberHomeScreen({
+  children,
+  prompts,
+  withoutGym,
+}: {
+  children?: React.ReactNode;
+  prompts?: React.ReactNode;
+  withoutGym?: React.ReactNode;
+}) {
   const { me, activeGym } = useSession();
   const isMember = activeGym?.roles.includes("member") ?? false;
   const profile = useApi(
@@ -24,7 +33,15 @@ export function MemberHomeScreen({ children }: { children?: React.ReactNode }) {
     { enabled: isMember },
   );
   if (!isMember)
-    return <PageHeader title={t("staff_home.greeting", { name: me.data?.name ?? "" })} />;
+    return (
+      <>
+        <PageHeader title={t("staff_home.greeting", { name: me.data?.name ?? "" })} />
+        <div className="stack">
+          {prompts}
+          {withoutGym}
+        </div>
+      </>
+    );
   return (
     <StateView loadable={profile}>
       {(data) =>
@@ -36,12 +53,17 @@ export function MemberHomeScreen({ children }: { children?: React.ReactNode }) {
             />
             {/* Attendance, given by the route so the features stay apart. */}
             <div className="stack">
+              {prompts}
               {children}
               <PromotionsCard isAllowed={!data.promo_opt_out} onSaved={profile.reload} />
             </div>
           </>
         ) : (
-          <ProfileForm gymName={activeGym?.name ?? ""} onSaved={profile.reload} />
+          <ProfileForm
+            gymName={activeGym?.name ?? ""}
+            known={{ birth: data.date_of_birth ?? "", email: data.email ?? "" }}
+            onSaved={profile.reload}
+          />
         )
       }
     </StateView>
@@ -72,11 +94,21 @@ function PromotionsCard({ isAllowed, onSaved }: { isAllowed: boolean; onSaved: (
   );
 }
 
-function ProfileForm({ gymName, onSaved }: { gymName: string; onSaved: () => void }) {
-  const [birth, setBirth] = useState("");
+/** `known` carries what the account already holds, so a person who joined by code
+ * does not type their birth date twice. */
+function ProfileForm({
+  gymName,
+  known,
+  onSaved,
+}: {
+  gymName: string;
+  known: { birth: string; email: string };
+  onSaved: () => void;
+}) {
+  const [birth, setBirth] = useState(known.birth);
   const [emergencyName, setEmergencyName] = useState("");
   const [emergencyMobile, setEmergencyMobile] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(known.email);
   const [parentName, setParentName] = useState("");
   const [acceptedNotice, setAcceptedNotice] = useState(false);
   const [allowPromotions, setAllowPromotions] = useState(false);

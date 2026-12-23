@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -146,3 +147,33 @@ class FreezeIn(BaseModel):
     starts_on: date
     days: int = Field(ge=1)
     reason: str | None = Field(default=None, max_length=300)
+
+
+# --- Joining a gym (USR-3, USR-4, USR-8) --------------------------------------------
+
+
+class JoinIn(BaseModel):
+    code: str = Field(min_length=1, max_length=20)
+    # 'link' when the code came in the gym's link or poster, so the owner knows the route.
+    route: Literal["code", "link"] = "code"
+    # The name and mobile number always go with a request; the birth date only if the
+    # person agrees (Part A "How someone joins", step 2).
+    share_date_of_birth: bool = False
+
+
+class JoinResult(BaseModel):
+    """'joined' when staff had already added the number, 'open' while the owner decides."""
+
+    status: Literal["joined", "open"]
+    gym_name: str
+    gym_city: str
+    request_id: UUID | None
+
+
+class ApproveIn(BaseModel):
+    plan_id: UUID
+    starts_on: date
+
+
+class Approved(BaseModel):
+    member_id: UUID

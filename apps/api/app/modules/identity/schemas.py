@@ -68,5 +68,9 @@ class Me(BaseModel):
     features: dict[str, bool]
 
 
+class DeleteAccount(BaseModel):
+    code: str = Field(min_length=4, max_length=8)
+
+
 class ConsentIn(BaseModel):
     is_given: bool

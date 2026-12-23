@@ -1,4 +1,5 @@
-"""Gyms, roles, invitations and staff (GYM-1 to GYM-6, AUTH-5).
+"""Gyms, roles, invitations, staff, gym codes and join requests (GYM-1 to GYM-6, AUTH-5,
+USR-2 to USR-6).
 
 Other modules import only this file from gyms.
 """
@@ -31,6 +32,19 @@ from app.modules.gyms.devices import describe_device as describe_device
 from app.modules.gyms.devices import list_devices as list_devices
 from app.modules.gyms.devices import record_device_sync as record_device_sync
 from app.modules.gyms.events import InvitationAccepted, publish_invitation_accepted
+from app.modules.gyms.joining import CodedGym as CodedGym
+from app.modules.gyms.joining import cancel_own_request as cancel_own_request
+from app.modules.gyms.joining import create_join_request as create_join_request
+from app.modules.gyms.joining import decline_join_request as decline_join_request
+from app.modules.gyms.joining import erase_own_requests
+from app.modules.gyms.joining import gym_for_code as gym_for_code
+from app.modules.gyms.joining import join_code_view as join_code_view
+from app.modules.gyms.joining import list_open_requests as list_open_requests
+from app.modules.gyms.joining import open_request_to_decide as open_request_to_decide
+from app.modules.gyms.joining import own_join_requests as own_join_requests
+from app.modules.gyms.joining import record_decision as record_decision
+from app.modules.gyms.joining import replace_join_code as replace_join_code
+from app.modules.gyms.joining import set_join_code_on as set_join_code_on
 from app.modules.gyms.models import Gym, GymRole, Invitation
 from app.modules.gyms.setup import OpeningRule as OpeningRule
 from app.modules.gyms.setup import opening_rules as opening_rules
@@ -284,6 +298,8 @@ def _open_invitation(session: Session, token: str) -> tuple[Invitation, Gym]:
 def _invitation_state(invitation: Invitation) -> str:
     if invitation.used_at:
         return "used"
+    if invitation.declined_at:
+        return "declined"
     if invitation.revoked_at or invitation.expires_at <= clock.now():
         return "expired"
     return "valid"
@@ -310,6 +326,25 @@ def send_invitation_code(session: Session, token: str, client_ip: str) -> None:
     identity.request_code(session, invitation.mobile, "invitation", client_ip)
 
 
+def decline_invitation(session: Session, token: str) -> None:
+    """Edge case "staff type the wrong mobile number": whoever got the link says no. The
+    link was sent only to that number, so it is proof enough. Staff see it in the audit
+    log and correct the number. Repeating it changes nothing."""
+    invitation, gym = _open_invitation(session, token)
+    if _invitation_state(invitation) != "valid":
+        return
+    invitation.declined_at = clock.now()
+    audit.record(
+        session,
+        gym_id=gym.id,
+        actor_user_id=None,
+        action="invitation.declined",
+        entity="invitation",
+        entity_id=invitation.id,
+        after={"role": invitation.role, "subject_id": str(invitation.subject_id) if invitation.subject_id else None},
+    )
+
+
 def accept_invitation(session: Session, token: str, code: str, password: str | None) -> UUID:
     """Prove the number, then join the gym with the invited role (GYM-4, USR-2, TRN-9).
 
@@ -319,6 +354,8 @@ def accept_invitation(session: Session, token: str, code: str, password: str | N
     state = _invitation_state(invitation)
     if state == "used":
         raise AppError("invitation_used", "This invitation has already been used.", 410)
+    if state == "declined":
+        raise AppError("invitation_declined", "This invitation was declined.", 410)
     if state == "expired":
         raise AppError("invitation_expired", "This invitation has expired. Ask for a new one.", 410)
     is_staff = invitation.role in STAFF_ROLES
@@ -397,6 +434,29 @@ def revoke_role(session: Session, *, gym_id: UUID, user_id: UUID, role: str) -> 
             GymRole.revoked_at.is_(None),
         )
         .values(revoked_at=clock.now())
+    )
+
+
+def holds_role(session: Session, gym_id: UUID, user_id: UUID, role: str) -> bool:
+    """USR-7: whether the person holds this role in the gym now. Works in the person's own
+    scope, since everyone can read their own roles."""
+    return (
+        session.scalars(
+            select(GymRole.id).where(
+                GymRole.gym_id == gym_id,
+                GymRole.user_id == user_id,
+                GymRole.role == role,
+                GymRole.revoked_at.is_(None),
+            )
+        ).first()
+        is not None
+    )
+
+
+def member_gym_ids(session: Session, user_id: UUID) -> list[UUID]:
+    """Every gym where the person is or was a member, for erasing their details there."""
+    return list(
+        session.scalars(select(GymRole.gym_id).where(GymRole.user_id == user_id, GymRole.role == "member").distinct())
     )
 
 
@@ -546,3 +606,32 @@ def sign_out_staff(session: Session, *, gym_id: UUID, actor_user_id: UUID, role_
         after={"sessions_ended": count},
     )
     return count
+
+
+# --- The person's data (USR-15) -------------------------------------------------------
+
+
+@identity.privacy.exports("gyms")
+def _export_gyms(session: Session, user_id: UUID) -> list[dict[str, Any]]:
+    return [{"name": g["name"], "city": g["city"], "roles": g["roles"]} for g in gyms_for_user(session, user_id)]
+
+
+@identity.privacy.exports("join_requests")
+def _export_join_requests(session: Session, user_id: UUID) -> list[dict[str, Any]]:
+    return [
+        {k: r[k] for k in ("gym_name", "gym_city", "status", "created_at", "decided_at")}
+        for r in own_join_requests(session)
+    ]
+
+
+@identity.privacy.blocks_deletion
+def _refuse_while_running_a_gym(session: Session, user_id: UUID) -> None:
+    """An owner, front desk person or trainer hands over before deleting the account."""
+    held = session.scalars(
+        select(GymRole.role).where(GymRole.user_id == user_id, GymRole.role != "member", GymRole.revoked_at.is_(None))
+    ).first()
+    if held is not None:
+        raise AppError("has_gym_roles", "Hand over your gym role before deleting your account.", 409)
+
+
+identity.privacy.erases(erase_own_requests)

@@ -87,6 +87,16 @@ def test_marked_as_left_is_inactive() -> None:
     assert status(date(2026, 4, 2), left_on=date(2026, 4, 2)) == "inactive"
 
 
+def test_a_member_who_leaves_during_a_paid_period_is_inactive_from_that_day() -> None:
+    # USR-8: the paid days stay in the gym's records, but the person is no longer a member.
+    assert status(date(2026, 2, 10), left_on=date(2026, 2, 10)) == "inactive"
+    assert status(date(2026, 2, 9), left_on=date(2026, 2, 10)) == "active"
+    frozen = ((date(2026, 2, 1), date(2026, 2, 28)),)
+    assert status(date(2026, 2, 10), left_on=date(2026, 2, 10), freezes=frozen) == "inactive"
+    unpaid = Period(date(2026, 1, 1), date(2026, 3, 31), is_activated=False)
+    assert status(date(2026, 2, 10), left_on=date(2026, 2, 10), period=unpaid) == "inactive"
+
+
 def test_unpaid_first_period_is_pending_payment() -> None:
     assert status(date(2026, 2, 1), period=Period(date(2026, 1, 1), date(2026, 3, 31), is_activated=False)) == (
         "pending_payment"

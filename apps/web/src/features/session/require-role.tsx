@@ -27,8 +27,11 @@ export function RequireRole({
     : !roles || Boolean(activeGym?.roles.some((role) => roles.includes(role)));
 
   useEffect(() => {
-    if (isSignedOut) router.replace("/login");
-    else if (me.data && !isAllowed) router.replace(homeFor(me.data, activeGym?.gym_id));
+    if (isSignedOut) {
+      // Back here after signing in, e.g. a gym's join link opened before having an account.
+      const here = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(here)}`);
+    } else if (me.data && !isAllowed) router.replace(homeFor(me.data, activeGym?.gym_id));
   }, [isSignedOut, isAllowed, me.data, activeGym, router]);
 
   if (me.error && !isSignedOut) return <ErrorState error={me.error} onRetry={me.reload} />;

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api, unwrap } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -19,6 +20,8 @@ type Step = "mobile" | "code" | "password" | "second_factor";
  * plus a code on a new device. B1: "New here? Create a free account".
  */
 export function LoginScreen() {
+  const next = useSearchParams().get("next");
+  const nextQuery = next ? `&next=${encodeURIComponent(next)}` : "";
   const [step, setStep] = useState<Step>("mobile");
   const [mobile, setMobile] = useState("");
   const [code, setCode] = useState("");
@@ -36,14 +39,14 @@ export function LoginScreen() {
     const done = await run(async () =>
       unwrap(await api.POST("/api/v1/auth/otp/verify", { body: { mobile, code } })),
     );
-    if (done?.signed_in) await goHome();
+    if (done?.signed_in) await goHome(next);
   }
 
   async function passwordLogin() {
     const result = await run(async () =>
       unwrap(await api.POST("/api/v1/auth/login", { body: { mobile, password } })),
     );
-    if (result?.signed_in) await goHome();
+    if (result?.signed_in) await goHome(next);
     else if (result?.second_factor_required) {
       setCode("");
       setStep("second_factor");
@@ -54,7 +57,7 @@ export function LoginScreen() {
     const done = await run(async () =>
       unwrap(await api.POST("/api/v1/auth/login/second-factor", { body: { mobile, code } })),
     );
-    if (done?.signed_in) await goHome();
+    if (done?.signed_in) await goHome(next);
   }
 
   const isPasswordNeeded = error?.code === "password_required";
@@ -75,7 +78,7 @@ export function LoginScreen() {
         {isNewNumber && (
           <p role="alert">
             {t("login.no_account")}{" "}
-            <Link href={`/signup?mobile=${encodeURIComponent(mobile)}`}>
+            <Link href={`/signup?mobile=${encodeURIComponent(mobile)}${nextQuery}`}>
               {t("login.create_account")}
             </Link>
           </p>
@@ -148,7 +151,7 @@ export function LoginScreen() {
           </button>
         )}
         {step === "password" && <Link href="/forgot-password">{t("login.forgot_password")}</Link>}
-        <Link href="/signup">{t("login.new_here")}</Link>
+        <Link href={`/signup?${nextQuery.slice(1)}`}>{t("login.new_here")}</Link>
       </div>
     </AuthFrame>
   );
