@@ -90,3 +90,30 @@
   font-size: 1.25rem;
   font-weight: 700;
 }
+
+/* Today's visit on the member's card (proposed ATT-22). */
+.today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.today p {
+  margin: 0;
+}
+
+.timed {
+  margin-top: var(--space-4);
+}
+
+.timed li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}

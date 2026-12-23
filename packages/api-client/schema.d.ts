@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/v1/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Analytics
+         * @description Proposed DSH-6 to DSH-9: the owner's analytics for one month (any day of it may be
+         *     sent; this month by default). Revenue and reports are the owner's alone.
+         */
+        get: operations["analytics_api_v1_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -1063,6 +1084,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/{member_id}/check-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Out Member
+         * @description Proposed ATT-22: the front desk checks a member out of today's open visit.
+         */
+        post: operations["check_out_member_api_v1_members__member_id__check_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/{member_id}/freeze": {
         parameters: {
             query?: never;
@@ -1871,6 +1912,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visits/{visit_id}/check-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Out Own
+         * @description Proposed ATT-22: the member says they are leaving; again moves the end to now.
+         */
+        post: operations["check_out_own_api_v1_visits__visit_id__check_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/visits/{visit_id}/correct": {
         parameters: {
             query?: never;
@@ -1955,6 +2016,48 @@ export interface components {
             reason: string;
             /** Recorded By Name */
             recorded_by_name: string;
+        };
+        /** Analytics */
+        Analytics: {
+            /** Average Paid Paise */
+            average_paid_paise: number | null;
+            due: components["schemas"]["CountAmount"];
+            /** Due Soon Days */
+            due_soon_days: number;
+            /** Methods */
+            methods: components["schemas"]["MethodTotal"][];
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Months */
+            months: components["schemas"]["MonthTrend"][];
+            /** New Members */
+            new_members: number;
+            overdue: components["schemas"]["CountAmount"];
+            paid: components["schemas"]["CountAmount"];
+            part_paid: components["schemas"]["CountAmount"];
+            /** Paying Members */
+            paying_members: number;
+            /** Plans */
+            plans: components["schemas"]["PlanCount"][];
+            renewal: components["schemas"]["RenewalRate"];
+            /** Renewal Grace Days */
+            renewal_grace_days: number;
+            retention: components["schemas"]["Retention"];
+            /** Statuses */
+            statuses: components["schemas"]["StatusCount"][];
+            /**
+             * Through
+             * Format: date
+             */
+            through: string;
+            /** Top By Time */
+            top_by_time: components["schemas"]["PersonTime"][];
+            /** Top By Visits */
+            top_by_visits: components["schemas"]["PersonTime"][];
+            visits: components["schemas"]["VisitSummary"];
         };
         /** ApproveIn */
         ApproveIn: {
@@ -2182,6 +2285,13 @@ export interface components {
         ConsentIn: {
             /** Is Given */
             is_given: boolean;
+        };
+        /** CountAmount */
+        CountAmount: {
+            /** Amount Paise */
+            amount_paise: number;
+            /** Members */
+            members: number;
         };
         /** Dashboard */
         Dashboard: {
@@ -3278,6 +3388,29 @@ export interface components {
             /** To Mobile */
             to_mobile: string;
         };
+        /** MethodTotal */
+        MethodTotal: {
+            /** Amount Paise */
+            amount_paise: number;
+            /** Method */
+            method: string;
+            /** Payments */
+            payments: number;
+        };
+        /** MonthTrend */
+        MonthTrend: {
+            /** Active Members */
+            active_members: number;
+            /** Collected Paise */
+            collected_paise: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** New Members */
+            new_members: number;
+        };
         /** Movement */
         Movement: {
             floor?: components["schemas"]["Floor"] | null;
@@ -3519,9 +3652,12 @@ export interface components {
             productivity: components["schemas"]["Productivity"];
             /** Streak Weeks */
             streak_weeks: number;
+            time: components["schemas"]["TimeSummary"];
             today: components["schemas"]["VisitOut"] | null;
             /** Visit Days */
             visit_days: string[];
+            /** Visits */
+            visits: components["schemas"]["VisitOut"][];
             /** Visits This Month */
             visits_this_month: number;
             /** Weekly Average */
@@ -3722,6 +3858,20 @@ export interface components {
              */
             starts_on: string;
         };
+        /** PersonTime */
+        PersonTime: {
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /** Name */
+            name: string;
+            /** Total Minutes */
+            total_minutes: number;
+            /** Visits */
+            visits: number;
+        };
         /** Place */
         Place: {
             /** At */
@@ -3759,6 +3909,18 @@ export interface components {
              * Format: uuid
              */
             version_id: string;
+        };
+        /** PlanCount */
+        PlanCount: {
+            /** Members */
+            members: number;
+            /** Name */
+            name: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
         };
         /** PlanIn */
         PlanIn: {
@@ -3897,6 +4059,26 @@ export interface components {
             method: "cash" | "upi" | "card" | "bank_transfer";
             /** Reason */
             reason: string;
+        };
+        /** RenewalRate */
+        RenewalRate: {
+            /** Ended */
+            ended: number;
+            /** Percent */
+            percent: number | null;
+            /** Renewed */
+            renewed: number;
+            /** Waiting */
+            waiting: number;
+        };
+        /** Retention */
+        Retention: {
+            /** At Start */
+            at_start: number;
+            /** Kept */
+            kept: number;
+            /** Percent */
+            percent: number | null;
         };
         /** ReviewExercise */
         ReviewExercise: {
@@ -4163,6 +4345,13 @@ export interface components {
             /** Weight */
             weight: components["schemas"]["WeightPoint"][];
         };
+        /** StatusCount */
+        StatusCount: {
+            /** Members */
+            members: number;
+            /** Status */
+            status: string;
+        };
         /** SuspendRequest */
         SuspendRequest: {
             /** Reason */
@@ -4238,6 +4427,17 @@ export interface components {
              */
             status: "waiting" | "approved";
         };
+        /** TimeSummary */
+        TimeSummary: {
+            /** Average Minutes */
+            average_minutes: number | null;
+            /** Timed Visits */
+            timed_visits: number;
+            /** Total Minutes */
+            total_minutes: number;
+            /** Untimed Visits */
+            untimed_visits: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -4259,6 +4459,10 @@ export interface components {
             cancel_reason: string | null;
             /** Correction Reason */
             correction_reason: string | null;
+            /** End Method */
+            end_method: ("scan" | "member" | "staff") | null;
+            /** Ended At */
+            ended_at: string | null;
             /**
              * Id
              * Format: uuid
@@ -4270,6 +4474,8 @@ export interface components {
             member_status: string;
             /** Method */
             method: string;
+            /** Minutes */
+            minutes: number | null;
             /** Original Started At */
             original_started_at: string | null;
             /** Recorded By Name */
@@ -4284,6 +4490,21 @@ export interface components {
              * Format: date
              */
             visit_on: string;
+        };
+        /** VisitSummary */
+        VisitSummary: {
+            /** Average Minutes */
+            average_minutes: number | null;
+            /** Average Visits */
+            average_visits: number | null;
+            /** Timed Visits */
+            timed_visits: number;
+            /** Total Minutes */
+            total_minutes: number;
+            /** Visiting Members */
+            visiting_members: number;
+            /** Visits */
+            visits: number;
         };
         /** VoidIn */
         VoidIn: {
@@ -4351,6 +4572,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    analytics_api_v1_analytics_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analytics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     password_login_api_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -6217,6 +6469,37 @@ export interface operations {
             };
         };
     };
+    check_out_member_api_v1_members__member_id__check_out_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     freeze_membership_api_v1_members__member_id__freeze_post: {
         parameters: {
             query?: never;
@@ -7644,6 +7927,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ManualResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_out_own_api_v1_visits__visit_id__check_out_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                visit_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisitOut"];
                 };
             };
             /** @description Validation Error */

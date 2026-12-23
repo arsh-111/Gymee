@@ -127,3 +127,38 @@ def rate_summary(percents: list[int | None], *, regular: int, irregular: int) ->
     # Half up in whole numbers, like the member's own rate.
     average = (2 * sum(known) + len(known)) // (2 * len(known)) if known else None
     return {"average_percent": average, **groups, "too_early": len(percents) - len(known)}
+
+
+# --- Time in the gym (proposed ATT-21, ATT-22) ----------------------------------------
+
+
+def later_end(
+    started_at: datetime, ended_at: datetime | None, seen_at: datetime, *, min_gap: timedelta
+) -> datetime | None:
+    """A sign the member was still there at `seen_at` (a later scan): the new end of the
+    visit, or None when it changes nothing. Too soon after arriving is a double scan at
+    the door, not a visit of a few seconds; an earlier sign never shortens a visit."""
+    if seen_at - started_at < min_gap:
+        return None
+    if ended_at is not None and seen_at <= ended_at:
+        return None
+    return seen_at
+
+
+def visit_minutes(started_at: datetime, ended_at: datetime | None) -> int | None:
+    """Whole minutes spent, rounded down; None when the member never checked out."""
+    if ended_at is None:
+        return None
+    return int((ended_at - started_at).total_seconds() // 60)
+
+
+def time_summary(minutes: list[int | None]) -> dict[str, int | None]:
+    """Total and average time over visits whose length is known, and how many visits
+    that is. Visits without a check-out are counted apart, never guessed."""
+    known = [m for m in minutes if m is not None]
+    return {
+        "total_minutes": sum(known),
+        "timed_visits": len(known),
+        "untimed_visits": len(minutes) - len(known),
+        "average_minutes": round(sum(known) / len(known)) if known else None,
+    }

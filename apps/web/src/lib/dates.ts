@@ -1,3 +1,5 @@
+import { t } from "./i18n";
+
 /** Plan dates arrive as YYYY-MM-DD in the gym's time zone and are shown without shifting. */
 
 export function formatDate(isoDate: string): string {
@@ -45,4 +47,14 @@ export function ageFrom(birthDate: string, today = new Date()): number | null {
     age -= 1;
   }
   return age;
+}
+
+/** Minutes spent as "1 h 30 min" or "45 min" (proposed ATT-21). */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return t("time.minutes", { minutes: rest });
+  return rest === 0
+    ? t("time.hours", { hours })
+    : t("time.hours_minutes", { hours, minutes: rest });
 }

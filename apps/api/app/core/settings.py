@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     # Attendance (ATT-3, ATT-17).
     VISIT_MERGE_HOURS: int = 4
     LOCATION_MAX_ACCURACY_M: int = 100
+    # Time in the gym (proposed ATT-21): a later scan in the same visit counts as leaving
+    # only this long after arriving, so a double scan at the door is not a 1-minute visit.
+    CHECKOUT_MIN_MINUTES: int = 10
 
     # Entrance codes and devices (ATT-2, B8). A phone makes a new code every 30 seconds;
     # a code is accepted for 60 seconds either side of the scan.
@@ -63,6 +66,11 @@ class Settings(BaseSettings):
     NOT_VISITED_DAYS: int = 10
     BUSY_TIMES_WEEKS: int = 8
     STREAK_WEEK_MIN_VISITS: int = 3
+    # Owner analytics (proposed DSH-6 to DSH-9): Part A's renewal window (DSH-4), how many
+    # months of revenue to show, and how many people in each top list.
+    RENEWAL_GRACE_DAYS: int = 15
+    ANALYTICS_REVENUE_MONTHS: int = 6
+    ANALYTICS_TOP_PEOPLE: int = 10
     # A device clock off by more than this is shown to the owner (B8 "Watch it").
     DEVICE_CLOCK_WARN_SECONDS: int = 120
 

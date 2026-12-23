@@ -15,7 +15,7 @@ export default function ProgressPage() {
         <TrainingStats />
         <Measurements />
         <RequireMember fallback={null}>
-          <OwnVisits />
+          <OwnVisits detailed />
         </RequireMember>
       </div>
     </>

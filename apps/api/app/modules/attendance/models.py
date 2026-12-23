@@ -29,6 +29,11 @@ class Visit(Base):
     cancel_kind: Mapped[str | None] = mapped_column(Text)
     cancel_reason: Mapped[str | None] = mapped_column(Text)
     cancelled_by_name: Mapped[str | None] = mapped_column(Text)
+    # When the member left: a later scan, their own check-out or the front desk. None
+    # means the length of the visit is not known.
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    end_method: Mapped[str | None] = mapped_column(Text)
+    ended_by_name: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
