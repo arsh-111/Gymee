@@ -28,7 +28,7 @@ dev = [
 ]
 
 [tool.ruff]
-line-length = 100
+line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -36,8 +36,9 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
 ignore = ["S101", "B008", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S108", "S311"]
-"migrations/**" = ["E501"]
+"tests/**" = ["S105", "S106", "S108", "S311", "S608"]
+"app/integrations/messaging/templates.py" = ["E501"]
+"migrations/**" = ["E501", "S608"]
 
 [tool.mypy]
 strict = true

@@ -1,0 +1,192 @@
+"""Who is calling, and for which gym (AUTH-3, B4).
+
+Every endpoint takes one of these dependencies. The gym always comes from the signed-in
+person's own roles. A gym id sent by the browser (`X-Gym-Id`) is only a request to switch
+between gyms they belong to, and is checked here.
+"""
+
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import Depends, Request
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.db import new_session, set_scope
+from app.core.errors import AppError, forbidden, not_found
+from app.core.security import read_access_token
+
+ACCESS_COOKIE = "access_token"
+GYM_HEADER = "x-gym-id"
+
+GymRole = str  # 'owner' | 'front_desk' | 'trainer' | 'member'
+STAFF_ROLES = ("owner", "front_desk")
+
+
+def db_session() -> Iterator[Session]:
+    """One transaction per request: committed when the endpoint returns, rolled back
+    when it raises."""
+    session = new_session()
+    try:
+        with session.begin():
+            yield session
+    finally:
+        session.close()
+
+
+DbSession = Annotated[Session, Depends(db_session)]
+
+
+@dataclass(frozen=True)
+class UserContext:
+    session: Session
+    user_id: UUID
+    session_id: UUID
+    name: str
+    is_platform_admin: bool
+    is_exercise_reviewer: bool
+
+
+@dataclass(frozen=True)
+class GymContext:
+    session: Session
+    user_id: UUID
+    session_id: UUID
+    name: str
+    gym_id: UUID
+    gym_status: str
+    timezone: str
+    roles: frozenset[GymRole]
+
+    def has(self, *roles: GymRole) -> bool:
+        return bool(self.roles.intersection(roles))
+
+    @property
+    def is_staff(self) -> bool:
+        return self.has(*STAFF_ROLES)
+
+
+def _token_from(request: Request) -> str | None:
+    auth = request.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        return auth[7:]
+    return request.cookies.get(ACCESS_COOKIE)
+
+
+def _load_user(request: Request, session: Session) -> UserContext | None:
+    token = _token_from(request)
+    parsed = read_access_token(token) if token else None
+    if parsed is None:
+        return None
+    user_id, session_id = parsed
+    set_scope(session, user_id=user_id)
+    # AUTH-5: checking the session on each request makes "sign out everywhere" immediate.
+    row = session.execute(
+        text(
+            "SELECT u.name, u.is_platform_admin, u.is_exercise_reviewer FROM sessions s"
+            " JOIN users u ON u.id = s.user_id"
+            " WHERE s.id = :sid AND s.revoked_at IS NULL AND u.deleted_at IS NULL"
+        ),
+        {"sid": session_id},
+    ).one_or_none()
+    if row is None:
+        return None
+    return UserContext(
+        session=session,
+        user_id=user_id,
+        session_id=session_id,
+        name=row.name,
+        is_platform_admin=row.is_platform_admin,
+        is_exercise_reviewer=row.is_exercise_reviewer,
+    )
+
+
+def optional_user(request: Request, session: DbSession) -> UserContext | None:
+    return _load_user(request, session)
+
+
+def require_user(request: Request, session: DbSession) -> UserContext:
+    user = _load_user(request, session)
+    if user is None:
+        raise AppError("not_signed_in", "Please sign in.", 401)
+    return user
+
+
+CurrentUser = Annotated[UserContext, Depends(require_user)]
+
+
+def require_platform_admin(user: CurrentUser) -> UserContext:
+    if not user.is_platform_admin:
+        raise forbidden()
+    set_scope(user.session, user_id=user.user_id, scope="platform")
+    return user
+
+
+PlatformAdmin = Annotated[UserContext, Depends(require_platform_admin)]
+
+
+def _requested_gym(request: Request) -> UUID | None:
+    raw = request.headers.get(GYM_HEADER)
+    if not raw:
+        return None
+    try:
+        return UUID(raw)
+    except ValueError as exc:
+        raise not_found("gym") from exc
+
+
+def resolve_gym(user: UserContext, requested: UUID | None) -> GymContext | None:
+    """The gym this person acts in, with their roles there; None if they have none."""
+    row = user.session.execute(
+        text(
+            "SELECT g.id, g.status, g.timezone, array_agg(r.role) AS roles"
+            " FROM gym_roles r JOIN gyms g ON g.id = r.gym_id"
+            " WHERE r.user_id = :uid AND r.revoked_at IS NULL"
+            " AND (cast(:gid as uuid) IS NULL OR r.gym_id = :gid)"
+            " GROUP BY g.id, g.status, g.timezone ORDER BY min(r.created_at) LIMIT 1"
+        ),
+        {"uid": user.user_id, "gid": requested},
+    ).one_or_none()
+    if row is None:
+        return None
+    set_scope(user.session, gym_id=row.id, user_id=user.user_id)
+    return GymContext(
+        session=user.session,
+        user_id=user.user_id,
+        session_id=user.session_id,
+        name=user.name,
+        gym_id=row.id,
+        gym_status=row.status,
+        timezone=row.timezone,
+        roles=frozenset(row.roles),
+    )
+
+
+def require_gym(*allowed: GymRole, allow_suspended: bool = False) -> Callable[[Request, UserContext], GymContext]:
+    """Dependency factory: the caller must hold one of `allowed` roles in the gym."""
+
+    def dependency(request: Request, user: CurrentUser) -> GymContext:
+        requested = _requested_gym(request)
+        gym = resolve_gym(user, requested)
+        if gym is None:
+            # USR-7: gym features exist only while the person belongs to a gym.
+            if requested is not None:
+                raise not_found("gym")
+            raise AppError("no_gym", "Join a gym to use this.", 403)
+        if not gym.has(*allowed):
+            raise forbidden()
+        # GYM-6: a suspended gym keeps its data; only what is explicitly allowed works.
+        if gym.gym_status == "suspended" and not allow_suspended:
+            raise AppError("gym_suspended", "This gym is suspended. Contact support.", 403)
+        return gym
+
+    return dependency
+
+
+OwnerOnly = Annotated[GymContext, Depends(require_gym("owner"))]
+Staff = Annotated[GymContext, Depends(require_gym("owner", "front_desk"))]
+AnyGymRole = Annotated[GymContext, Depends(require_gym("owner", "front_desk", "trainer", "member"))]
+MemberOnly = Annotated[GymContext, Depends(require_gym("member"))]
+TrainerOnly = Annotated[GymContext, Depends(require_gym("trainer"))]

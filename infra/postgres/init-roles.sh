@@ -4,7 +4,9 @@
 # it owns nothing and has NOBYPASSRLS, so row-level security always applies (B4).
 set -eu
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" <<SQL
-CREATE ROLE gymee_owner LOGIN PASSWORD '${GYMEE_OWNER_PASSWORD}';
+-- BYPASSRLS lets migrations and the few named cross-gym lookup functions (SECURITY
+-- DEFINER, owned by this role) work while FORCE ROW LEVEL SECURITY binds the app role.
+CREATE ROLE gymee_owner LOGIN BYPASSRLS PASSWORD '${GYMEE_OWNER_PASSWORD}';
 CREATE ROLE gymee_app LOGIN PASSWORD '${GYMEE_APP_PASSWORD}' NOSUPERUSER NOBYPASSRLS NOCREATEROLE NOCREATEDB;
 CREATE DATABASE gymee OWNER gymee_owner;
 CREATE DATABASE gymee_test OWNER gymee_owner;

@@ -66,9 +66,30 @@ def set_scope(
 
 
 @contextmanager
-def scoped_session(
-    *, gym_id: UUID | None = None, user_id: UUID | None = None, scope: Scope = ""
-) -> Iterator[Session]:
+def acting_as_user(session: Session, user_id: UUID) -> Iterator[None]:
+    """Read one person's own rows, then return to the previous scope. Used by sign-in
+    and invitation steps after the person has proved who they are."""
+    previous = session.execute(
+        text(
+            "select current_setting('app.gym_id', true), current_setting('app.user_id', true),"
+            " current_setting('app.scope', true)"
+        )
+    ).one()
+    session.execute(text("select set_config('app.user_id', :u, true)"), {"u": str(user_id)})
+    try:
+        yield
+    finally:
+        session.execute(
+            text(
+                "select set_config('app.gym_id', :g, true), set_config('app.user_id', :u, true),"
+                " set_config('app.scope', :s, true)"
+            ),
+            {"g": previous[0] or "", "u": previous[1] or "", "s": previous[2] or ""},
+        )
+
+
+@contextmanager
+def scoped_session(*, gym_id: UUID | None = None, user_id: UUID | None = None, scope: Scope = "") -> Iterator[Session]:
     """One transaction for background work. Commits on success, rolls back on error."""
     session = new_session()
     try:

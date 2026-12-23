@@ -26,9 +26,7 @@ class Settings(BaseSettings):
     API_BASE_URL: str = "http://localhost:8000"
 
     DATABASE_URL: str = "postgresql+psycopg://gymee_app:gymee_app@localhost:5433/gymee"
-    DATABASE_MIGRATION_URL: str = (
-        "postgresql+psycopg://gymee_owner:gymee_owner@localhost:5433/gymee"
-    )
+    DATABASE_MIGRATION_URL: str = "postgresql+psycopg://gymee_owner:gymee_owner@localhost:5433/gymee"
 
     # Sample defaults below are refused in production by refuse_unsafe_production.
     SESSION_SECRET: str = "change-me-session-secret-at-least-32-characters"  # noqa: S105
@@ -63,6 +61,10 @@ class Settings(BaseSettings):
     FEATURE_DIET_PLANS: bool = False
     FEATURE_RFID: bool = False
 
+    # Request limits on sign-in codes (B11): per number in 15 minutes, per address per hour.
+    CODE_REQUESTS_PER_NUMBER: int = 5
+    CODE_REQUESTS_PER_ADDRESS: int = 60
+
     ERROR_TRACKING_DSN: str = ""
     LOG_LEVEL: str = "INFO"
 
@@ -89,10 +91,7 @@ class Settings(BaseSettings):
         # SMS and payments are Release 2: fake is acceptable while their flags are off.
         if not self.FEATURE_SMS_FALLBACK and "SMS_PROVIDER" in fakes:
             fakes.remove("SMS_PROVIDER")
-        if (
-            not (self.FEATURE_ONLINE_PAYMENTS or self.FEATURE_AUTOPAY)
-            and "PAYMENTS_PROVIDER" in fakes
-        ):
+        if not (self.FEATURE_ONLINE_PAYMENTS or self.FEATURE_AUTOPAY) and "PAYMENTS_PROVIDER" in fakes:
             fakes.remove("PAYMENTS_PROVIDER")
         if fakes:
             raise ValueError(f"Production cannot use fake providers: {', '.join(fakes)}")

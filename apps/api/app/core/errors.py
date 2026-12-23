@@ -44,9 +44,7 @@ def conflict(code: str, message: str, details: dict[str, Any] | None = None) -> 
     return AppError(code, message, 409, details=details)
 
 
-def _body(
-    code: str, message: str, field: str | None, details: dict[str, Any] | None = None
-) -> dict[str, Any]:
+def _body(code: str, message: str, field: str | None, details: dict[str, Any] | None = None) -> dict[str, Any]:
     body: dict[str, Any] = {
         "code": code,
         "message": message,
@@ -61,9 +59,7 @@ def _body(
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-        return JSONResponse(
-            _body(exc.code, exc.message, exc.field, exc.details), status_code=exc.status
-        )
+        return JSONResponse(_body(exc.code, exc.message, exc.field, exc.details), status_code=exc.status)
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -71,9 +67,7 @@ def install_error_handlers(app: FastAPI) -> None:
         loc = [str(p) for p in first.get("loc", []) if p not in ("body", "query", "path")]
         # Never echo the submitted value back: it could be a mobile number or a code.
         return JSONResponse(
-            _body(
-                "invalid_input", str(first.get("msg", "Check this field.")), ".".join(loc) or None
-            ),
+            _body("invalid_input", str(first.get("msg", "Check this field.")), ".".join(loc) or None),
             status_code=422,
         )
 
@@ -93,6 +87,4 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def handle_unexpected(_: Request, exc: Exception) -> JSONResponse:
         log.exception("unhandled error", exc_info=exc)
-        return JSONResponse(
-            _body("server_error", "Something went wrong. Please try again.", None), status_code=500
-        )
+        return JSONResponse(_body("server_error", "Something went wrong. Please try again.", None), status_code=500)

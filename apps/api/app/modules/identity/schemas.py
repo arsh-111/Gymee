@@ -1,0 +1,68 @@
+from datetime import date
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
+class CodeRequest(BaseModel):
+    mobile: str = Field(max_length=20)
+    purpose: Literal["login", "signup", "password_reset"] = "login"
+
+
+class CodeSent(BaseModel):
+    sent: bool = True
+    expires_in_seconds: int = 300
+
+
+class CodeLogin(BaseModel):
+    mobile: str = Field(max_length=20)
+    code: str = Field(min_length=4, max_length=8)
+
+
+class PasswordLogin(BaseModel):
+    mobile: str = Field(max_length=20)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class SignUp(BaseModel):
+    mobile: str = Field(max_length=20)
+    code: str = Field(min_length=4, max_length=8)
+    name: str = Field(min_length=1, max_length=120)
+    date_of_birth: date
+    accepted_notice: bool
+    parent_name: str | None = Field(default=None, max_length=120)
+    allow_promotions: bool = False
+
+
+class PasswordReset(BaseModel):
+    mobile: str = Field(max_length=20)
+    code: str = Field(min_length=4, max_length=8)
+    new_password: str = Field(min_length=1, max_length=200)
+
+
+class LoginResult(BaseModel):
+    signed_in: bool
+    second_factor_required: bool = False
+
+
+class GymMembership(BaseModel):
+    gym_id: UUID
+    name: str
+    code: str
+    city: str
+    status: str
+    roles: list[str]
+
+
+class Me(BaseModel):
+    user_id: UUID
+    name: str
+    mobile: str
+    date_of_birth: date | None
+    email: str | None
+    is_platform_admin: bool
+    is_exercise_reviewer: bool
+    consents: list[str]
+    gyms: list[GymMembership]
+    features: dict[str, bool]

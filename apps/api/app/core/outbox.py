@@ -10,6 +10,12 @@ from sqlalchemy.orm import Session
 from app.core.clock import clock
 from app.core.ids import new_id
 
+_INSERT = (
+    "INSERT INTO outbox (id, gym_id, kind, payload, dedupe_key, available_at)"
+    " VALUES (:id, :gym_id, :kind, cast(:payload as jsonb), :dedupe_key, :available_at)"
+)
+_INSERT_DEDUPED = _INSERT + " ON CONFLICT (dedupe_key) DO NOTHING"
+
 
 def enqueue(
     session: Session,
@@ -21,12 +27,10 @@ def enqueue(
     available_at: datetime | None = None,
 ) -> None:
     """Save a job. With `dedupe_key`, queuing the same job twice keeps one (rule 4)."""
+    # ON CONFLICT makes PostgreSQL apply the read policy to the new row, which a job
+    # with no gym cannot pass, so the clause is used only when it is needed.
     session.execute(
-        text(
-            "INSERT INTO outbox (id, gym_id, kind, payload, dedupe_key, available_at)"
-            " VALUES (:id, :gym_id, :kind, cast(:payload as jsonb), :dedupe_key, :available_at)"
-            " ON CONFLICT (dedupe_key) DO NOTHING"
-        ),
+        text(_INSERT_DEDUPED if dedupe_key else _INSERT),
         {
             "id": new_id(),
             "gym_id": gym_id,

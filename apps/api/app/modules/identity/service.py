@@ -1,0 +1,416 @@
+"""Accounts, one-time codes, passwords and sessions (AUTH-1 to AUTH-5, USR-1, USR-9).
+
+Other modules import only this file from identity.
+"""
+
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import select, text, update
+from sqlalchemy.orm import Session
+
+from app.core import rate_limit
+from app.core.clock import clock
+from app.core.crypto import decrypt, encrypt
+from app.core.db import acting_as_user, scoped_session, set_scope
+from app.core.errors import AppError
+from app.core.ids import new_id
+from app.core.mobile import normalise_mobile
+from app.core.outbox import enqueue
+from app.core.security import (
+    constant_time_equal,
+    hash_password,
+    issue_access_token,
+    keyed_hash,
+    new_otp_code,
+    new_token,
+    refresh_expiry,
+    verify_password,
+)
+from app.core.settings import get_settings
+from app.integrations.messaging import OutgoingMessage, get_whatsapp
+from app.modules.identity import rules
+from app.modules.identity.models import Consent, OtpCode, TrustedDevice, User, UserSession
+
+CODE_PURPOSES = ("login", "signup", "second_factor", "invitation", "password_reset")
+
+
+@dataclass(frozen=True)
+class Tokens:
+    access: str
+    refresh: str
+    session_id: UUID
+
+
+@dataclass(frozen=True)
+class PasswordLoginOutcome:
+    user_id: UUID | None
+    needs_second_factor: bool
+
+
+# --- One-time codes -------------------------------------------------------------
+
+
+def _code_hash(mobile: str, purpose: str, code: str) -> str:
+    return keyed_hash(f"{mobile}:{purpose}:{code}")
+
+
+def request_code(session: Session, raw_mobile: str, purpose: str, client_ip: str) -> str:
+    """Create a one-time code and queue it for WhatsApp. Returns the normalised mobile.
+
+    Raises 429 after CODE_REQUESTS_PER_NUMBER requests for a number in 15 minutes, or
+    CODE_REQUESTS_PER_ADDRESS from one address in an hour (B11). Never says whether the
+    number has an account.
+    """
+    if purpose not in CODE_PURPOSES:
+        raise AppError("invalid_input", "Unknown code purpose.", 422, field="purpose")
+    mobile = normalise_mobile(raw_mobile)
+    settings = get_settings()
+    rate_limit.hit("code_mobile", mobile, settings.CODE_REQUESTS_PER_NUMBER, timedelta(minutes=15))
+    rate_limit.hit("code_ip", client_ip, settings.CODE_REQUESTS_PER_ADDRESS, timedelta(hours=1))
+    code = new_otp_code()
+    now = clock.now()
+    session.add(
+        OtpCode(
+            id=new_id(),
+            mobile_hash=keyed_hash(mobile),
+            purpose=purpose,
+            code_hash=_code_hash(mobile, purpose, code),
+            expires_at=now + timedelta(seconds=rules.CODE_LIFETIME_SECONDS),
+            created_at=now,
+        )
+    )
+    # The code waits in the queue encrypted; it is never stored in readable form.
+    enqueue(session, "identity.send_code", {"to": encrypt(mobile), "code": encrypt(code)}, gym_id=None)
+    return mobile
+
+
+def check_code(mobile: str, purpose: str, code: str) -> None:
+    """Accept the latest code for this number once, or raise.
+
+    Runs in its own transaction so a wrong try is counted even though the request
+    then fails (AUTH-4: lock after 5 wrong tries).
+    """
+    failure: AppError | None = None
+    with scoped_session() as session:
+        row = session.scalars(
+            select(OtpCode)
+            .where(OtpCode.mobile_hash == keyed_hash(mobile), OtpCode.purpose == purpose)
+            .order_by(OtpCode.created_at.desc())
+            .limit(1)
+            .with_for_update()
+        ).first()
+        if row is None or row.consumed_at is not None or row.expires_at <= clock.now():
+            failure = AppError("code_expired", "This code has expired. Ask for a new one.", 400, "code")
+        elif row.attempts >= rules.MAX_CODE_ATTEMPTS:
+            failure = AppError("too_many_attempts", "Too many wrong codes. Ask for a new one.", 429, "code")
+        elif not constant_time_equal(row.code_hash, _code_hash(mobile, purpose, code.strip())):
+            row.attempts += 1
+            failure = AppError("wrong_code", "That code is not right. Check it and try again.", 400, "code")
+        else:
+            row.consumed_at = clock.now()
+    if failure:
+        raise failure
+
+
+def send_code_job(payload: dict[str, Any]) -> None:
+    """Worker job: send a queued code. Safe to repeat; a code sent twice is harmless."""
+    mobile, code = decrypt(payload["to"]), decrypt(payload["code"])
+    if mobile is None or code is None:
+        raise ValueError("queued code could not be decrypted")
+    result = get_whatsapp().send(
+        OutgoingMessage(mobile, "login_code", {"code": code, "app_name": get_settings().APP_NAME})
+    )
+    if result.status == "failed":
+        raise RuntimeError(f"code not sent: {result.error}")
+
+
+# --- Accounts -------------------------------------------------------------------
+
+
+def find_user_id(session: Session, mobile: str) -> UUID | None:
+    """Cross-account lookup through the named database function (B4)."""
+    value = session.execute(text("SELECT user_id_for_mobile(:m)"), {"m": mobile}).scalar_one()
+    return UUID(str(value)) if value else None
+
+
+def get_user(session: Session, user_id: UUID) -> User:
+    """Read an account. Only for the signed-in person, or one who has just proved the
+    number is theirs. The transaction's scope is unchanged afterwards."""
+    with acting_as_user(session, user_id):
+        user = session.get(User, user_id)
+    if user is None:
+        raise AppError("not_found", "Account not found.", 404)
+    return user
+
+
+def _current_gym(session: Session) -> UUID | None:
+    value = session.execute(text("SELECT app_gym_id()")).scalar_one()
+    return UUID(str(value)) if value else None
+
+
+def create_user(
+    session: Session,
+    *,
+    mobile: str,
+    name: str,
+    date_of_birth: date | None = None,
+    password: str | None = None,
+) -> UUID:
+    """Create an account (USR-1). Raises 409 if the number already has one."""
+    if find_user_id(session, mobile):
+        raise AppError("account_exists", "This number already has an account.", 409, "mobile")
+    user_id = new_id()
+    gym_id = _current_gym(session)
+    set_scope(session, user_id=user_id, gym_id=gym_id)
+    session.add(
+        User(
+            id=user_id,
+            mobile=mobile,
+            name=name.strip(),
+            date_of_birth=date_of_birth,
+            password_hash=hash_password(password) if password else None,
+            created_at=clock.now(),
+        )
+    )
+    session.flush()
+    return user_id
+
+
+def record_consent(session: Session, user_id: UUID, purpose: str, parent_name: str | None = None) -> None:
+    """Store consent for one purpose with the notice version (B11). Idempotent."""
+    if purpose not in rules.CONSENT_PURPOSES:
+        raise AppError("invalid_input", "Unknown consent purpose.", 422, "purpose")
+    existing = session.scalars(
+        select(Consent).where(Consent.user_id == user_id, Consent.purpose == purpose, Consent.withdrawn_at.is_(None))
+    ).first()
+    if existing:
+        return
+    session.add(
+        Consent(
+            id=new_id(),
+            user_id=user_id,
+            purpose=purpose,
+            notice_version=rules.NOTICE_VERSION,
+            given_at=clock.now(),
+            given_by_parent_name=parent_name,
+        )
+    )
+
+
+def withdraw_consent(session: Session, user_id: UUID, purpose: str) -> None:
+    session.execute(
+        update(Consent)
+        .where(Consent.user_id == user_id, Consent.purpose == purpose, Consent.withdrawn_at.is_(None))
+        .values(withdrawn_at=clock.now())
+    )
+
+
+def active_consents(session: Session, user_id: UUID) -> set[str]:
+    return set(
+        session.scalars(select(Consent.purpose).where(Consent.user_id == user_id, Consent.withdrawn_at.is_(None)))
+    )
+
+
+def has_staff_role(session: Session, user_id: UUID) -> bool:
+    return bool(session.execute(text("SELECT user_has_staff_role(:u)"), {"u": user_id}).scalar_one())
+
+
+def sign_up(
+    session: Session,
+    *,
+    raw_mobile: str,
+    code: str,
+    name: str,
+    date_of_birth: date,
+    accepted_notice: bool,
+    parent_name: str | None,
+    allow_promotions: bool,
+) -> UUID:
+    """USR-9: anyone can create a free account. Under-18s need a parent's consent (B11).
+
+    If the number already has an account, the person is simply signed in (USR-1).
+    """
+    mobile = normalise_mobile(raw_mobile)
+    if not accepted_notice:
+        raise AppError("consent_required", "Please read and accept the privacy notice.", 422, "accepted_notice")
+    minor = rules.is_minor(date_of_birth, clock.now().date())
+    if minor and not (parent_name and parent_name.strip()):
+        raise AppError(
+            "parent_consent_required",
+            "A parent or guardian must agree for under-18s.",
+            422,
+            "parent_name",
+        )
+    if not name.strip():
+        raise AppError("invalid_input", "Enter your name.", 422, "name")
+    check_code(mobile, "signup", code)
+    existing = find_user_id(session, mobile)
+    if existing:
+        return existing
+    user_id = create_user(session, mobile=mobile, name=name, date_of_birth=date_of_birth)
+    record_consent(session, user_id, "privacy_notice", parent_name.strip() if minor and parent_name else None)
+    if allow_promotions:
+        record_consent(session, user_id, "promotional_messages")
+    return user_id
+
+
+def login_with_code(session: Session, raw_mobile: str, code: str) -> UUID:
+    """AUTH-1: members, trainers and personal accounts sign in with a one-time code."""
+    mobile = normalise_mobile(raw_mobile)
+    check_code(mobile, "login", code)
+    user_id = find_user_id(session, mobile)
+    if user_id is None:
+        raise AppError("account_not_found", "No account uses this number yet.", 404, "mobile")
+    if has_staff_role(session, user_id):
+        # AUTH-2: owners and front desk must use their password.
+        raise AppError("password_required", "Sign in with your password.", 403, "mobile")
+    return user_id
+
+
+def login_with_password(
+    session: Session, raw_mobile: str, password: str, device_token: str | None, client_ip: str
+) -> PasswordLoginOutcome:
+    """AUTH-2: password, plus a one-time code when the device is new."""
+    mobile = normalise_mobile(raw_mobile)
+    rate_limit.hit("password", mobile, 10, timedelta(minutes=15))
+    user_id = find_user_id(session, mobile)
+    password_hash = get_user(session, user_id).password_hash if user_id else None
+    if user_id is None or not verify_password(password_hash, password):
+        raise AppError("invalid_login", "Mobile number or password is not right.", 401)
+    rate_limit.clear("password", mobile)
+    if device_token and _is_trusted(session, user_id, device_token):
+        return PasswordLoginOutcome(user_id=user_id, needs_second_factor=False)
+    request_code(session, mobile, "second_factor", client_ip)
+    return PasswordLoginOutcome(user_id=None, needs_second_factor=True)
+
+
+def complete_second_factor(session: Session, raw_mobile: str, code: str) -> tuple[UUID, str]:
+    """Finish a password sign-in on a new device. Returns the user and a device token
+    to remember this device. Codes for this purpose are only issued after a correct
+    password, so the code alone is not enough."""
+    mobile = normalise_mobile(raw_mobile)
+    check_code(mobile, "second_factor", code)
+    user_id = find_user_id(session, mobile)
+    if user_id is None:
+        raise AppError("invalid_login", "Mobile number or password is not right.", 401)
+    device_token = new_token()
+    set_scope(session, user_id=user_id)
+    session.add(TrustedDevice(user_id=user_id, device_hash=keyed_hash(device_token), created_at=clock.now()))
+    return user_id, device_token
+
+
+def _is_trusted(session: Session, user_id: UUID, device_token: str) -> bool:
+    with acting_as_user(session, user_id):
+        return session.get(TrustedDevice, (user_id, keyed_hash(device_token))) is not None
+
+
+def set_password(session: Session, user_id: UUID, password: str) -> None:
+    problem = rules.password_problem(password)
+    if problem:
+        raise AppError("weak_password", problem, 422, "password")
+    with acting_as_user(session, user_id):
+        session.execute(update(User).where(User.id == user_id).values(password_hash=hash_password(password)))
+
+
+def reset_password(session: Session, raw_mobile: str, code: str, new_password: str) -> UUID:
+    """Owner or front desk forgot their password: prove the number, choose a new one.
+    Every existing session is ended."""
+    mobile = normalise_mobile(raw_mobile)
+    problem = rules.password_problem(new_password)
+    if problem:
+        raise AppError("weak_password", problem, 422, "password")
+    check_code(mobile, "password_reset", code)
+    user_id = find_user_id(session, mobile)
+    if user_id is None:
+        raise AppError("account_not_found", "No account uses this number yet.", 404, "mobile")
+    set_password(session, user_id, new_password)
+    end_all_sessions(session, user_id)
+    return user_id
+
+
+# --- Sessions -------------------------------------------------------------------
+
+
+def start_session(session: Session, user_id: UUID) -> Tokens:
+    set_scope(session, user_id=user_id)
+    session_id = new_id()
+    secret = new_token()
+    session.add(
+        UserSession(
+            id=session_id,
+            user_id=user_id,
+            refresh_hash=keyed_hash(secret),
+            expires_at=refresh_expiry(),
+            created_at=clock.now(),
+            last_used_at=clock.now(),
+        )
+    )
+    session.flush()
+    return Tokens(
+        access=issue_access_token(user_id, session_id),
+        refresh=f"{user_id}.{session_id}.{secret}",
+        session_id=session_id,
+    )
+
+
+def refresh_session(session: Session, refresh_token: str) -> Tokens | None:
+    """Rotate the refresh token (B11). Using an old one again means it was stolen, so
+    every session of that person ends and None is returned: the caller answers 401."""
+    try:
+        user_text, session_text, secret = refresh_token.split(".", 2)
+        user_id, session_id = UUID(user_text), UUID(session_text)
+    except ValueError as exc:
+        raise AppError("not_signed_in", "Please sign in again.", 401) from exc
+    set_scope(session, user_id=user_id)
+    row = session.get(UserSession, session_id, with_for_update=True)
+    if row is None or row.revoked_at is not None or row.expires_at <= clock.now():
+        raise AppError("not_signed_in", "Please sign in again.", 401)
+    presented = keyed_hash(secret)
+    if row.previous_refresh_hash and constant_time_equal(presented, row.previous_refresh_hash):
+        # Returning (not raising) lets the request commit the revocation.
+        end_all_sessions(session, user_id)
+        return None
+    if not constant_time_equal(presented, row.refresh_hash):
+        raise AppError("not_signed_in", "Please sign in again.", 401)
+    new_secret = new_token()
+    row.previous_refresh_hash = row.refresh_hash
+    row.refresh_hash = keyed_hash(new_secret)
+    row.last_used_at = clock.now()
+    return Tokens(
+        access=issue_access_token(user_id, session_id),
+        refresh=f"{user_id}.{session_id}.{new_secret}",
+        session_id=session_id,
+    )
+
+
+def end_session(session: Session, user_id: UUID, session_id: UUID) -> None:
+    session.execute(
+        update(UserSession)
+        .where(
+            UserSession.id == session_id,
+            UserSession.user_id == user_id,
+            UserSession.revoked_at.is_(None),
+        )
+        .values(revoked_at=clock.now())
+    )
+
+
+def end_all_sessions(session: Session, user_id: UUID) -> None:
+    session.execute(
+        update(UserSession)
+        .where(UserSession.user_id == user_id, UserSession.revoked_at.is_(None))
+        .values(revoked_at=clock.now())
+    )
+
+
+def end_all_sessions_for_staff(session: Session, target_user_id: UUID, gym_id: UUID) -> int:
+    """AUTH-5: the owner signs a staff member out of every device. The database
+    function refuses unless the person holds or held a role in this gym."""
+    count = session.execute(
+        text("SELECT revoke_user_sessions(:target, :gym)"),
+        {"target": target_user_id, "gym": gym_id},
+    ).scalar_one()
+    return int(count)
