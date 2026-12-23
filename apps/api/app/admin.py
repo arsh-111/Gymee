@@ -4,6 +4,7 @@
         --city Pune --state Maharashtra --owner-name "Owner Name" --owner-mobile +91XXXXXXXXXX
     python -m app.admin create-platform-admin --name "Admin" --mobile +91XXXXXXXXXX
     python -m app.admin resend-invitation --code ironhouse-pune
+    python -m app.admin load-library
 """
 
 import argparse
@@ -19,6 +20,7 @@ from app.core.settings import get_settings
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
 from app.modules.identity.models import User
+from app.modules.training import exercises
 
 
 def create_gym(args: argparse.Namespace) -> None:
@@ -61,6 +63,14 @@ def grant_reviewer(args: argparse.Namespace) -> None:
     print("Done. They can now approve exercises.")
 
 
+def load_library(args: argparse.Namespace) -> None:
+    """B10: store the shipped library; new and changed exercises wait for a trainer."""
+    with scoped_session(scope="platform") as session:
+        counts = exercises.load_library(session)
+    added, updated, drafted = counts["added"], counts["updated"], counts["drafted"]
+    print(f"Library loaded: {added} added, {updated} updated, {drafted} corrections waiting for a trainer.")
+
+
 def resend_invitation(args: argparse.Namespace) -> None:
     with scoped_session(scope="platform") as session:
         gym_id = session.execute(text("SELECT gym_id_for_code(:c)"), {"c": args.code}).scalar_one()
@@ -89,6 +99,9 @@ def main(argv: list[str]) -> int:
     reviewer = commands.add_parser("grant-exercise-reviewer")
     reviewer.add_argument("--mobile", required=True)
     reviewer.set_defaults(handler=grant_reviewer)
+
+    library = commands.add_parser("load-library", help="Store the exercise library for review")
+    library.set_defaults(handler=load_library)
 
     resend = commands.add_parser("resend-invitation")
     resend.add_argument("--code", required=True)

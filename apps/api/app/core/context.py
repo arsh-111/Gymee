@@ -127,6 +127,31 @@ def require_platform_admin(user: CurrentUser) -> UserContext:
 PlatformAdmin = Annotated[UserContext, Depends(require_platform_admin)]
 
 
+def require_reviewer(user: CurrentUser) -> UserContext:
+    """EXL-8: only a qualified trainer marked as a reviewer approves library items."""
+    if not user.is_exercise_reviewer:
+        raise forbidden()
+    set_scope(user.session, user_id=user.user_id, scope="reviewer")
+    return user
+
+
+Reviewer = Annotated[UserContext, Depends(require_reviewer)]
+
+
+def require_library_staff(user: CurrentUser) -> UserContext:
+    """EXL-8, EXL-9: the platform administrator and reviewers see waiting library items."""
+    if user.is_platform_admin:
+        set_scope(user.session, user_id=user.user_id, scope="platform")
+    elif user.is_exercise_reviewer:
+        set_scope(user.session, user_id=user.user_id, scope="reviewer")
+    else:
+        raise forbidden()
+    return user
+
+
+LibraryStaff = Annotated[UserContext, Depends(require_library_staff)]
+
+
 def _requested_gym(request: Request) -> UUID | None:
     raw = request.headers.get(GYM_HEADER)
     if not raw:

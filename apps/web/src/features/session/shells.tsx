@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api, setActiveGymId } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { clearPersonalCopies, useOfflineCopies } from "@/lib/offline";
 import { ButtonLink } from "@/components/ui/button";
 import { useSession } from "./use-session";
 import styles from "./shells.module.css";
@@ -20,6 +21,7 @@ function isCurrent(pathname: string, href: string, exact: boolean): boolean {
 async function signOut(): Promise<void> {
   await api.POST("/api/v1/auth/logout");
   setActiveGymId(null);
+  await clearPersonalCopies();
   reloadTo("/login");
 }
 
@@ -153,6 +155,7 @@ function BottomNav({ items }: { items: NavItem[] }) {
 /** Members and personal accounts: phone first, with a bottom menu. */
 export function MemberShell({ children }: { children: React.ReactNode }) {
   const { activeGym } = useSession();
+  useOfflineCopies();
   const items: NavItem[] = [
     { href: "/home", label: t("shell.home") },
     { href: "/progress", label: t("shell.progress") },

@@ -39,3 +39,133 @@
   height: 20px;
   accent-color: var(--primary);
 }
+
+.items {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.hint {
+  flex-basis: 100%;
+  color: var(--ok-text);
+  font-size: var(--text-small);
+}
+
+.nextTag {
+  margin-left: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: var(--text-small);
+  vertical-align: middle;
+}
+
+.templates {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dayEditor {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.itemEditor {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) 84px 96px;
+  align-items: end;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.itemActions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.setRow {
+  display: grid;
+  grid-template-columns: 56px 96px 96px auto;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.setLabel {
+  align-self: center;
+  font-weight: 600;
+}
+
+.setDone {
+  min-height: var(--control-min);
+  min-width: var(--control-min);
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setDone[aria-pressed="true"] {
+  border-color: var(--ok-text);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr) 2em;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.barTrack {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--idle-bg);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--primary);
+}
+
+.trend {
+  width: 100%;
+  height: 120px;
+}

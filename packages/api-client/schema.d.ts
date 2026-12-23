@@ -243,6 +243,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Exercises
+         * @description EXL-1, EXL-12: approved exercises only, filtered and searched by name.
+         */
+        get: operations["list_exercises_api_v1_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exercises/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Exercise
+         * @description EXL-2 to EXL-4, EXL-11: one approved exercise with its movement and similar ones.
+         */
+        get: operations["read_exercise_api_v1_exercises__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/{key}": {
         parameters: {
             query?: never;
@@ -1366,6 +1406,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/exercises/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Correct Exercise
+         * @description EXL-9: add or correct an exercise; it waits for a trainer before anyone sees it.
+         */
+        put: operations["correct_exercise_api_v1_platform_exercises__slug__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/gyms": {
         parameters: {
             query?: never;
@@ -1429,6 +1489,63 @@ export interface paths {
         put?: never;
         /** Suspend Gym */
         post: operations["suspend_gym_api_v1_platform_gyms__gym_id__suspend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/exercises/{slug}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Exercise
+         * @description EXL-8, rule 7: only a qualified trainer makes an exercise visible.
+         */
+        post: operations["approve_exercise_api_v1_review_exercises__slug__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review Library
+         * @description EXL-8: what waits for a trainer's approval.
+         */
+        get: operations["review_library_api_v1_review_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/templates/{slug}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Template */
+        post: operations["approve_template_api_v1_review_templates__slug__approve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1512,6 +1629,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/training/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Logs
+         * @description USR-12: the latest workouts, newest first.
+         */
+        get: operations["list_logs_api_v1_training_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/logs/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Log
+         * @description USR-12: store a workout under the id the phone made; sending it again changes nothing.
+         */
+        put: operations["save_log_api_v1_training_logs__log_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/measurements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Measurements */
+        get: operations["list_measurements_api_v1_training_measurements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/measurements/{measured_on}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Measurement
+         * @description APP-4: weight and measurements for one day; saving the day again replaces it.
+         */
+        put: operations["save_measurement_api_v1_training_measurements__measured_on__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/training/profile": {
         parameters: {
             query?: never;
@@ -1526,6 +1720,110 @@ export interface paths {
         get: operations["read_profile_api_v1_training_profile_get"];
         /** Save Profile */
         put: operations["save_profile_api_v1_training_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Schedule
+         * @description USR-11: the person's schedule with next-step hints, or null before they have one.
+         */
+        get: operations["read_schedule_api_v1_training_schedule_get"];
+        /**
+         * Save Schedule
+         * @description USR-11: save the person's own changes; 409 stale if it changed elsewhere.
+         */
+        put: operations["save_schedule_api_v1_training_schedule_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/schedule/from-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Schedule From Template
+         * @description APP-7: fill a ready-made plan for this person, replacing the current schedule.
+         */
+        post: operations["schedule_from_template_api_v1_training_schedule_from_template_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/schedule/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Schedule
+         * @description USR-10: a schedule from the five answers, replacing the current one.
+         */
+        post: operations["suggest_schedule_api_v1_training_schedule_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Stats
+         * @description USR-13: workouts done of planned, streak, progress and weight trend.
+         */
+        get: operations["read_stats_api_v1_training_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Templates
+         * @description APP-7: reviewed ready-made weekly plans.
+         */
+        get: operations["list_templates_api_v1_training_templates_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1679,6 +1977,52 @@ export interface components {
              */
             member_id: string;
         };
+        /** Bar */
+        Bar: {
+            /** At */
+            at?: ("feet" | "l_foot" | "r_foot" | "hands" | "pelvis" | "chest" | "head") | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "bar";
+            /** Length */
+            length?: number | null;
+            /** Offset */
+            offset?: number[] | null;
+            /** Pos */
+            pos?: number[] | null;
+            /** Posts */
+            posts?: boolean | null;
+            /** Rot */
+            rot?: number[] | null;
+            /** Y */
+            y?: number | null;
+        };
+        /** Bench */
+        Bench: {
+            /** At */
+            at?: ("feet" | "l_foot" | "r_foot" | "hands" | "pelvis" | "chest" | "head") | null;
+            /** Height */
+            height?: number | null;
+            /** Incline */
+            incline?: number | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "bench";
+            /** Length */
+            length?: number | null;
+            /** Offset */
+            offset?: number[] | null;
+            /** Pos */
+            pos?: number[] | null;
+            /** Rot */
+            rot?: number[] | null;
+            /** Y */
+            y?: number | null;
+        };
         /** Body_check_import_api_v1_members_import_check_post */
         Body_check_import_api_v1_members_import_check_post: {
             /**
@@ -1703,12 +2047,46 @@ export interface components {
              */
             photo: string;
         };
+        /** Box */
+        Box: {
+            /** At */
+            at?: ("feet" | "l_foot" | "r_foot" | "hands" | "pelvis" | "chest" | "head") | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "box";
+            /** Offset */
+            offset?: number[] | null;
+            /** Pos */
+            pos?: number[] | null;
+            /** Rot */
+            rot?: number[] | null;
+            /** Size */
+            size: number[];
+            /** Y */
+            y?: number | null;
+        };
         /** BusyTimes */
         BusyTimes: {
             /** Counts */
             counts: number[][];
             /** Weeks */
             weeks: number;
+        };
+        /** Cable */
+        Cable: {
+            from: components["schemas"]["Place"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cable";
+            /**
+             * To
+             * @enum {string}
+             */
+            to: "hands" | "r_hand" | "l_hand";
         };
         /** CallList */
         CallList: {
@@ -1804,18 +2182,6 @@ export interface components {
         ConsentIn: {
             /** Is Given */
             is_given: boolean;
-        };
-        /** CorrectionIn */
-        CorrectionIn: {
-            /**
-             * Action
-             * @enum {string}
-             */
-            action: "remove" | "move";
-            /** Reason */
-            reason: string;
-            /** Started At */
-            started_at?: string | null;
         };
         /** Dashboard */
         Dashboard: {
@@ -1954,6 +2320,123 @@ export interface components {
              */
             ok: boolean;
         };
+        /** DoneOfPlanned */
+        DoneOfPlanned: {
+            /** Done */
+            done: number;
+            /** Planned */
+            planned: number;
+        };
+        /**
+         * ExerciseContent
+         * @description Everything a person sees about one exercise (EXL-2 to EXL-4, EXL-11).
+         */
+        ExerciseContent: {
+            /** Avoid */
+            avoid: string[];
+            /**
+             * Body Part
+             * @enum {string}
+             */
+            body_part: "chest" | "back" | "shoulders" | "arms" | "legs" | "core" | "cardio";
+            /** Equipment */
+            equipment: ("bodyweight" | "barbell" | "dumbbell" | "kettlebell" | "bench" | "cable" | "machine" | "pullup_bar" | "mat" | "box")[];
+            /** Feel */
+            feel: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            movement: components["schemas"]["Movement"];
+            /** Muscles Helper */
+            muscles_helper: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            /** Muscles Main */
+            muscles_main: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            /** Name */
+            name: string;
+            /**
+             * Pattern
+             * @enum {string}
+             */
+            pattern: "squat" | "hinge" | "lunge" | "leg_isolation" | "calves" | "glutes" | "horizontal_push" | "vertical_push" | "chest_fly" | "horizontal_pull" | "vertical_pull" | "shoulder_raise" | "shrug" | "biceps" | "triceps" | "core_flexion" | "core_stability" | "core_rotation" | "cardio";
+            /** Steps */
+            steps: string[];
+            /** Stresses */
+            stresses: ("knee" | "shoulder" | "lower_back")[];
+            /**
+             * Unit
+             * @default reps
+             * @enum {string}
+             */
+            unit: "reps" | "seconds";
+            /**
+             * Watch Part
+             * @enum {string}
+             */
+            watch_part: "lower_back" | "upper_back" | "neck" | "shoulders" | "elbows" | "wrists" | "hips" | "knees" | "ankles" | "core";
+            /** Watch Text */
+            watch_text: string;
+        };
+        /** ExerciseDetail */
+        ExerciseDetail: {
+            content: components["schemas"]["ExerciseContent"];
+            /** Similar */
+            similar: components["schemas"]["ExerciseSummary"][];
+            /** Slug */
+            slug: string;
+            /** Version */
+            version: number;
+        };
+        /** ExerciseProgress */
+        ExerciseProgress: {
+            best: components["schemas"]["SetNumbers"];
+            /** Exercise */
+            exercise: string;
+            /**
+             * Last On
+             * Format: date
+             */
+            last_on: string;
+            latest: components["schemas"]["SetNumbers"];
+            /** Name */
+            name: string;
+            /** Sessions */
+            sessions: number;
+        };
+        /** ExerciseSummary */
+        ExerciseSummary: {
+            /**
+             * Body Part
+             * @enum {string}
+             */
+            body_part: "chest" | "back" | "shoulders" | "arms" | "legs" | "core" | "cardio";
+            /** Equipment */
+            equipment: ("bodyweight" | "barbell" | "dumbbell" | "kettlebell" | "bench" | "cable" | "machine" | "pullup_bar" | "mat" | "box")[];
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Muscles Helper */
+            muscles_helper: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            /** Muscles Main */
+            muscles_main: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            /** Name */
+            name: string;
+            /**
+             * Pattern
+             * @enum {string}
+             */
+            pattern: "squat" | "hinge" | "lunge" | "leg_isolation" | "calves" | "glutes" | "horizontal_push" | "vertical_push" | "chest_fly" | "horizontal_pull" | "vertical_pull" | "shoulder_raise" | "shrug" | "biceps" | "triceps" | "core_flexion" | "core_stability" | "core_rotation" | "cardio";
+            /** Slug */
+            slug: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "reps" | "seconds";
+        };
         /** FitnessProfileIn */
         FitnessProfileIn: {
             /** Conditions */
@@ -2028,6 +2511,22 @@ export interface components {
              */
             scanned_at: string;
         };
+        /**
+         * Floor
+         * @description Points kept on a surface by tipping the body about the locked point (push-up toes).
+         */
+        Floor: {
+            /**
+             * Points
+             * @enum {string}
+             */
+            points: "feet" | "knees" | "upper_back" | "hands";
+            /**
+             * Y
+             * @default 0
+             */
+            y: number;
+        };
         /** FreezeIn */
         FreezeIn: {
             /** Days */
@@ -2061,6 +2560,11 @@ export interface components {
              * Format: date
              */
             starts_on: string;
+        };
+        /** FromTemplateIn */
+        FromTemplateIn: {
+            /** Slug */
+            slug: string;
         };
         /** GymMembership */
         GymMembership: {
@@ -2224,6 +2728,60 @@ export interface components {
             /** Is Given */
             is_given: boolean;
         };
+        /** HeldBarbell */
+        HeldBarbell: {
+            /**
+             * Hold
+             * @enum {string}
+             */
+            hold: "hands" | "back" | "front";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "barbell";
+            /** Length */
+            length?: number | null;
+        };
+        /** HeldDumbbell */
+        HeldDumbbell: {
+            /**
+             * Hold
+             * @enum {string}
+             */
+            hold: "chest" | "r_hand" | "l_hand" | "hands";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "dumbbell";
+        };
+        /** HeldDumbbells */
+        HeldDumbbells: {
+            /**
+             * Hold
+             * @constant
+             */
+            hold: "hands";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "dumbbells";
+        };
+        /** HeldKettlebell */
+        HeldKettlebell: {
+            /**
+             * Hold
+             * @constant
+             */
+            hold: "hands";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "kettlebell";
+        };
         /** ImportCheck */
         ImportCheck: {
             /** Errors */
@@ -2361,6 +2919,18 @@ export interface components {
              */
             status: "joined" | "open";
         };
+        /** Key */
+        Key: {
+            /** At */
+            at: number;
+            /** Lift */
+            lift?: number[] | null;
+            /** Pose */
+            pose: {
+                [key: string]: number[];
+            };
+            root?: components["schemas"]["RootPose"] | null;
+        };
         /** LastCall */
         LastCall: {
             /** Called By Name */
@@ -2375,6 +2945,20 @@ export interface components {
             /** Outcome */
             outcome: string;
         };
+        /** LibraryChange */
+        LibraryChange: {
+            /** Is Correction */
+            is_correction: boolean;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "approved";
+            /** Version */
+            version: number;
+        };
         /** LocationResult */
         LocationResult: {
             /**
@@ -2383,6 +2967,50 @@ export interface components {
              */
             result: "checked_in" | "already_checked_in" | "undone" | "too_far" | "not_accurate" | "closed" | "off";
             visit: components["schemas"]["VisitOut"] | null;
+        };
+        /** LogIn */
+        LogIn: {
+            /** Day Name */
+            day_name?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            /**
+             * Performed On
+             * Format: date
+             */
+            performed_on: string;
+            /** Sets */
+            sets: components["schemas"]["LogSet"][];
+        };
+        /** LogOut */
+        LogOut: {
+            /** Day Name */
+            day_name: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Performed On
+             * Format: date
+             */
+            performed_on: string;
+            /** Sets */
+            sets: components["schemas"]["LogSet"][];
+        };
+        /** LogSet */
+        LogSet: {
+            /** Exercise */
+            exercise: string;
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** Weight G */
+            weight_g?: number | null;
         };
         /** LoginResult */
         LoginResult: {
@@ -2407,6 +3035,14 @@ export interface components {
             /** Is New Visit */
             is_new_visit: boolean;
             visit: components["schemas"]["VisitOut"];
+        };
+        /** Mat */
+        Mat: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "mat";
         };
         /** Me */
         Me: {
@@ -2435,6 +3071,41 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** MeasurementIn */
+        MeasurementIn: {
+            /** Arm Mm */
+            arm_mm?: number | null;
+            /** Chest Mm */
+            chest_mm?: number | null;
+            /** Hips Mm */
+            hips_mm?: number | null;
+            /** Thigh Mm */
+            thigh_mm?: number | null;
+            /** Waist Mm */
+            waist_mm?: number | null;
+            /** Weight G */
+            weight_g?: number | null;
+        };
+        /** MeasurementOut */
+        MeasurementOut: {
+            /** Arm Mm */
+            arm_mm?: number | null;
+            /** Chest Mm */
+            chest_mm?: number | null;
+            /** Hips Mm */
+            hips_mm?: number | null;
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /** Thigh Mm */
+            thigh_mm?: number | null;
+            /** Waist Mm */
+            waist_mm?: number | null;
+            /** Weight G */
+            weight_g?: number | null;
         };
         /** MemberEdit */
         MemberEdit: {
@@ -2606,6 +3277,73 @@ export interface components {
             template: string;
             /** To Mobile */
             to_mobile: string;
+        };
+        /** Movement */
+        Movement: {
+            floor?: components["schemas"]["Floor"] | null;
+            /**
+             * Ground
+             * @default 0
+             */
+            ground: number | null;
+            /** Keys */
+            keys: components["schemas"]["Key"][];
+            /**
+             * Lock
+             * @default feet
+             * @enum {string}
+             */
+            lock: "feet" | "l_foot" | "hands" | "pelvis" | "none";
+            /**
+             * Props
+             * @default []
+             */
+            props: (components["schemas"]["HeldBarbell"] | components["schemas"]["HeldDumbbells"] | components["schemas"]["HeldDumbbell"] | components["schemas"]["HeldKettlebell"] | components["schemas"]["Bench"] | components["schemas"]["Box"] | components["schemas"]["Bar"] | components["schemas"]["Cable"] | components["schemas"]["Mat"] | components["schemas"]["Pad"])[];
+            /**
+             * @default {
+             *       "pos": [
+             *         0,
+             *         0.95,
+             *         0
+             *       ],
+             *       "rot": [
+             *         0,
+             *         0,
+             *         0
+             *       ]
+             *     }
+             */
+            root: components["schemas"]["Root"];
+            /**
+             * Squeeze At
+             * @default 0.5
+             */
+            squeeze_at: number | null;
+            /**
+             * Tempo S
+             * @default 3
+             */
+            tempo_s: number;
+            /**
+             * View
+             * @default [
+             *       35,
+             *       10
+             *     ]
+             */
+            view: number[];
+        };
+        /**
+         * NextStep
+         * @description Part A step 5: the small increase to try next time.
+         */
+        NextStep: {
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** Weight G */
+            weight_g?: number | null;
         };
         /** NotVisited */
         NotVisited: {
@@ -2789,6 +3527,21 @@ export interface components {
             /** Weekly Average */
             weekly_average: number | null;
         };
+        /** Pad */
+        Pad: {
+            /**
+             * Follow
+             * @enum {string}
+             */
+            follow: "shins" | "calves" | "feet" | "thighs";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pad";
+            /** Size */
+            size: number[];
+        };
         /** PasswordLogin */
         PasswordLogin: {
             /** Mobile */
@@ -2969,6 +3722,19 @@ export interface components {
              */
             starts_on: string;
         };
+        /** Place */
+        Place: {
+            /** At */
+            at?: ("feet" | "l_foot" | "r_foot" | "hands" | "pelvis" | "chest" | "head") | null;
+            /** Offset */
+            offset?: number[] | null;
+            /** Pos */
+            pos?: number[] | null;
+            /** Rot */
+            rot?: number[] | null;
+            /** Y */
+            y?: number | null;
+        };
         /** PlanChange */
         PlanChange: {
             /**
@@ -3132,6 +3898,56 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** ReviewExercise */
+        ReviewExercise: {
+            content: components["schemas"]["ExerciseContent"];
+            /** Is Correction */
+            is_correction: boolean;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "approved";
+            /** Version */
+            version: number;
+        };
+        /** ReviewList */
+        ReviewList: {
+            /** Exercises */
+            exercises: components["schemas"]["ReviewExercise"][];
+            /** Templates */
+            templates: components["schemas"]["TemplateOut"][];
+        };
+        /** Root */
+        Root: {
+            /**
+             * Pos
+             * @default [
+             *       0,
+             *       0.95,
+             *       0
+             *     ]
+             */
+            pos: number[];
+            /**
+             * Rot
+             * @default [
+             *       0,
+             *       0,
+             *       0
+             *     ]
+             */
+            rot: number[];
+        };
+        /** RootPose */
+        RootPose: {
+            /** Pos */
+            pos?: number[] | null;
+            /** Rot */
+            rot?: number[] | null;
+        };
         /** ScanAnswer */
         ScanAnswer: {
             /** Flag */
@@ -3146,6 +3962,93 @@ export interface components {
              * Format: uuid
              */
             scan_id: string;
+        };
+        /** ScheduleDayIn */
+        ScheduleDayIn: {
+            /** Items */
+            items: components["schemas"]["ScheduleItemIn"][];
+            /** Name */
+            name: string;
+        };
+        /** ScheduleDayOut */
+        ScheduleDayOut: {
+            /** Items */
+            items: components["schemas"]["ScheduleItemOut"][];
+            /** Name */
+            name: string;
+        };
+        /** ScheduleIn */
+        ScheduleIn: {
+            /** Days */
+            days: components["schemas"]["ScheduleDayIn"][];
+            /**
+             * Is Own
+             * @default false
+             */
+            is_own: boolean;
+            /** Name */
+            name: string;
+            /** Version */
+            version: number;
+        };
+        /** ScheduleItemIn */
+        ScheduleItemIn: {
+            /** Exercise */
+            exercise: string;
+            /** Reps */
+            reps?: number | null;
+            /**
+             * Rest S
+             * @default 60
+             */
+            rest_s: number;
+            /** Seconds */
+            seconds?: number | null;
+            /** Sets */
+            sets: number;
+        };
+        /** ScheduleItemOut */
+        ScheduleItemOut: {
+            /** Exercise */
+            exercise: string;
+            /** Last */
+            last: components["schemas"]["LogSet"][];
+            /** Name */
+            name: string;
+            next: components["schemas"]["NextStep"] | null;
+            /** Reps */
+            reps: number | null;
+            /** Rest S */
+            rest_s: number;
+            /** Seconds */
+            seconds: number | null;
+            /** Sets */
+            sets: number;
+        };
+        /** ScheduleOut */
+        ScheduleOut: {
+            /** Days */
+            days: components["schemas"]["ScheduleDayOut"][];
+            /** Easier Week */
+            easier_week: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "suggested" | "template" | "own";
+            /** Version */
+            version: number;
+        };
+        /** SetNumbers */
+        SetNumbers: {
+            /** Reps */
+            reps: number;
+            /** Seconds */
+            seconds: number;
+            /** Weight G */
+            weight_g: number;
         };
         /** SetupChecklist */
         SetupChecklist: {
@@ -3240,6 +4143,26 @@ export interface components {
              */
             user_id: string;
         };
+        /** StatsOut */
+        StatsOut: {
+            /** Exercises */
+            exercises: components["schemas"]["ExerciseProgress"][];
+            month: components["schemas"]["DoneOfPlanned"];
+            /** Muscle Days */
+            muscle_days: {
+                [key: string]: number;
+            };
+            /** Streak Weeks */
+            streak_weeks: number;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            week: components["schemas"]["DoneOfPlanned"];
+            /** Weight */
+            weight: components["schemas"]["WeightPoint"][];
+        };
         /** SuspendRequest */
         SuspendRequest: {
             /** Reason */
@@ -3287,6 +4210,33 @@ export interface components {
              * Format: date-time
              */
             server_time: string;
+        };
+        /** TemplateDay */
+        TemplateDay: {
+            /** Name */
+            name: string;
+            /** Slots */
+            slots: ("squat" | "hinge" | "lunge" | "leg_isolation" | "calves" | "glutes" | "horizontal_push" | "vertical_push" | "chest_fly" | "horizontal_pull" | "vertical_pull" | "shoulder_raise" | "shrug" | "biceps" | "triceps" | "core_flexion" | "core_stability" | "core_rotation" | "cardio")[];
+        };
+        /** TemplateOut */
+        TemplateOut: {
+            /** Days */
+            days: components["schemas"]["TemplateDay"][];
+            /** Days Per Week */
+            days_per_week: number;
+            /** Description */
+            description: string;
+            /** Experience */
+            experience: ("new" | "under_a_year" | "over_a_year")[];
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "approved";
         };
         /** ValidationError */
         ValidationError: {
@@ -3340,6 +4290,28 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** WeightPoint */
+        WeightPoint: {
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /** Weight G */
+            weight_g: number;
+        };
+        /** CorrectionIn */
+        app__modules__attendance__schemas__CorrectionIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "remove" | "move";
+            /** Reason */
+            reason: string;
+            /** Started At */
+            started_at?: string | null;
+        };
         /** LocationIn */
         app__modules__attendance__schemas__LocationIn: {
             /** Accuracy M */
@@ -3365,6 +4337,10 @@ export interface components {
             latitude: number | null;
             /** Longitude */
             longitude: number | null;
+        };
+        /** CorrectionIn */
+        app__modules__training__schemas__CorrectionIn: {
+            content: components["schemas"]["ExerciseContent"];
         };
     };
     responses: never;
@@ -3729,6 +4705,71 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     }[];
+                };
+            };
+        };
+    };
+    list_exercises_api_v1_exercises_get: {
+        parameters: {
+            query?: {
+                body_part?: ("chest" | "back" | "shoulders" | "arms" | "legs" | "core" | "cardio") | null;
+                muscle?: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves") | null;
+                equipment?: ("bodyweight" | "barbell" | "dumbbell" | "kettlebell" | "bench" | "cable" | "machine" | "pullup_bar" | "mat" | "box") | null;
+                query?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_exercise_api_v1_exercises__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5852,6 +6893,41 @@ export interface operations {
             };
         };
     };
+    correct_exercise_api_v1_platform_exercises__slug__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__training__schemas__CorrectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryChange"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_gyms_api_v1_platform_gyms_get: {
         parameters: {
             query?: never;
@@ -6002,6 +7078,88 @@ export interface operations {
             };
         };
     };
+    approve_exercise_api_v1_review_exercises__slug__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryChange"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_library_api_v1_review_library_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewList"];
+                };
+            };
+        };
+    };
+    approve_template_api_v1_review_templates__slug__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     flagged_scans_api_v1_scans_flagged_get: {
         parameters: {
             query?: never;
@@ -6120,6 +7278,116 @@ export interface operations {
             };
         };
     };
+    list_logs_api_v1_training_logs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogOut"][];
+                };
+            };
+        };
+    };
+    save_log_api_v1_training_logs__log_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_measurements_api_v1_training_measurements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementOut"][];
+                };
+            };
+        };
+    };
+    save_measurement_api_v1_training_measurements__measured_on__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                measured_on: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeasurementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeasurementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_profile_api_v1_training_profile_get: {
         parameters: {
             query?: never;
@@ -6169,6 +7437,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_schedule_api_v1_training_schedule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"] | null;
+                };
+            };
+        };
+    };
+    save_schedule_api_v1_training_schedule_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    schedule_from_template_api_v1_training_schedule_from_template_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FromTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_schedule_api_v1_training_schedule_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+        };
+    };
+    read_stats_api_v1_training_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsOut"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_training_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"][];
                 };
             };
         };
@@ -6254,7 +7668,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CorrectionIn"];
+                "application/json": components["schemas"]["app__modules__attendance__schemas__CorrectionIn"];
             };
         };
         responses: {

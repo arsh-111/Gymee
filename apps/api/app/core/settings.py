@@ -71,6 +71,16 @@ class Settings(BaseSettings):
     JOIN_CODE_MAX_TRIES: int = 5
     JOIN_CODE_WAIT_MINUTES: int = 15
 
+    # Personal training (USR-10 to USR-13). Weeks run Monday to Sunday in this timezone,
+    # since a personal account belongs to no gym.
+    PERSONAL_TIMEZONE: str = "Asia/Kolkata"
+    # Part A step 5: the small increase suggested after every set of an exercise hits its target.
+    TRAINING_WEIGHT_STEP_G: int = 2500
+    TRAINING_REPS_STEP: int = 2
+    TRAINING_SECONDS_STEP: int = 5
+    # Part A step 5: this many missed sessions in the last 7 days suggests an easier week.
+    TRAINING_MISSED_FOR_EASIER_WEEK: int = 2
+
     MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
     DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
     WHATSAPP_PHONE_NUMBER_ID: str = ""

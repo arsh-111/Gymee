@@ -6,7 +6,7 @@ COMPOSE := docker compose
 API_TOOL := $(COMPOSE) run --rm api-dev
 
 .PHONY: up down logs migrate migration seed client check check-api check-web check-client \
-        test-api test-web test-e2e format
+        test-api test-web test-e2e format figures
 
 up: ## Start database, API, worker and web
 	$(COMPOSE) up -d --build --wait
@@ -29,6 +29,9 @@ seed: ## Sample gym, people and exercises. Development only
 client: ## Regenerate the TypeScript client from the API
 	$(API_TOOL) python -m app.export_openapi /packages/api-client/openapi.json
 	cd $(WEB) && npx openapi-typescript ../../packages/api-client/openapi.json -o ../../packages/api-client/schema.d.ts
+
+figures: ## Development only: library poses for the contact sheet at /dev/figures (next dev)
+	$(API_TOOL) python -c "import json; from app.modules.training.library import EXERCISES; print(json.dumps(EXERCISES))" > $(WEB)/public/dev-library.json
 
 format:
 	$(API_TOOL) sh -c "ruff format . && ruff check --fix ." 

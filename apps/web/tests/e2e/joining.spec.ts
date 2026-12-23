@@ -1,51 +1,12 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
-  clearRequestLimits,
-  inboxMark,
-  latestCode,
+  answerFiveQuestions,
   randomMobile,
   SEED,
   shot,
   signInWithPassword,
+  signUp,
 } from "./helpers";
-
-/** A new person signs up in their own browser (USR-9) and lands on the five questions. */
-async function signUp(browser: Browser, name: string, mobile: string, next = ""): Promise<Page> {
-  const context = await browser.newContext({
-    viewport: test.info().project.use.viewport ?? undefined,
-  });
-  const person = await context.newPage();
-  clearRequestLimits();
-  await person.goto(`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`);
-  await person.getByLabel("Name").fill(name);
-  await person.getByLabel("Mobile number").fill(mobile);
-  await person.getByLabel("Birth date").fill("1995-07-14");
-  await person.getByLabel(/I agree/).check();
-  const before = await inboxMark(person.request);
-  await person.getByRole("button", { name: "Send code" }).click();
-  await person.getByLabel("Code").fill(await latestCode(person.request, mobile, before));
-  await person.getByRole("button", { name: "Create account" }).click();
-  return person;
-}
-
-async function answerFiveQuestions(person: Page): Promise<void> {
-  await expect(person.getByRole("heading", { name: "Five quick questions" })).toBeVisible();
-  await person.getByLabel("Build muscle").check();
-  await person.getByRole("button", { name: "Next" }).click();
-  await person.getByLabel("I am new").check();
-  await person.getByRole("button", { name: "Next" }).click();
-  await person.getByLabel("3 days").check();
-  await person.getByRole("button", { name: "Next" }).click();
-  await person.getByLabel("A full gym").check();
-  await person.getByRole("button", { name: "Next" }).click();
-  // Without the health consent only "Prefer not to say" can be chosen (B11).
-  await expect(person.getByLabel("Knee problem")).toBeDisabled();
-  await person.getByLabel(/I agree to keep my health answers/).check();
-  await person.getByLabel("None of these").check();
-  await shot(person, "five-questions");
-  await person.getByRole("button", { name: "Save my answers" }).click();
-  await person.waitForURL("**/home");
-}
 
 async function ownerJoinCode(page: Page): Promise<string> {
   await signInWithPassword(page, SEED.owner.mobile, SEED.owner.password);

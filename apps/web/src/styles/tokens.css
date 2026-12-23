@@ -19,6 +19,13 @@
   --bad-alone: #b3261e;
   --idle-text: #43506b;
   --idle-bg: #e6eaf1;
+  /* EXL-11: the one part to keep an eye on is yellow on the figure and in the text. */
+  --watch: #facc15;
+  --stage: #e8edf3;
+  /* EXL-3: muscle colours on the figure; keep in step with COLOURS in figure.ts. */
+  --muscle-stretch: #2563eb;
+  --muscle-squeeze: #dc2626;
+  --muscle-helper: #f97316;
 
   --font-body: var(--font-anek), system-ui, sans-serif;
   --text-body: 17px;

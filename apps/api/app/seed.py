@@ -19,6 +19,7 @@ from app.modules.identity.models import User
 from app.modules.members import ledger_import
 from app.modules.members import service as members
 from app.modules.plans import service as plans
+from app.modules.training import exercises
 
 log = get_logger("seed")
 
@@ -28,6 +29,9 @@ OWNER = ("Vikram Rao", "+919800000002", "owner-pass-1")
 FRONT_DESK = ("Priya Shah", "+919800000003", "desk-pass-1")
 SECOND_OWNER = ("Asha Kulkarni", "+919800000010", "owner-pass-2")
 MEMBER = ("Rohan Mehta", "+919800000004")
+# Stands in for the qualified trainer who must review the library before launch (EXL-8).
+DEMO_TRAINER = ("Demo Trainer (development only)", "+919800000005")
+PERSONAL_USER = ("Neha Joshi", "+919800000006")
 GYM_DETAILS = {
     "address": "14 FC Road, Shivajinagar",
     "contact_number": "+919800000099",
@@ -137,6 +141,23 @@ def ensure_members(gym_id: UUID, owner_id: UUID) -> None:
             members.link_account(session, gym_id=gym_id, member_id=record.id, user_id=member_user)
 
 
+def ensure_library() -> None:
+    """Load the library and approve it as the demo trainer, so development shows exercises.
+    Production approval is a real trainer's job (EXL-8); this never runs there."""
+    trainer_id = ensure_user(*DEMO_TRAINER)
+    with scoped_session(scope="platform") as session:
+        with acting_as_user(session, trainer_id):
+            session.execute(update(User).where(User.id == trainer_id).values(is_exercise_reviewer=True))
+        counts = exercises.load_library(session)
+    with scoped_session(user_id=trainer_id, scope="reviewer") as session:
+        waiting = exercises.review_list(session)
+        for item in waiting["exercises"]:
+            exercises.approve_exercise(session, slug=item["slug"], reviewer_id=trainer_id)
+        for template in waiting["templates"]:
+            exercises.approve_template(session, slug=template["slug"], reviewer_id=trainer_id)
+    log.info("library loaded %s, approved %d exercises", counts, len(waiting["exercises"]))
+
+
 def main() -> None:
     settings = get_settings()
     configure_logging(settings.LOG_LEVEL)
@@ -151,6 +172,9 @@ def main() -> None:
     ensure_role(gym_id, desk_id, "front_desk", FRONT_DESK[0], FRONT_DESK[1])
     # Left with its setup checklist unfinished, to show a new gym.
     ensure_default_plans(ensure_gym("strong-nashik", "Strong Gym", "Nashik", SECOND_OWNER))
+    ensure_library()
+    # A personal account with no gym, to show training on its own (B4).
+    ensure_user(*PERSONAL_USER)
     log.info("seed complete")
 
 

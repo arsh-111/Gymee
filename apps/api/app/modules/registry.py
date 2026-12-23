@@ -15,6 +15,7 @@ from app.modules.messages.router import router as messages_router
 from app.modules.plans.router import router as plans_router
 from app.modules.reminders.router import router as reminders_router
 from app.modules.reports.router import router as reports_router
+from app.modules.training.exercises_router import router as exercises_router
 from app.modules.training.router import router as training_router
 
 ROUTERS: list[APIRouter] = [
@@ -30,6 +31,7 @@ ROUTERS: list[APIRouter] = [
     reminders_router,
     reports_router,
     training_router,
+    exercises_router,
     files_router,
     dev_router,
 ]

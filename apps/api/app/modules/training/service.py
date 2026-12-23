@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import clock
 from app.core.errors import AppError
 from app.modules.identity import service as identity
-from app.modules.training import rules
+from app.modules.training import logs, rules, schedules
 from app.modules.training.models import FitnessProfile
 
 HEALTH = "health_data"
@@ -81,9 +81,11 @@ def set_health_consent(session: Session, user_id: UUID, is_given: bool) -> None:
 
 
 def delete_training_data(session: Session, user_id: UUID) -> None:
-    """USR-15: the person deletes their training data; the account stays. Repeating it
-    changes nothing."""
+    """USR-15: the person deletes their training data (answers, schedule, workouts and
+    measurements); the account stays. Repeating it changes nothing."""
     session.execute(delete(FitnessProfile).where(FitnessProfile.user_id == user_id))
+    schedules.delete_schedule(session, user_id)
+    logs.delete_personal_logs(session, user_id)
     identity.withdraw_consent(session, user_id, HEALTH)
 
 

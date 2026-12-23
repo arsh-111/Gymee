@@ -21,6 +21,9 @@ SIGNED_IN = "signed_in"
 PLATFORM = "platform"
 DEVICE = "device"
 WEBHOOK = "webhook"
+# EXL-8: qualified trainers who approve the library, and the platform administrator.
+REVIEWER = "reviewer"
+LIBRARY = "library_staff"
 STAFF = ("owner", "front_desk")
 
 Access = str | tuple[str, ...]
@@ -135,6 +138,24 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/api/v1/me/data"): SIGNED_IN,
     ("POST", "/api/v1/me/delete/send-code"): SIGNED_IN,
     ("POST", "/api/v1/me/delete"): SIGNED_IN,
+    # Phase 9: the library is the same for everyone; schedules, logs and stats are personal
+    # (B4), and their privacy between people is tested in tests/integration/test_training.py.
+    ("GET", "/api/v1/exercises"): SIGNED_IN,
+    ("GET", "/api/v1/exercises/{slug}"): SIGNED_IN,
+    ("GET", "/api/v1/review/library"): LIBRARY,
+    ("PUT", "/api/v1/platform/exercises/{slug}"): PLATFORM,
+    ("POST", "/api/v1/review/exercises/{slug}/approve"): REVIEWER,
+    ("POST", "/api/v1/review/templates/{slug}/approve"): REVIEWER,
+    ("GET", "/api/v1/training/templates"): SIGNED_IN,
+    ("GET", "/api/v1/training/schedule"): SIGNED_IN,
+    ("PUT", "/api/v1/training/schedule"): SIGNED_IN,
+    ("POST", "/api/v1/training/schedule/suggest"): SIGNED_IN,
+    ("POST", "/api/v1/training/schedule/from-template"): SIGNED_IN,
+    ("PUT", "/api/v1/training/logs/{log_id}"): SIGNED_IN,
+    ("GET", "/api/v1/training/logs"): SIGNED_IN,
+    ("GET", "/api/v1/training/stats"): SIGNED_IN,
+    ("PUT", "/api/v1/training/measurements/{measured_on}"): SIGNED_IN,
+    ("GET", "/api/v1/training/measurements"): SIGNED_IN,
 }
 
 
@@ -189,7 +210,8 @@ def world() -> World:
 
 
 GYM_ENDPOINTS = sorted(key for key, access in ACCESS.items() if isinstance(access, tuple))
-SIGNED_IN_ENDPOINTS = sorted(key for key, access in ACCESS.items() if access in (SIGNED_IN, PLATFORM))
+STAFF_ONLY = (PLATFORM, REVIEWER, LIBRARY)
+SIGNED_IN_ENDPOINTS = sorted(key for key, access in ACCESS.items() if access == SIGNED_IN or access in STAFF_ONLY)
 
 
 @pytest.mark.parametrize(("method", "path"), GYM_ENDPOINTS + SIGNED_IN_ENDPOINTS)
@@ -197,10 +219,18 @@ def test_signed_out_callers_are_refused(method: str, path: str) -> None:
     assert call(client(), method, path) == 401
 
 
-@pytest.mark.parametrize(("method", "path"), sorted(k for k, v in ACCESS.items() if v == PLATFORM))
+@pytest.mark.parametrize(("method", "path"), sorted(k for k, v in ACCESS.items() if v in STAFF_ONLY))
 def test_gym_users_cannot_use_platform_endpoints(method: str, path: str, world: World) -> None:
     for role, user in world.role_users_a.items():
         assert call(client(user), method, path) == 403, role  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(("method", "path"), sorted(k for k, v in ACCESS.items() if v in (PLATFORM, REVIEWER)))
+def test_administrators_and_reviewers_keep_to_their_own_endpoints(method: str, path: str) -> None:
+    # A reviewer cannot change content and the administrator cannot approve it (EXL-8, EXL-9).
+    is_platform = ACCESS[(method, path)] == PLATFORM
+    other = make_user("Reviewer", reviewer=True) if is_platform else make_user("Admin", platform_admin=True)
+    assert call(client(other), method, path) == 403
 
 
 @pytest.mark.parametrize(("method", "path"), GYM_ENDPOINTS)
