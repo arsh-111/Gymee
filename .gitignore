@@ -53,3 +53,6 @@ playwright-report/
 apps/web/public/dev-library.json
 # Local database copies from `make backup`
 backups/
+
+# Z-Anatomy source models: large, downloaded by packages/exercise-3d/scripts/fetch-models.sh
+packages/exercise-3d/models-source/
