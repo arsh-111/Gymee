@@ -13,7 +13,7 @@ PULL_UP = exercise(
     level="intermediate",
     equipment=["pullup_bar"],
     main=["lats"],
-    helpers=["biceps", "upper_back", "rear_delts"],
+    helpers=["biceps", "upper_back"],
     stresses=["shoulder"],
     steps=[
         "Hang from the bar with hands a little wider than your shoulders, palms facing away.",
@@ -207,8 +207,8 @@ DEADLIFT = exercise(
     pattern="hinge",
     level="advanced",
     equipment=["barbell"],
-    main=["glutes", "hamstrings", "lower_back"],
-    helpers=["quads", "traps", "forearms", "upper_back"],
+    main=["glutes"],
+    helpers=["hamstrings", "lower_back", "traps"],
     stresses=["lower_back"],
     steps=[
         "Stand with the bar over the middle of your feet, feet hip-width apart.",

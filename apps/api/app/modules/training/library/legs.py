@@ -27,8 +27,8 @@ BACK_SQUAT = exercise(
     pattern="squat",
     level="intermediate",
     equipment=["barbell"],
-    main=["quads", "glutes"],
-    helpers=["adductors", "lower_back", "hamstrings"],
+    main=["quads"],
+    helpers=["glutes", "hamstrings", "lower_back"],
     stresses=["knee", "lower_back"],
     steps=[
         "Rest the bar on your upper back, not your neck, and grip it just outside your shoulders.",
