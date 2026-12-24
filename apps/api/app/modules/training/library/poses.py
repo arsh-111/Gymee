@@ -128,7 +128,11 @@ MAT = {"kind": "mat"}
 
 
 def on_flat_bench(
-    *keys: dict[str, Any], tempo: float = 3.2, squeeze: float | None = 0.0, props: Sequence[dict[str, Any]] = ()
+    *keys: dict[str, Any],
+    tempo: float = 3.2,
+    squeeze: float | None = 0.0,
+    props: Sequence[dict[str, Any]] = (),
+    close_view: Sequence[float] | None = None,
 ) -> dict[str, Any]:
     """Lying face up on a flat bench, feet on the floor (presses, flys, skull crushers)."""
     return move(
@@ -141,6 +145,7 @@ def on_flat_bench(
         rot=(-90, 0, 0),
         props=[*props, FLAT_BENCH],
         view=(68, 32),
+        close_view=close_view,
     )
 
 

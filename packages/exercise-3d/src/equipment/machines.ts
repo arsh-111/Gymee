@@ -151,12 +151,26 @@ export function buildMachine(model: MachineModel, at: THREE.Vector3, turn: THREE
       break;
     }
     case "preacher": {
-      // Seat, and in front a pad sloping down and away at 45 degrees for the upper arms.
+      // A seat, and in front a pad laid under the upper arms as the first pose holds them,
+      // so the arms rest on it exactly. Its post stands on the base.
       block([0.36, 0.08, 0.36], 0, -0.04, 0, padding);
       block([0.08, -floorY - 0.08, 0.08], 0, (floorY - 0.08) / 2, 0);
-      block([0.5, 0.05, 0.9], 0, floorY + 0.025, 0.2);
-      block([0.5, 0.06, 0.34], 0, 0.42, 0.3, padding, Math.PI / 4);
-      block([0.06, 0.42 - floorY, 0.06], 0, (0.42 + floorY) / 2 - 0.05, 0.36);
+      const upper = (side: Side) => {
+        const s = rig.sides[side];
+        return { shoulder: toLocal(worldOf(s.shoulder)), elbow: toLocal(worldOf(s.elbow)) };
+      };
+      const [left, right] = [upper("l"), upper("r")];
+      const top = left.shoulder.clone().add(right.shoulder).multiplyScalar(0.5);
+      const bottom = left.elbow.clone().add(right.elbow).multiplyScalar(0.5);
+      const along = bottom.clone().sub(top);
+      const tilt = Math.atan2(-along.y, along.z);
+      // Under the arms: the back of the upper arm is about 5 cm below its axis.
+      const centre = top.clone().lerp(bottom, 0.62).add(v(0, -0.06 * Math.cos(tilt), -0.06 * Math.sin(tilt)));
+      const pad = block([0.52, 0.06, along.length() * 0.85], 0, 0, 0, padding);
+      pad.position.copy(centre);
+      pad.rotation.x = tilt;
+      block([0.06, centre.y - floorY - 0.05, 0.06], 0, (centre.y + floorY) / 2 - 0.05, centre.z + 0.05);
+      block([0.5, 0.05, centre.z + 0.4], 0, floorY + 0.025, centre.z / 2);
       break;
     }
     case "back_extension": {

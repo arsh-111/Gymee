@@ -56,7 +56,7 @@ function standStill(viewName: string): void {
 let library: LibraryEntry[] | null = null;
 let current: { slug: string; performance: Performance; movement: Movement } | null = null;
 
-async function showExercise(slug: string, phase: number, zoom: number): Promise<void> {
+async function showExercise(slug: string, phase: number, zoom: number, angle?: [number, number]): Promise<void> {
   library ??= (await (await fetch("/dev-library.json")).json()) as LibraryEntry[];
   const entry = library.find((e) => e.slug === slug);
   if (!entry) throw new Error(`no exercise ${slug}`);
@@ -83,7 +83,7 @@ async function showExercise(slug: string, phase: number, zoom: number): Promise<
   } else {
     target = whole.centre;
     distance = whole.distance;
-    direction = viewDirection(movement.view);
+    direction = viewDirection(angle ?? movement.view);
   }
   camera.position.copy(target).addScaledVector(direction, distance);
   camera.lookAt(target);

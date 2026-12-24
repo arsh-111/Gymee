@@ -122,7 +122,8 @@ export function fadeBlockers(plates: THREE.Mesh[], eye: THREE.Vector3, target: T
       plate.getWorldPosition(centre);
       const radius = (plate.geometry as THREE.CylinderGeometry).parameters.radiusTop;
       line.closestPointToPoint(centre, true, nearest);
-      if (nearest.distanceTo(centre) < radius + 0.06) faded.add(plate.material as THREE.Material);
+      // Any plate near the line of sight hides part of a close-up, not only one dead on it.
+      if (nearest.distanceTo(centre) < radius + 0.22) faded.add(plate.material as THREE.Material);
     }
   }
   for (const plate of plates) {
