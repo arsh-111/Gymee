@@ -1,0 +1,118 @@
+# Security review: Release 1
+
+Reviewed on 24 December 2026, before launch, as NFR-6 asks. The review covered the API, the web app, the entrance devices and the background jobs. It walked through the OWASP Top 10 (2025 edition) and the B11 checklist, and ran the dependency audits. Each "evidence" item is a test or a file that someone can run or read.
+
+## Fixed during this review
+
+| # | Problem | Risk | Fix and proof |
+| --- | --- | --- | --- |
+| 1 | The address-based request limits read the first `X-Forwarded-For` entry. The web app passes on whatever header the caller sends, so a caller could make up a new address for every request. | Anyone could get round the limits on code requests (which cost money per SMS or WhatsApp message) and on password tries. | Only the entry written by our own nearest proxy is believed, counted from the end (`FORWARDED_FOR_HOPS`). `client_ip` moved to `app/core/context.py`. Tests: `tests/unit/test_client_address.py`. |
+| 2 | Password tries were limited per number only. | One machine could try one password against many numbers. | New limit per address. Both limits are now settings (`PASSWORD_TRIES_PER_NUMBER`, `PASSWORD_TRIES_PER_ADDRESS`). Test: `test_password_tries_are_limited_per_number_and_per_address`. |
+| 3 | The web app sent no security headers and announced `X-Powered-By: Next.js`. | Framing (clickjacking), content-type sniffing, no second line of defence against injected scripts. | `apps/web/next.config.ts` now sends a content security policy, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` (camera and location for our own pages only), `Cross-Origin-Opener-Policy` and HSTS. Every browser test now fails if a page breaks the policy (`tests/e2e/helpers.ts`). |
+| 4 | The payments spreadsheet wrote names, references and reasons as typed. openpyxl turns text that starts with `=` into a live formula. | A member named `=HYPERLINK(...)` would run as a formula in the owner's spreadsheet. | Every cell is written as text. Test: `test_a_name_that_looks_like_a_formula_is_exported_as_plain_text`. |
+| 5 | The ledger import read every row before checking the row limit. A 2 MB spreadsheet can unpack into billions of cells. | One upload could fill the server's memory for every gym. | Reading stops at 20,000 rows and 40 columns, and a larger file is refused, not cut short. Test: `test_a_spreadsheet_that_unpacks_into_huge_numbers_of_rows_is_refused_not_cut_short`. |
+| 6 | Photos had no limit on picture size, only on file size. | A small file can unpack into a huge picture (a decompression bomb). | Pictures over 50 megapixels are refused before they are decoded. Tests: `tests/unit/test_photo_checks.py`, which also proves location data is removed. |
+| 7 | API answers carried no caching rule. | A shared cache or CDN could keep someone's personal data. | Every API answer is `Cache-Control: no-store` with `nosniff`, unless the route sets its own rule (signed photo links do). Test: `test_a_photo_is_stored_without_its_hidden_data_and_opened_by_an_expiring_link`. |
+| 8 | The API schema and its documentation pages were served in production. | Hands a map of every route to anyone. | Not served when `APP_ENV=production`. The web client is generated from the code, so nothing depends on the URL. |
+| 9 | Password sign-in skipped the password hash for a number without an account, so those answers came back noticeably faster. | Anyone could find out which numbers have an account by timing the answers. | The hash now runs whether or not the account exists. Test: `test_an_unknown_number_costs_the_same_password_check_as_a_wrong_password`. |
+
+## OWASP Top 10 (2025)
+
+### A01 Broken access control
+
+- The gym always comes from the signed-in role (`app/core/context.py`), never from the request.
+- Every gym table has row-level security, and the app's database role cannot bypass it. Evidence: `tests/isolation/test_row_level_security.py`.
+- Every endpoint has a declared access rule and is tried as another gym and as each wrong role. A new endpoint without a rule fails the build. Evidence: `tests/isolation/test_every_endpoint.py`.
+- Health answers reach only the person and their accepted trainer. Evidence: `tests/integration/test_fitness_profile_and_privacy.py`.
+- Files are private and served through signed links that expire; a changed signature gets 404. Evidence: `tests/integration/test_members.py`.
+- Cross-site requests: cookies are `SameSite=Lax`, and every change made with cookies must carry a header that a form on another site cannot set (`app/main.py`).
+
+### A02 Security misconfiguration
+
+- Production refuses to start with a fake provider or a sample secret (`refuse_unsafe_production` in `app/core/settings.py`).
+- Security headers and no schema in production: fixes 3 and 8.
+- The development message inbox answers 404 in production.
+- Session cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
+- Accepted: the content security policy allows inline scripts, because Next.js writes each page's data into inline scripts. A per-request nonce would remove this but makes every page dynamic. It still blocks scripts, connections and frames from any other site. Revisit if any page ever shows text that React does not escape.
+
+### A03 Software supply chain failures
+
+- Every dependency is pinned to an exact version, with `uv.lock` and `package-lock.json` committed. Each library was checked for upkeep and licence when it was added (see `update.md`).
+- Audits on 24 December 2026:
+  - `npm audit`: 0 vulnerabilities.
+  - `pip-audit` on the API's locked packages: 1 finding. Pillow 13.0.0 has CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): an integer divide in `ImageMath` can crash the process. No fixed release exists yet. It cannot be reached here, because the app never calls `ImageMath` (photos are only verified, resized and re-encoded). Upgrade Pillow when a fix ships.
+- Recommended before launch: pin the base images (`python:3.12-slim`, `node:24-alpine`) by digest, turn on a dependency update bot, and run both audits in CI.
+
+### A04 Cryptographic failures
+
+- HTTPS only in production: TLS ends at the load balancer, the web app sends HSTS, and cookies are `Secure`.
+- Passwords use Argon2id (`app/core/security.py`).
+- One-time codes, refresh tokens, entrance device tokens and request-limit keys are stored only as keyed hashes, and compared in constant time.
+- Background jobs that carry a mobile number, a code or an invitation link encrypt it with `FIELD_ENCRYPTION_KEY`.
+- Location coordinates are never stored or logged. Error reports are checked not to contain them (`tests/integration/test_device_alerts_and_error_reports.py`).
+
+### A05 Injection
+
+- SQL: every query uses bound parameters through SQLAlchemy. A search found no SQL built from values in `apps/api/app`.
+- HTML: React escapes all text. Nothing uses `dangerouslySetInnerHTML`. The content security policy is a second line.
+- Spreadsheets: fix 4. Receipts are PDFs drawn as plain text cells.
+- Messages go out as approved WhatsApp templates with parameters, never as free text.
+
+### A06 Insecure design
+
+- The server decides role, status and price; prices come from saved plan versions.
+- Payments, scans and manual check-ins carry idempotency keys, so doing one twice changes nothing.
+- Payments, audit entries and plan versions are append-only, enforced by the database: triggers refuse changes, and the app's role has no `UPDATE` or `DELETE` on them.
+- Fees, limits and closing days are settings.
+- Each entrance device has its own token and can be cancelled from Settings (`docs/runbooks/lost-device.md`).
+- Under-18s need a parent's consent, and location check-in stays off for them.
+
+### A07 Authentication failures
+
+- One-time codes are hashed, last 5 minutes, lock after 5 wrong tries, and are limited per number and per address. Evidence: `test_codes_lock_after_five_wrong_tries`, `test_code_requests_are_limited_per_number`.
+- Owners and front desk sign in with a password plus a one-time code on a new device. Password tries are limited (fix 2), and a number without an account takes as long to refuse as a wrong password (fix 9).
+- Access tokens last 15 minutes. Refresh tokens rotate on every use, and reusing an old one ends every session of that person (`refresh_session`).
+
+### A08 Software or data integrity failures
+
+- WhatsApp webhooks are accepted only with a valid HMAC-SHA256 signature, compared in constant time, before anything is saved.
+- Scan uploads from entrance devices are idempotent, so a retry after a dropped connection adds nothing.
+- No scripts load from other sites, and the policy blocks any that try. Service workers come only from our own address.
+
+### A09 Logging and alerting failures
+
+- Request logs hold the method, path, status and time, never query strings or bodies.
+- Logs hide mobile numbers, codes, tokens and coordinates (`app/core/logging.py`, `tests/unit/test_core.py`).
+- Error tracking (`ERROR_TRACKING_DSN`) strips personal data before a report leaves the server (`app/core/monitoring.py`), tested with the real SDK.
+- Alerts cover silent entrance devices, scans waiting, wrong device clocks and failed jobs (`docs/runbooks/alerts.md`).
+- Money and permission changes go to the append-only audit log.
+- Accepted: alerts are de-duplicated per process, so two workers can each raise the same alert once a day.
+
+### A10 Mishandling of exceptional conditions
+
+- Every error uses one shape. An unexpected error answers 500 with a plain message and the request id; details stay in the logs and the error tracker.
+- A request's database changes roll back on any error. A request-limit try is saved in its own transaction, so failed tries still count.
+- Jobs retry with a growing delay and then stop as failed, which raises an alert.
+- Damaged photos and spreadsheets answer 422.
+
+## B11 checklist
+
+| B11 line | Status | Evidence |
+| --- | --- | --- |
+| Argon2id; codes hashed, 5 minutes, lock after 5 tries, limits per number and address | Met | A04 and A07 above; fix 1 |
+| Short access tokens, rotating refresh tokens, secure same-site cookies, cross-site protection | Met | A01, A07 |
+| Photos checked by content, resized, location removed, private, links expire | Met | Fix 6, A01 |
+| Webhooks signed, saved first, processed once | Met | A08 |
+| Logs hide mobiles, health answers, codes, tokens, coordinates | Met | A09 |
+| Health answers only for the person and their accepted trainer | Met | A01 |
+| Consent per purpose, with notice version and time | Met | `tests/integration/test_fitness_profile_and_privacy.py` |
+| Under-18s: parent's consent, location check-in off | Met | A06 |
+| Secrets from the environment only | Met | A02; `.env.example` holds sample values only |
+
+## Before launch (for whoever deploys)
+
+1. Serve the web app only over HTTPS. The load balancer in front of it must add the caller's address to `X-Forwarded-For`, which most do by default. With a CDN in front of the load balancer as well, set `FORWARDED_FOR_HOPS=2`.
+2. Generate `SESSION_SECRET` and `FIELD_ENCRYPTION_KEY` as long random values and keep them in the hosting platform's secret store.
+3. Set `ERROR_TRACKING_DSN` so errors and alerts reach someone.
+4. Turn on dependency alerts and pin the base images (A03).
+5. Before taking online payments (Release 2), consider an outside penetration test.

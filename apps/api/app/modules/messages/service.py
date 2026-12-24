@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import clock
 from app.core.db import scoped_session
 from app.core.ids import new_id
+from app.core.monitoring import alert
 from app.core.settings import get_settings
 from app.integrations.messaging import OutgoingMessage, get_whatsapp
 from app.integrations.messaging.templates import PAYMENT_TEMPLATES
@@ -88,6 +89,10 @@ def deliver(gym_id: UUID, delivery: Delivery) -> str:
         row.error = result.error
         if result.status == "failed":
             row.failed_at = now
+            if delivery.purpose == "payment":
+                # NFR-9: a refusal at sending (an expired token, a template not approved)
+                # usually hits every message, so the team hears once a day per gym.
+                alert(f"payment-message:{gym_id}", f"payment messages are failing for gym {gym_id}: {result.error}")
         else:
             row.sent_at = now
             row.delivered_at = now if result.status == "delivered" else None

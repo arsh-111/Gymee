@@ -25,6 +25,7 @@ PROFILE = {
 }
 SQUAT = {"kind": "exercise", "exercise": "goblet-squat", "sets": 3, "reps": 12, "weight_g": 8000, "weekday": 3}
 PLANK = {"kind": "exercise", "exercise": "plank", "sets": 3, "seconds": 40, "weekday": 4}
+PUSH_UP = {"kind": "exercise", "exercise": "push-up", "sets": 3, "reps": 10, "weekday": 4}
 
 
 def photo() -> bytes:
@@ -211,21 +212,23 @@ def test_a_member_has_one_trainer_at_a_time() -> None:
     assert declined.json()["status"] == "declined"
 
 
-def test_the_trainer_assigns_exercises_and_a_task_and_sees_what_was_done_and_missed() -> None:
+def test_a_trainer_assigns_three_exercises_and_one_task_and_sees_what_the_trainee_ticked_off() -> None:
     gym = trainer_gym()
     trainer, engagement_id, _, user_id = trainee(gym)
     task = {"kind": "task", "title": "20-minute walk", "due_on": "2026-12-24", "note": "Easy pace"}
-    given = trainer.post(f"/api/v1/engagements/{engagement_id}/assignments", json={"items": [SQUAT, PLANK, task]})
+    items = {"items": [SQUAT, PLANK, PUSH_UP, task]}
+    given = trainer.post(f"/api/v1/engagements/{engagement_id}/assignments", json=items)
     assert given.status_code == 201, given.text
     assert [(i["due_on"], i["state"]) for i in given.json()] == [
         ("2026-12-24", "to_do"),
+        ("2026-12-25", "to_do"),
         ("2026-12-25", "to_do"),
         ("2026-12-24", "to_do"),
     ]
     more = trainer.post(f"/api/v1/engagements/{engagement_id}/assignments", json={"items": [task]})
     assert more.status_code == 201
     [notice] = sent("assignment_added")  # one message a day per trainer, however many batches
-    assert notice["params"]["count"] == "3"
+    assert notice["params"]["count"] == "4"
     member = as_member(gym, user_id)
     items = member.get("/api/v1/me/assignments").json()["items"]
     assert [i["exercise_name"] or i["title"] for i in items][:1] == ["Goblet squat"]
@@ -235,7 +238,7 @@ def test_the_trainer_assigns_exercises_and_a_task_and_sees_what_was_done_and_mis
     at(WEDNESDAY + timedelta(days=3), 10)
     trainer = client(trainer_user, gym.gym_id)  # signed in again: three days outlast the session
     progress = trainer.get(f"/api/v1/engagements/{engagement_id}").json()["assignments"]["progress"]
-    assert progress == {"done": 1, "missed": 3, "to_do": 0}
+    assert progress == {"done": 1, "missed": 4, "to_do": 0}
     row = next(r for r in trainer.get("/api/v1/engagements").json() if r["id"] == engagement_id)
     assert row["progress"] == progress
 

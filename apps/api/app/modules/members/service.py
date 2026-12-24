@@ -77,27 +77,63 @@ def freezes_for(session: Session, member_id: UUID) -> list[Freeze]:
     return list(session.scalars(select(Freeze).where(Freeze.member_id == member_id).order_by(Freeze.starts_on)))
 
 
+def _status_facts(
+    period: rules.Period | None,
+    freezes: tuple[tuple[date, date], ...],
+    *,
+    is_removed: bool,
+    left_at: datetime | None,
+    last_visit_on: date | None,
+) -> rules.StatusFacts:
+    left_on = left_at.astimezone(clock.now().tzinfo).date() if left_at else None
+    return rules.StatusFacts(
+        period=period, freezes=freezes, is_removed=is_removed, left_on=left_on, last_visit_on=last_visit_on
+    )
+
+
 def _facts(member: Member, period: Membership | None, freezes: list[Freeze], timezone: str) -> rules.StatusFacts:
     current = [(f.starts_on, f.ends_on) for f in freezes if period and f.membership_id == period.id]
-    left_on = member.left_at.astimezone(clock.now().tzinfo).date() if member.left_at else None
-    return rules.StatusFacts(
-        period=rules.Period(period.starts_on, period.ends_on, period.is_activated) if period else None,
-        freezes=tuple(current),
+    return _status_facts(
+        rules.Period(period.starts_on, period.ends_on, period.is_activated) if period else None,
+        tuple(current),
         is_removed=member.is_removed,
-        left_on=left_on,
+        left_at=member.left_at,
         last_visit_on=member.last_visit_on,
     )
 
 
 def status_of(session: Session, member: Member, facts: GymFacts) -> str:
     """Worked out from dates now, so a read never shows a status older than its dates (B9)."""
-    period = current_period(session, member.id)
+    return _status_from(member, current_period(session, member.id), freezes_for(session, member.id), facts)
+
+
+def _status_from(member: Member, period: Membership | None, freezes: list[Freeze], facts: GymFacts) -> str:
+    return _status(_facts(member, period, freezes, facts.timezone), facts)
+
+
+def _status(status_facts: rules.StatusFacts, facts: GymFacts) -> str:
     return rules.membership_status(
-        _facts(member, period, freezes_for(session, member.id), facts.timezone),
-        facts.today,
-        due_soon_days=facts.due_soon_days,
-        inactive_after_days=facts.inactive_after_days,
+        status_facts, facts.today, due_soon_days=facts.due_soon_days, inactive_after_days=facts.inactive_after_days
     )
+
+
+def _status_inputs(
+    session: Session, gym_id: UUID, member_ids: list[UUID] | None
+) -> tuple[dict[UUID, Membership], dict[UUID, list[Freeze]]]:
+    """Current periods and freezes for many members in two queries, so a list of any
+    length costs the same (NFR-3 load test). None means every member of the gym."""
+    periods = select(Membership).where(Membership.gym_id == gym_id, Membership.is_current)
+    freeze_rows = select(Freeze).where(Freeze.gym_id == gym_id).order_by(Freeze.starts_on)
+    if member_ids is not None:
+        if not member_ids:
+            return {}, {}
+        periods = periods.where(Membership.member_id.in_(member_ids))
+        freeze_rows = freeze_rows.where(Freeze.member_id.in_(member_ids))
+    current = {p.member_id: p for p in session.scalars(periods)}
+    freezes: dict[UUID, list[Freeze]] = {}
+    for freeze in session.scalars(freeze_rows):
+        freezes.setdefault(freeze.member_id, []).append(freeze)
+    return current, freezes
 
 
 def refresh_status(session: Session, gym_id: UUID, member_id: UUID) -> str:
@@ -110,9 +146,10 @@ def refresh_status(session: Session, gym_id: UUID, member_id: UUID) -> str:
 def refresh_all_statuses(session: Session, gym_id: UUID) -> int:
     """Daily job: save today's status for every member of one gym. Safe to repeat."""
     facts = gym_facts(session, gym_id)
+    current, freezes = _status_inputs(session, gym_id, None)
     changed = 0
     for member in session.scalars(select(Member).where(Member.gym_id == gym_id)):
-        status = status_of(session, member, facts)
+        status = _status_from(member, current.get(member.id), freezes.get(member.id, []), facts)
         if status != member.status_cached:
             member.status_cached = status
             changed += 1
@@ -224,16 +261,17 @@ def list_members(
         )
     rows = list(session.scalars(statement.order_by(func.lower(Member.name), Member.id).limit(size + 1)))
     page, has_more = rows[:size], len(rows) > size
+    current, freezes = _status_inputs(session, gym_id, [m.id for m in page])
     items = []
     for member in page:
-        period = current_period(session, member.id)
+        period = current.get(member.id)
         items.append(
             {
                 "id": member.id,
                 "name": member.name,
                 "mobile": member.mobile,
                 "photo_url": photo_link(member),
-                "status": status_of(session, member, facts),
+                "status": _status_from(member, period, freezes.get(member.id, []), facts),
                 "ends_on": period.ends_on if period else None,
                 "last_visit_on": member.last_visit_on,
                 "is_profile_complete": member.profile_completed_at is not None,
@@ -773,7 +811,7 @@ def renewals_ending_between(session: Session, gym_id: UUID, first: date, last: d
     a member who has paid drops out here at once (MSG-3)."""
     facts = gym_facts(session, gym_id)
     rows = session.execute(
-        select(Member, Membership.ends_on)
+        select(Member, Membership)
         .join(Membership, (Membership.member_id == Member.id) & Membership.is_current)
         .where(
             Member.gym_id == gym_id,
@@ -784,9 +822,17 @@ def renewals_ending_between(session: Session, gym_id: UUID, first: date, last: d
         )
         .order_by(Membership.ends_on, Member.name)
     )
+    found = [(member, period) for member, period in rows]
+    _, freezes = _status_inputs(session, gym_id, [member.id for member, _ in found])
     return [
-        RenewalDue(member.id, member.name, member.mobile, ends_on, status_of(session, member, facts))
-        for member, ends_on in rows
+        RenewalDue(
+            member.id,
+            member.name,
+            member.mobile,
+            period.ends_on,
+            _status_from(member, period, freezes.get(member.id, []), facts),
+        )
+        for member, period in found
     ]
 
 
@@ -886,7 +932,9 @@ class MemberSnapshot:
     name: str
     mobile: str
     status: str
+    period_id: UUID | None
     plan_id: UUID | None
+    price_paise: int
     starts_on: date | None
     ends_on: date | None
     is_activated: bool
@@ -898,40 +946,63 @@ class MemberSnapshot:
 
 def member_snapshots(session: Session, gym_id: UUID) -> list[MemberSnapshot]:
     """Every member who is not removed, in three queries whatever the gym's size. The
-    status is worked out now (B9), not read from the saved copy."""
+    status is worked out now (B9), not read from the saved copy. Plain rows, not model
+    objects: building those was most of the owner's home and analytics time under load."""
     facts = gym_facts(session, gym_id)
-    people = list(session.scalars(select(Member).where(Member.gym_id == gym_id, Member.is_removed.is_(False))))
+    people = session.execute(
+        select(Member.id, Member.name, Member.mobile, Member.left_at, Member.last_visit_on).where(
+            Member.gym_id == gym_id, Member.is_removed.is_(False)
+        )
+    )
     current = {
-        p.member_id: p
-        for p in session.scalars(select(Membership).where(Membership.gym_id == gym_id, Membership.is_current))
+        row.member_id: row
+        for row in session.execute(
+            select(
+                Membership.member_id,
+                Membership.id,
+                Membership.plan_id,
+                Membership.price_paise,
+                Membership.starts_on,
+                Membership.ends_on,
+                Membership.is_activated,
+                Membership.balance_paise,
+                Membership.balance_due_on,
+            ).where(Membership.gym_id == gym_id, Membership.is_current)
+        )
     }
-    freezes: dict[UUID, list[Freeze]] = {}
-    for f in session.scalars(select(Freeze).where(Freeze.gym_id == gym_id)):
-        freezes.setdefault(f.member_id, []).append(f)
+    frozen: dict[UUID, list[tuple[date, date]]] = {}
+    freeze_rows = select(Freeze.member_id, Freeze.membership_id, Freeze.starts_on, Freeze.ends_on)
+    for row in session.execute(freeze_rows.where(Freeze.gym_id == gym_id).order_by(Freeze.starts_on)):
+        held = current.get(row.member_id)
+        if held is not None and row.membership_id == held.id:
+            frozen.setdefault(row.member_id, []).append((row.starts_on, row.ends_on))
     snapshots = []
     for member in people:
         period = current.get(member.id)
-        own = freezes.get(member.id, [])
-        status = rules.membership_status(
-            _facts(member, period, own, facts.timezone),
-            facts.today,
-            due_soon_days=facts.due_soon_days,
-            inactive_after_days=facts.inactive_after_days,
+        own = tuple(frozen.get(member.id, []))
+        status_facts = _status_facts(
+            rules.Period(period.starts_on, period.ends_on, period.is_activated) if period else None,
+            own,
+            is_removed=False,
+            left_at=member.left_at,
+            last_visit_on=member.last_visit_on,
         )
         snapshots.append(
             MemberSnapshot(
                 id=member.id,
                 name=member.name,
                 mobile=member.mobile,
-                status=status,
+                status=_status(status_facts, facts),
+                period_id=period.id if period else None,
                 plan_id=period.plan_id if period else None,
+                price_paise=period.price_paise if period else 0,
                 starts_on=period.starts_on if period else None,
                 ends_on=period.ends_on if period else None,
                 is_activated=bool(period and period.is_activated),
                 balance_paise=period.balance_paise if period else 0,
                 balance_due_on=period.balance_due_on if period else None,
                 last_visit_on=member.last_visit_on,
-                frozen=[(f.starts_on, f.ends_on) for f in own if period and f.membership_id == period.id],
+                frozen=list(own),
             )
         )
     return snapshots

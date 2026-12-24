@@ -6,7 +6,7 @@ COMPOSE := docker compose
 API_TOOL := $(COMPOSE) run --rm api-dev
 
 .PHONY: up down logs migrate migration seed client check check-api check-web check-client \
-        test-api test-web test-e2e format figures
+        test-api test-web test-e2e format figures load-test backup restore-test
 
 up: ## Start database, API, worker and web
 	$(COMPOSE) up -d --build --wait
@@ -59,3 +59,12 @@ test-web:
 
 test-e2e: ## Needs `make up` and `make seed` first
 	cd $(WEB) && npx playwright test
+
+load-test: ## NFR-3: 100 gyms, 50,000 members, 20 check-ins a second, in its own database
+	$(COMPOSE) run --rm loadtest
+
+backup: ## Copy the local database to backups/ (pg_dump custom format). Production uses the host's backups
+	mkdir -p backups && $(COMPOSE) exec -T db pg_dump -U postgres --format=custom gymee > backups/gymee-$$(date +%Y%m%d-%H%M%S).dump
+
+restore-test: ## NFR-4: back up, restore into an empty database, compare every table: make restore-test db=gymee
+	$(COMPOSE) exec -T db sh -s -- $(or $(db),gymee) < infra/postgres/restore-test.sh

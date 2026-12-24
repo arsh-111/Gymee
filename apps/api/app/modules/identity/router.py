@@ -1,13 +1,11 @@
 """Sign-in endpoints, and the person's data download and deletion. Tokens travel only in
 HTTP-only cookies (B11)."""
 
-import ipaddress
-
 from fastapi import APIRouter, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
-from app.core.context import ACCESS_COOKIE, CurrentUser, DbSession
+from app.core.context import ACCESS_COOKIE, CurrentUser, DbSession, client_ip
 from app.core.errors import AppError
 from app.core.logging import request_id_var
 from app.core.security import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
@@ -20,19 +18,6 @@ router = APIRouter(tags=["sign-in"])
 
 REFRESH_COOKIE = "refresh_token"
 DEVICE_COOKIE = "trusted_device"
-
-
-def client_ip(request: Request) -> str:
-    """The caller's address for request limits. Behind our own proxy (the web app or a
-    reverse proxy on a private network) every request arrives from the proxy, so the
-    first X-Forwarded-For entry is used; from anywhere else that header is ignored."""
-    peer = request.client.host if request.client else "unknown"
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    try:
-        is_trusted_proxy = ipaddress.ip_address(peer).is_private or ipaddress.ip_address(peer).is_loopback
-    except ValueError:
-        is_trusted_proxy = False
-    return forwarded if forwarded and is_trusted_proxy else peer
 
 
 def _cookie(response: Response, name: str, value: str, max_age: int, path: str = "/") -> None:

@@ -14,6 +14,7 @@ from sqlalchemy import text
 from app.core.clock import clock
 from app.core.db import scoped_session
 from app.core.settings import get_settings
+from app.modules.attendance import service as attendance
 from app.modules.billing import service as billing
 from app.modules.members import service as members
 from app.modules.reminders import service as reminders
@@ -165,6 +166,34 @@ def test_removed_and_frozen_members_get_no_reminders() -> None:
     assert response.status_code == 200, response.text
     at(ends_on - timedelta(days=7), 10)
     assert send(gym) == []
+
+
+def test_an_expired_member_with_no_visit_for_30_days_is_inactive_and_gets_no_more_reminders(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The overdue reminder moves past day 30, so only the Inactive status can hold it back.
+    # A member who still comes is the proof that it would otherwise go.
+    monkeypatch.setattr(get_settings(), "OVERDUE_REMINDER_DAYS", 35)
+    gym = ready_gym()
+    gone_id, ends_on = member_ending_in(gym, 7, mobile="+919822200031")
+    coming_id, coming_ends_on = member_ending_in(gym, 7, mobile="+919822200032")
+    assert coming_ends_on == ends_on
+    at(ends_on + timedelta(days=30), 18)
+    with scoped_session(gym_id=gym.gym_id) as session:
+        attendance.check_in_by_staff(
+            session,
+            gym_id=gym.gym_id,
+            member_id=coming_id,
+            actor_id=gym.front_desk_id,
+            actor_name="Front desk",
+            client_key="still-coming",
+        )
+    at(ends_on + timedelta(days=35), 10)
+    with scoped_session(gym_id=gym.gym_id) as session:
+        statuses = {p.id: p.status for p in members.member_snapshots(session, gym.gym_id)}
+    assert (statuses[gone_id], statuses[coming_id]) == ("inactive", "expired")
+    sent = send(gym)
+    assert [(m["template"], m["to"]) for m in sent] == [("reminder_overdue", "+919822200032")]
 
 
 def test_a_member_who_stopped_promotions_still_gets_payment_reminders() -> None:

@@ -2,7 +2,11 @@
 
 from datetime import date, timedelta
 
+import pytest
+
+from app.core import security
 from app.core.clock import clock
+from app.core.settings import get_settings
 from tests.factories import client, latest_code, make_gym, make_user, next_mobile, user_mobile
 
 
@@ -49,6 +53,41 @@ def test_code_requests_are_limited_per_number() -> None:
     for _ in range(5):
         _request_code(c, mobile)
     assert c.post("/api/v1/auth/otp/request", json={"mobile": mobile}).status_code == 429
+
+
+def test_password_tries_are_limited_per_number_and_per_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(get_settings(), "PASSWORD_TRIES_PER_NUMBER", 3)
+    monkeypatch.setattr(get_settings(), "PASSWORD_TRIES_PER_ADDRESS", 5)
+    c = client()
+    first = next_mobile()
+    for _ in range(3):
+        assert c.post("/api/v1/auth/login", json={"mobile": first, "password": "wrong-pass-1"}).status_code != 429
+    assert c.post("/api/v1/auth/login", json={"mobile": first, "password": "wrong-pass-1"}).status_code == 429
+    second = next_mobile()
+    for _ in range(2):
+        assert c.post("/api/v1/auth/login", json={"mobile": second, "password": "wrong-pass-1"}).status_code != 429
+    refused = c.post("/api/v1/auth/login", json={"mobile": second, "password": "wrong-pass-1"})
+    assert refused.status_code == 429, "five tries from one address, whatever the numbers"
+
+
+def test_an_unknown_number_costs_the_same_password_check_as_a_wrong_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A quicker answer for numbers without an account would let anyone list who has one.
+    real = security._hasher
+    calls: list[str] = []
+
+    class CountingHasher:
+        def hash(self, password: str) -> str:
+            calls.append("hash")
+            return real.hash(password)
+
+        def verify(self, password_hash: str, password: str) -> bool:
+            calls.append("verify")
+            return real.verify(password_hash, password)
+
+    monkeypatch.setattr(security, "_hasher", CountingHasher())
+    unknown = client().post("/api/v1/auth/login", json={"mobile": next_mobile(), "password": "wrong-pass-1"})
+    assert unknown.status_code == 401 and unknown.json()["code"] == "invalid_login"
+    assert calls == ["hash"], "the unknown number went through a full password hash"
 
 
 def test_owner_needs_password_and_a_code_on_a_new_device() -> None:

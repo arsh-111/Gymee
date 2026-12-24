@@ -1,7 +1,7 @@
 """The owner's analytics (DSH-4, proposed DSH-6 to DSH-9). Pure functions over plain values."""
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
@@ -80,7 +80,7 @@ def new_members(periods: list[PaidPeriod], first: date, end: date) -> int:
 
 
 def month_trend(
-    periods: list[PaidPeriod], payments: list[Mapping[str, Any]], firsts: list[date], today: date
+    periods: list[PaidPeriod], payments: Sequence[Mapping[str, Any]], firsts: list[date], today: date
 ) -> list[dict[str, Any]]:
     """Per month: money kept (after voids and refunds), members paid up at its end (today
     for the current month) and new members."""
@@ -106,13 +106,13 @@ def collected(payments: Iterable[Mapping[str, Any]]) -> int:
     return sum(_net(p) for p in payments)
 
 
-def payers(payments: list[Mapping[str, Any]]) -> dict[str, int]:
+def payers(payments: Sequence[Mapping[str, Any]]) -> dict[str, int]:
     """Members who paid something they kept, and the amount."""
     kept = [p for p in payments if _net(p) > 0]
     return {"members": len({p["member_id"] for p in kept}), "amount_paise": collected(kept)}
 
 
-def by_method(payments: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+def by_method(payments: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Money kept per payment method, largest first."""
     totals: dict[str, list[int]] = {}
     for payment in payments:

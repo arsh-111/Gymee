@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import {
   addPaidMember,
   memberWithAccount,
@@ -6,6 +6,7 @@ import {
   SEED,
   shot,
   signInWithPassword,
+  test,
 } from "./helpers";
 
 // About 20 metres from the seed gym's sample location (18.5204, 73.8567).

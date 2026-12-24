@@ -51,3 +51,5 @@ next-env.d.ts
 test-results/
 playwright-report/
 apps/web/public/dev-library.json
+# Local database copies from `make backup`
+backups/

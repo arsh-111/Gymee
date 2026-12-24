@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import {
   inboxMark,
   latestCode,
@@ -8,6 +8,7 @@ import {
   signInWithCode,
   signInWithPassword,
   waitForMessage,
+  test,
 } from "./helpers";
 
 test("The platform administrator registers a second gym, and its owner signs in", async ({

@@ -1,5 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
-import { inboxMark, randomMobile, SEED, shot, signInWithPassword, waitForMessage } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import {
+  inboxMark,
+  randomMobile,
+  SEED,
+  shot,
+  signInWithPassword,
+  waitForMessage,
+  test,
+} from "./helpers";
 
 async function addMember(page: Page, name: string, mobile: string) {
   await page.getByRole("link", { name: "Add member" }).click();

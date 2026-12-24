@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     ANALYTICS_TOP_PEOPLE: int = 10
     # A device clock off by more than this is shown to the owner (B8 "Watch it").
     DEVICE_CLOCK_WARN_SECONDS: int = 120
+    # NFR-9 and Part A "Watch it": when the team hears about an entrance device.
+    DEVICE_SILENT_ALERT_MINUTES: int = 30
+    DEVICE_WAITING_ALERT_HOURS: int = 24
 
     # Joining a gym (USR-4, USR-6)
     JOIN_REQUEST_DAYS: int = 7
@@ -119,6 +122,13 @@ class Settings(BaseSettings):
     # Request limits on sign-in codes (B11): per number in 15 minutes, per address per hour.
     CODE_REQUESTS_PER_NUMBER: int = 5
     CODE_REQUESTS_PER_ADDRESS: int = 60
+    # Password tries (B11): per number in 15 minutes, and per address per hour against
+    # one machine trying many numbers.
+    PASSWORD_TRIES_PER_NUMBER: int = 10
+    PASSWORD_TRIES_PER_ADDRESS: int = 100
+    # Proxies in front of the web app that add the caller's address to X-Forwarded-For:
+    # 1 for the load balancer (or for the web app itself, in development), 2 with a CDN too.
+    FORWARDED_FOR_HOPS: int = 1
 
     ERROR_TRACKING_DSN: str = ""
     LOG_LEVEL: str = "INFO"

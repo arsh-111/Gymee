@@ -1,0 +1,19 @@
+# Alerts and what to do
+
+NFR-9. Alerts are error-level log lines that start with `alert:`. With `ERROR_TRACKING_DSN` set, they go to the error tracker (Sentry or self-hosted GlitchTip), which notifies the team. So do unhandled errors and jobs that have failed for good. Each alert is raised once a day per subject, not on every check.
+
+Alerts and error reports never hold mobile numbers, codes, tokens, coordinates or health answers (`tests/integration/test_device_alerts_and_error_reports.py`).
+
+| Alert or error | Meaning | What to do |
+| --- | --- | --- |
+| `entrance device … has not been heard from for N minutes while the gym is open` | No sync for 30 minutes (`DEVICE_SILENT_ALERT_MINUTES`) in opening hours. The device may be off, offline, or failing to upload. | Phone the gym. Ask whether the device screen is on and online. Scans are kept on the device and upload when it reconnects. If it is lost, follow `lost-device.md`. |
+| `entrance device … last reported N scans waiting` | Scans have waited more than 24 hours (`DEVICE_WAITING_ALERT_HOURS`). | Ask the gym to open the entrance screen while online. If uploads still fail, look for errors from `/api/v1/sync/scans` in the error tracker. |
+| `entrance device … has a clock N seconds out` | The device clock is more than 2 minutes off (`DEVICE_CLOCK_WARN_SECONDS`). Scans from the future are flagged, not counted. | Ask the gym to turn on automatic date and time on the device. |
+| `job … failed, attempt 8` | A background job gave up after 8 tries, for example a receipt that WhatsApp kept refusing. | Read `last_error` on the job's `outbox` row. Fix the cause (an expired WhatsApp token, a template not approved), then set `failed_at = NULL, attempts = 0` on the row to run it again. Doing it again sends nothing twice. |
+| `unhandled error` | An API request failed with a bug. | Read the stack trace in the error tracker, write a failing test, fix it. |
+
+## Where the checks run
+
+- Device checks: the worker task `attendance.watch_devices`, every 10 minutes.
+- Job failures: the worker loop logs at error level when a job gives up (`app/worker.py`).
+- Errors: the API and the worker both start error tracking when they start (`app/core/monitoring.py`).

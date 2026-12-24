@@ -25,15 +25,6 @@ PAYING = ("active", "due_soon", "frozen")
 NOT_VISITED_SHOWN = 20
 
 
-def _amount_owed(session: Session, gym_id: UUID, member_id: UUID) -> int:
-    """What the member owes next: a balance, or the renewal at today's fee. 0 when the
-    plan no longer has a fee to renew on."""
-    try:
-        return int(billing.payment_quote(session, gym_id, member_id, None)["amount_paise"])
-    except AppError:
-        return 0
-
-
 def _due_and_overdue(
     snapshots: list[members.MemberSnapshot], facts: members.GymFacts
 ) -> tuple[list[members.MemberSnapshot], list[members.MemberSnapshot]]:
@@ -70,12 +61,9 @@ def dashboard(session: Session, gym_id: UUID, *, is_owner: bool, plan_months: in
         (s for s in snapshots if s.status in CURRENT and (s.last_visit_on is None or s.last_visit_on < cutoff)),
         key=lambda s: (s.last_visit_on is not None, s.last_visit_on, s.name.lower()),
     )
-    month = billing.list_payments(session, gym_id, from_on=today.replace(day=1), to_on=today)
-    collected_today = sum(
-        p["amount_paise"] - p["refunded_paise"]
-        for p in month["items"]
-        if p["paid_on"] == today and p["status"] != "voided"
-    )
+    month = billing.payments_for_reports(session, gym_id, from_on=today.replace(day=1), to_on=today)
+    kept = [p for p in month if p["status"] != "voided"]
+    collected_today = sum(p["amount_paise"] - p["refunded_paise"] for p in kept if p["paid_on"] == today)
     result: dict[str, Any] = {
         "today": today,
         "active_members": sum(1 for s in snapshots if s.status in CURRENT),
@@ -100,18 +88,19 @@ def dashboard(session: Session, gym_id: UUID, *, is_owner: bool, plan_months: in
         return result
     plan_list = plans.list_plans(session, gym_id, include_unpriced=True)
     plan_ids = {p.id for p in plan_list if p.length_months == plan_months} if plan_months else None
+    owed = billing.amounts_owed(session, gym_id, due + overdue)
     result |= {
-        "collected_this_month_paise": month["collected_paise"],
-        "due_amount_paise": sum(_amount_owed(session, gym_id, s.id) for s in due),
-        "overdue_paise": sum(_amount_owed(session, gym_id, s.id) for s in overdue),
+        "collected_this_month_paise": sum(p["amount_paise"] - p["refunded_paise"] for p in kept),
+        "due_amount_paise": sum(owed[s.id] for s in due),
+        "overdue_paise": sum(owed[s.id] for s in overdue),
         "productivity": attendance.productivity_summary(session, gym_id, snapshots, plan_ids),
         "plan_lengths": sorted({p.length_months for p in plan_list}),
     }
     return result
 
 
-def _owed(session: Session, gym_id: UUID, people: list[members.MemberSnapshot]) -> dict[str, int]:
-    return {"members": len(people), "amount_paise": sum(_amount_owed(session, gym_id, s.id) for s in people)}
+def _owed(people: list[members.MemberSnapshot], owed: dict[UUID, int]) -> dict[str, int]:
+    return {"members": len(people), "amount_paise": sum(owed[s.id] for s in people)}
 
 
 def analytics(session: Session, gym_id: UUID, month: date) -> dict[str, Any]:
@@ -129,13 +118,13 @@ def analytics(session: Session, gym_id: UUID, month: date) -> dict[str, Any]:
     end = min(last, facts.today)
     snapshots = members.member_snapshots(session, gym_id)
     periods = members.paid_periods(session, gym_id)
-    # list_payments reads at most a year, which ANALYTICS_REVENUE_MONTHS stays within.
     months = rules.months_back(first, settings.ANALYTICS_REVENUE_MONTHS)
-    payments = billing.list_payments(session, gym_id, from_on=months[0], to_on=end)["items"]
+    payments = billing.payments_for_reports(session, gym_id, from_on=months[0], to_on=end)
     in_month = [p for p in payments if first <= p["paid_on"] <= end]
     times = attendance.visit_times(session, gym_id, first, end)
     names = {s.id: s.name for s in snapshots}
     due, overdue = _due_and_overdue(snapshots, facts)
+    owed = billing.amounts_owed(session, gym_id, due + overdue)
     paying = [s for s in snapshots if s.status in PAYING]
     part_paid = [s for s in paying if s.balance_paise > 0]
     plan_names = {p.id: p.name for p in plans.list_plans(session, gym_id, include_unpriced=True)}
@@ -155,8 +144,8 @@ def analytics(session: Session, gym_id: UUID, month: date) -> dict[str, Any]:
         "paid": paid,
         "average_paid_paise": paid["amount_paise"] // paid["members"] if paid["members"] else None,
         "part_paid": {"members": len(part_paid), "amount_paise": sum(s.balance_paise for s in part_paid)},
-        "due": _owed(session, gym_id, due),
-        "overdue": _owed(session, gym_id, overdue),
+        "due": _owed(due, owed),
+        "overdue": _owed(overdue, owed),
         "months": rules.month_trend(periods, payments, months, facts.today),
         "methods": rules.by_method(in_month),
         "visits": rules.visit_summary(times),

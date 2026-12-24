@@ -1,5 +1,41 @@
 import { execSync } from "node:child_process";
-import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
+
+/** The test every spec uses. A page that breaks the content security policy fails its
+ * test: the browser blocks the camera, 3D view or picture with nothing else to show
+ * for it (NFR-6). Contexts a test opens itself are watched too. */
+export const test = base.extend<{ policyGuard: void }>({
+  policyGuard: [
+    async ({ browser, context }, use) => {
+      const violations: string[] = [];
+      const watch = (watched: BrowserContext): void => {
+        watched.on("console", (message) => {
+          if (message.type() === "error" && message.text().includes("Content Security Policy")) {
+            violations.push(`${message.location().url}: ${message.text()}`);
+          }
+        });
+      };
+      watch(context);
+      const openContext = browser.newContext.bind(browser);
+      browser.newContext = async (...options) => {
+        const opened = await openContext(...options);
+        watch(opened);
+        return opened;
+      };
+      await use();
+      browser.newContext = openContext;
+      expect(violations, "pages broke the content security policy").toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 export const SEED = {
   admin: "9800000001",
@@ -73,7 +109,11 @@ export async function signInWithCode(page: Page, mobile: string): Promise<void> 
   await page.getByRole("button", { name: "Send code" }).click();
   const code = await latestCode(page.request, mobile, before);
   await page.getByLabel("Code").fill(code);
+  // Wait for the answer, so the session cookie is set before the caller moves on;
+  // the answer may also be a refusal, which some tests expect.
+  const answered = page.waitForResponse((r) => r.url().includes("/api/v1/auth/otp/verify"));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await answered;
 }
 
 export async function signInWithPassword(page: Page, mobile: string, password: string) {

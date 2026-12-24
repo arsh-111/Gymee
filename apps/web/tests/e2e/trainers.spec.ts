@@ -1,4 +1,4 @@
-import { expect, test, type Browser } from "@playwright/test";
+import { expect, type Browser } from "@playwright/test";
 import {
   acceptInvitation,
   addPaidMember,
@@ -9,6 +9,7 @@ import {
   shot,
   signInWithPassword,
   waitForMessage,
+  test,
 } from "./helpers";
 
 // A 1×1 picture: the server re-encodes whatever it gets (B11).

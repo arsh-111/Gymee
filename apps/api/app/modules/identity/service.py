@@ -294,10 +294,15 @@ def login_with_password(
 ) -> PasswordLoginOutcome:
     """AUTH-2: password, plus a one-time code when the device is new."""
     mobile = normalise_mobile(raw_mobile)
-    rate_limit.hit("password", mobile, 10, timedelta(minutes=15))
+    settings = get_settings()
+    rate_limit.hit("password", mobile, settings.PASSWORD_TRIES_PER_NUMBER, timedelta(minutes=15))
+    rate_limit.hit("password_ip", client_ip, settings.PASSWORD_TRIES_PER_ADDRESS, timedelta(hours=1))
     user_id = find_user_id(session, mobile)
     password_hash = get_user(session, user_id).password_hash if user_id else None
-    if user_id is None or not verify_password(password_hash, password):
+    # Checked before looking at user_id: an unknown number must cost the same hashing time
+    # as a wrong password, or how fast the answer comes would tell which numbers have accounts.
+    is_right = verify_password(password_hash, password)
+    if user_id is None or not is_right:
         raise AppError("invalid_login", "Mobile number or password is not right.", 401)
     rate_limit.clear("password", mobile)
     if device_token and _is_trusted(session, user_id, device_token):
