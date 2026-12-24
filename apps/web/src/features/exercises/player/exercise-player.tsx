@@ -6,7 +6,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { buildFigure, COLOURS, type Figure, type MuscleId, type WatchPart } from "./figure";
+import { distanceToFit, motionFocus, pathLine } from "./focus";
 import { frameAt, mixColour, squeezeAmount, type Movement } from "./movement";
+import { flex, glow } from "./muscle-look";
 import { anchorsOf, buildProps } from "./props";
 import {
   centreOf,
@@ -29,8 +31,11 @@ export type PlayerProps = {
 };
 
 const SPEEDS = [1, 0.5, 0.25] as const;
-// Auto zoom: one repetition shows the whole body, the next the working muscle (EXL-10).
-const CLOSE_DISTANCE = 0.95;
+// Auto zoom (EXL-10): two repetitions watch the moving part of the body, the third shows
+// the whole body for context.
+const FOCUS_REPS = 2;
+const MIN_FOCUS_DISTANCE = 0.8;
+const PATH_COLOUR = 0x0d9488;
 const SMOOTHING = 3; // per second
 const LABEL_GAP = 12; // px between a label and its point
 
@@ -66,7 +71,6 @@ type Live = {
 export default function ExercisePlayer(props: PlayerProps) {
   const holder = useRef<HTMLDivElement>(null);
   const mainTag = useRef<HTMLSpanElement>(null);
-  const watchTag = useRef<HTMLSpanElement>(null);
   // B10: start paused for people who prefer less motion.
   const [startsStill] = useState(prefersReducedMotion);
   const live = useRef<Live>({
@@ -91,7 +95,6 @@ export default function ExercisePlayer(props: PlayerProps) {
     // Controls talk to the running scene through `live`.
     return startScene(container, JSON.parse(spec) as PlayerProps, live, {
       mainTag: mainTag.current,
-      watchTag: watchTag.current,
       onPhase: setPhase,
       onAutoZoomOff: () => setIsAutoZoom(false),
     });
@@ -135,7 +138,7 @@ export default function ExercisePlayer(props: PlayerProps) {
         <span ref={mainTag} className={styles.mainTag} aria-hidden="true">
           {props.mainLabel}
         </span>
-        <span ref={watchTag} className={styles.watchTag} aria-hidden="true">
+        <span className={styles.watchTag} aria-hidden="true">
           {props.watchText}
         </span>
       </div>
@@ -182,7 +185,8 @@ export default function ExercisePlayer(props: PlayerProps) {
         <span className={styles.swatchStretch} /> {t("exercise.legend_stretch")}{" "}
         <span className={styles.swatchSqueeze} /> {t("exercise.legend_squeeze")}{" "}
         <span className={styles.swatchHelper} /> {t("exercise.legend_helper")}{" "}
-        <span className={styles.swatchWatch} /> {t("exercise.legend_watch")}
+        <span className={styles.swatchWatch} /> {t("exercise.legend_watch")}{" "}
+        <span className={styles.swatchPath} /> {t("exercise.legend_path")}
       </p>
     </div>
   );
@@ -190,7 +194,6 @@ export default function ExercisePlayer(props: PlayerProps) {
 
 type Hooks = {
   mainTag: HTMLSpanElement | null;
-  watchTag: HTMLSpanElement | null;
   onPhase: (phase: number) => void;
   onAutoZoomOff: () => void;
 };
@@ -247,7 +250,26 @@ function startScene(
 
   const mainMeshes = props.mainMuscles.flatMap((id) => figure.muscles.get(id) ?? []);
   const helperMeshes = props.helperMuscles.flatMap((id) => figure.muscles.get(id) ?? []);
-  for (const mesh of helperMeshes) paint(mesh, COLOURS.helper);
+  for (const mesh of helperMeshes) {
+    paint(mesh, COLOURS.helper);
+    glow(mesh, COLOURS.helper, 0.12);
+  }
+
+  // What moves in one repetition, and the path of the moving hands or feet.
+  const focus = motionFocus(figure, movement, lockTarget, mainMeshes);
+  const focusDistance = Math.min(
+    Math.max(distanceToFit(focus.radius, camera.fov, width() / height()), MIN_FOCUS_DISTANCE),
+    whole.distance,
+  );
+  const pathMaterial = new THREE.LineDashedMaterial({
+    color: PATH_COLOUR,
+    dashSize: 0.03,
+    gapSize: 0.02,
+    transparent: true,
+    opacity: 0.8,
+  });
+  const paths = focus.paths.map((path) => pathLine(path, pathMaterial));
+  for (const line of paths) scene.add(line);
 
   const clock = new THREE.Clock();
   const projected = new THREE.Vector3();
@@ -290,7 +312,13 @@ function startScene(
 
     const squeeze = squeezeAmount(movement, state.phase);
     const colour = mixColour(COLOURS.stretch, COLOURS.squeeze, squeeze);
-    for (const mesh of mainMeshes) paint(mesh, colour);
+    for (const mesh of mainMeshes) {
+      paint(mesh, colour);
+      flex(mesh, squeeze);
+      glow(mesh, colour, 0.08 + 0.4 * squeeze);
+    }
+    // Helpers work with the main muscle, but less.
+    for (const mesh of helperMeshes) flex(mesh, 0.35 + 0.3 * squeeze);
     const mainAt = centreOf(mainMeshes);
     for (const { ring, anchor } of rings) {
       anchor.getWorldPosition(ring.position);
@@ -298,9 +326,9 @@ function startScene(
     }
 
     if (state.isAutoZoom) {
-      const isClose = rep % 2 === 1;
-      const target = isClose ? mainAt : whole.center;
-      const distance = isClose ? CLOSE_DISTANCE : whole.distance;
+      const isClose = rep % (FOCUS_REPS + 1) < FOCUS_REPS;
+      const target = isClose ? focus.center : whole.center;
+      const distance = isClose ? focusDistance : whole.distance;
       const blend = 1 - Math.exp(-SMOOTHING * seconds);
       controls.target.lerp(target, blend);
       const wanted = controls.target.clone().addScaledVector(direction, distance);
@@ -313,7 +341,6 @@ function startScene(
     controls.update();
     renderer.render(scene, camera);
     place(hooks.mainTag, mainAt, "right");
-    if (rings[0]) place(hooks.watchTag, rings[0].ring.position, "left");
 
     // Slow phone: drop to plain pixels and no shadows once (B10).
     if (!isReduced && seconds > 0.045) slowFrames += 1;
@@ -345,6 +372,8 @@ function startScene(
     rig.dispose();
     ringGeometry.dispose();
     ringMaterial.dispose();
+    for (const line of paths) line.geometry.dispose();
+    pathMaterial.dispose();
     disposeStage();
     renderer.dispose();
     renderer.domElement.remove();

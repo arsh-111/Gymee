@@ -1073,7 +1073,8 @@
     "legend_stretch": "Stretching",
     "legend_squeeze": "Squeezing",
     "legend_helper": "Helping",
-    "legend_watch": "Keep an eye on"
+    "legend_watch": "Keep an eye on",
+    "legend_path": "Path of the movement"
   },
   "plan": {
     "next_weight": "Next time: try {kg} kg",
