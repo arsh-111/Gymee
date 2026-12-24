@@ -18,7 +18,7 @@ export type Equipment = {
   update: () => void;
   /** Where each hand must be to hold a bar carried on the back or front (null otherwise). */
   barGrips: () => Record<Side, THREE.Vector3> | null;
-  /** Weight plates, for fading when they block the close-up. */
+  /** Weight plates and dumbbell heads, for fading when they block the close-up. */
   plates: THREE.Mesh[];
   /** Where the feet must be at this point of the loop (bike pedals), or null. */
   pedalTargets: Machine["pedalTargets"];
@@ -151,9 +151,12 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
   function dumbbell(): THREE.Group {
     const made = new THREE.Group();
     rod(made, 0.14, 0.016, steel);
+    // Its own material, so the camera can fade this dumbbell alone when it blocks a close-up.
+    const headLook = material(0x17191d, 0, 0.78);
     for (const side of [-1, 1]) {
-      const head = rod(made, 0.075, 0.058, rubber, 6);
+      const head = rod(made, 0.075, 0.058, headLook, 6);
       head.position.x = side * (0.07 + 0.0375);
+      plates.push(head);
     }
     group.add(made);
     return made;
@@ -298,8 +301,9 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
         break;
       }
       case "cable": {
+        const toFoot = prop.to === "r_foot" || prop.to === "l_foot";
         if (prop.to === "hands") grips.l = grips.r = true;
-        else grips[prop.to === "r_hand" ? "r" : "l"] = true;
+        else if (!toFoot) grips[prop.to === "r_hand" ? "r" : "l"] = true;
         const pulley = placeOf(prop.from, anchors);
         // A cable tower on the floor just beyond its pulley, seen from the user. A pulley
         // right above the user (a pulldown) hangs from a top beam off a tower in front.
@@ -329,16 +333,30 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
         cable.frustumCulled = false;
         group.add(cable);
         const handle = new THREE.Group();
-        rod(handle, prop.to === "hands" ? 0.5 : 0.12, 0.012, chrome);
+        if (toFoot) {
+          // An ankle cuff: a padded strap round the lower shin.
+          const cuff = mesh(new THREE.TorusGeometry(0.05, 0.018, 10, 24), padding, handle);
+          cuff.rotation.x = Math.PI / 2;
+        } else {
+          rod(handle, prop.to === "hands" ? 0.5 : 0.12, 0.012, chrome);
+        }
         group.add(handle);
         updates.push(() => {
           const left = worldOf(l.grip);
           const right = worldOf(r.grip);
-          const end = prop.to === "hands" ? midpoint(left, right) : prop.to === "r_hand" ? right : left;
+          const ankle = (side: typeof l) => worldOf(side.ankle, new THREE.Vector3(0, 0.03, 0));
+          const end =
+            prop.to === "hands" ? midpoint(left, right)
+            : prop.to === "r_hand" ? right
+            : prop.to === "l_hand" ? left
+            : ankle(prop.to === "r_foot" ? r : l);
           ends.setXYZ(1, end.x, end.y, end.z);
           ends.needsUpdate = true;
           handle.position.copy(end);
-          if (prop.to === "hands") {
+          if (toFoot) {
+            const side = prop.to === "r_foot" ? r : l;
+            handle.quaternion.setFromUnitVectors(Y_AXIS, worldOf(side.knee).sub(worldOf(side.ankle)).normalize());
+          } else if (prop.to === "hands") {
             handle.scale.x = Math.max(1, (left.distanceTo(right) + 0.16) / 0.5);
             handle.quaternion.setFromUnitVectors(X_AXIS, left.sub(right).normalize());
           }

@@ -113,17 +113,22 @@ export function closeUpFraming(body: Body, groups: MuscleGroup[], direction: THR
  * plates that block the close-up). Each bar side has its own plate material.
  */
 export function fadeBlockers(plates: THREE.Mesh[], eye: THREE.Vector3, target: THREE.Vector3, isClose: boolean): void {
-  const line = new THREE.Line3(eye, target);
   const centre = new THREE.Vector3();
-  const nearest = new THREE.Vector3();
+  const toTarget = target.clone().sub(eye);
+  const range = toTarget.length();
+  toTarget.normalize();
   const faded = new Set<THREE.Material>();
   if (isClose) {
     for (const plate of plates) {
       plate.getWorldPosition(centre);
+      const toPlate = centre.sub(eye);
+      const distance = toPlate.length();
       const radius = (plate.geometry as THREE.CylinderGeometry).parameters.radiusTop;
-      line.closestPointToPoint(centre, true, nearest);
-      // Any plate near the line of sight hides part of a close-up, not only one dead on it.
-      if (nearest.distanceTo(centre) < radius + 0.22) faded.add(plate.material as THREE.Material);
+      // In the picture (within the view's half-height, widened by the weight's own size)
+      // and in front of the muscle: it hides part of the close-up.
+      const angle = toPlate.normalize().angleTo(toTarget);
+      const inView = angle < (VERTICAL_FOV / 2) * (Math.PI / 180) + Math.atan(radius / Math.max(0.1, distance));
+      if (inView && distance < range) faded.add(plate.material as THREE.Material);
     }
   }
   for (const plate of plates) {

@@ -132,7 +132,11 @@ export function buildMachine(model: MachineModel, at: THREE.Vector3, turn: THREE
     case "hip_abduction":
     case "hip_adduction": {
       seatWithBack(0.35);
-      block([0.5, 0.05, 0.5], 0, floorY + 0.4, 0.55, frame);
+      // Handles beside the seat for the hands.
+      for (const x of [-0.27, 0.27]) {
+        block([0.04, 0.2, 0.04], x, 0.0, 0.08, frame);
+        tube(0.016, rubber)(v(x, 0.1, -0.02), v(x, 0.1, 0.18));
+      }
       // Pads against the outside (abduction) or inside (adduction) of each knee, on arms
       // that pivot under the front of the seat.
       const outward = model === "hip_abduction" ? 1 : -1;
@@ -267,6 +271,46 @@ export function buildMachine(model: MachineModel, at: THREE.Vector3, turn: THREE
         const middle = left.clone().add(right).multiplyScalar(0.5);
         chain(v(0, floorY + 0.5, 1.1), middle);
         handle(left.clone().add(v(0.06, 0, 0)), right.clone().add(v(-0.06, 0, 0)));
+      });
+      break;
+    }
+    case "leg_press": {
+      // The sled of a 45-degree leg press: a foot plate that rides two rails running from
+      // the seat out past the straight-legged feet, with weight horns on its sides. The
+      // plate keeps the feet's first-pose angle and slides with them; the seat is a bench.
+      const soleOf = (side: Side) => {
+        const s = rig.sides[side];
+        return toLocal(worldOf(s.ball)).add(toLocal(worldOf(s.heel))).multiplyScalar(0.5);
+      };
+      const hips = toLocal(worldOf(rig.root));
+      const reach = soleOf("l").add(soleOf("r")).multiplyScalar(0.5);
+      const rail = reach.clone().sub(hips).normalize();
+      const turn = new THREE.Quaternion().setFromUnitVectors(v(0, 0, 1), rail.clone().negate());
+      const sled = new THREE.Group();
+      sled.quaternion.copy(turn);
+      object.add(sled);
+      const plate = kit.mesh(new THREE.BoxGeometry(0.7, 0.55, 0.04), frame, sled);
+      plate.position.z = -0.03;
+      for (const x of [-0.42, 0.42]) {
+        const horn = kit.mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.25, 12), chrome, sled);
+        horn.rotation.z = Math.PI / 2;
+        horn.position.set(x, -0.22, -0.3);
+        // Kept low and behind the foot plate so the feet on it stay in view.
+        const disc = kit.mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 32), rubber, sled);
+        disc.rotation.z = Math.PI / 2;
+        disc.position.set(x * 1.05, -0.22, -0.3);
+      }
+      for (const x of [-0.3, 0.3]) {
+        const from = hips.clone().addScaledVector(rail, 0.45).add(v(x, -0.32, 0));
+        tube(0.03, chrome)(from, reach.clone().addScaledVector(rail, 0.5).add(v(x, -0.32, 0)));
+        tube(0.04)(from, v(x, floorY, from.z));
+        const end = reach.clone().addScaledVector(rail, 0.5).add(v(x, -0.32, 0));
+        tube(0.04)(end, v(x, floorY, end.z));
+      }
+      updates.push(() => {
+        const at = soleOf("l").add(soleOf("r")).multiplyScalar(0.5);
+        // Only along the rails: the sled cannot move sideways or off its track.
+        sled.position.copy(reach).addScaledVector(rail, at.clone().sub(reach).dot(rail));
       });
       break;
     }

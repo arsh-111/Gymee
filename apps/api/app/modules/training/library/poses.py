@@ -155,6 +155,8 @@ def on_floor(
     squeeze: float | None = 0.5,
     view: Sequence[float] = (80, 15),
     floor: tuple[str, float] | None = None,
+    close_view: Sequence[float] | None = None,
+    rhythm: str | None = None,
 ) -> dict[str, Any]:
     """Lying face up on a mat with the pelvis held still (crunches, leg raises)."""
     return move(
@@ -168,6 +170,8 @@ def on_floor(
         rot=(-90, 0, 0),
         props=[MAT],
         view=view,
+        close_view=close_view,
+        rhythm=rhythm,
     )
 
 

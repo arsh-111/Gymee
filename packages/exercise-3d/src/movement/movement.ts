@@ -59,7 +59,7 @@ export type Prop =
     } & Place)
   | ({ kind: "box"; size: Vec3 } & Place)
   | ({ kind: "bar"; length?: number | null; posts?: boolean | null } & Place)
-  | { kind: "cable"; from: Place; to: "hands" | "r_hand" | "l_hand" }
+  | { kind: "cable"; from: Place; to: "hands" | "r_hand" | "l_hand" | "r_foot" | "l_foot" }
   | { kind: "mat" }
   | { kind: "pad"; follow: "shins" | "calves" | "feet" | "thighs"; size: Vec3 }
   | ({ kind: "machine"; model: MachineModel } & Place);
@@ -75,7 +75,8 @@ export type MachineModel =
   | "treadmill"
   | "bike"
   | "rower"
-  | "ab_wheel";
+  | "ab_wheel"
+  | "leg_press";
 
 export type Movement = {
   /** What stays put while the body moves: the feet on the floor, hands on a bar, or the
@@ -102,7 +103,7 @@ export type Movement = {
   plant_feet?: boolean | null;
   /** One hand rests on a bench or box: it stays where the first pose puts it, at height
    * `y` (metres), the arm reaching for it (the free hand in a one-arm row). */
-  plant_hand?: { side: "l" | "r"; y: number } | null;
+  plant_hand?: { side: "l" | "r" | "both"; y: number } | null;
   /** "rep": lift and lower with pauses (the default); "cycle": a repeating movement at an
    * even pace (treadmill, jumping jack); "hold": a still position that breathes (plank). */
   rhythm?: "rep" | "cycle" | "hold" | null;

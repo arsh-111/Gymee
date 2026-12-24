@@ -81,9 +81,10 @@ export function perform(
         r: rig.sides.r.ankle.getWorldQuaternion(new THREE.Quaternion()),
       }
     : null;
-  const handPlant = movement.plant_hand
-    ? rig.sides[movement.plant_hand.side].grip.getWorldPosition(new THREE.Vector3()).setY(movement.plant_hand.y)
-    : null;
+  const plantedSides: Side[] = !movement.plant_hand ? [] : movement.plant_hand.side === "both" ? ["l", "r"] : [movement.plant_hand.side];
+  const handPlants = new Map(
+    plantedSides.map((side) => [side, rig.sides[side].grip.getWorldPosition(new THREE.Vector3()).setY(movement.plant_hand!.y)]),
+  );
   const verticalBar = movement.props.find((p) => p.kind === "barbell" && p.hold === "hands" && p.path === "vertical");
   const barLine = verticalBar
     ? rig.sides.l.grip.getWorldPosition(new THREE.Vector3()).add(rig.sides.r.grip.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5)
@@ -112,7 +113,7 @@ export function perform(
       reachWithArm(rig, "r", right.add(shift));
     }
     if (plants && footTurns) for (const side of sides) reachWithLeg(rig, side, plants[side], footTurns[side]);
-    if (handPlant && movement.plant_hand) reachWithArm(rig, movement.plant_hand.side, handPlant);
+    for (const [side, at] of handPlants) reachWithArm(rig, side, at);
     const pedals = equipment.pedalTargets?.(phase);
     if (pedals) {
       // The ball of each foot rides its pedal; aim the ankle where that puts the ball.

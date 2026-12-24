@@ -169,7 +169,8 @@ class Bar(Place):
 class Cable(Strict):
     kind: Literal["cable"]
     origin: Place = Field(alias="from")
-    to: Literal["hands", "r_hand", "l_hand"]
+    # An ankle cuff clips to "r_foot" or "l_foot" (cable kickbacks).
+    to: Literal["hands", "r_hand", "l_hand", "r_foot", "l_foot"]
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
@@ -189,6 +190,7 @@ MachineModel = Literal[
     "bike",
     "rower",
     "ab_wheel",
+    "leg_press",
 ]
 
 
@@ -224,7 +226,7 @@ class Floor(Strict):
 
 
 class PlantedHand(Strict):
-    side: Literal["l", "r"]
+    side: Literal["l", "r", "both"]
     y: float = Field(ge=0, le=1.5)
 
 

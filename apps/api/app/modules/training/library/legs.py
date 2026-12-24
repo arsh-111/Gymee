@@ -5,6 +5,8 @@ still (`lock="l_foot"`) and the back foot's angles put it on the floor, or on th
 for the Bulgarian split squat, in every key.
 """
 
+from typing import Any
+
 from app.modules.training.library.poses import (
     BAR_ON_BACK,
     FRONT_RACK,
@@ -210,7 +212,7 @@ LEG_PRESS = exercise(
         rot=(-42, 0, 0),
         props=[
             {"kind": "bench", "pos": [0.0, 0.45, 0.05], "incline": 48},
-            {"kind": "pad", "follow": "feet", "size": [0.62, 0.03, 0.5]},
+            {"kind": "machine", "model": "leg_press", "at": "pelvis"},
         ],
         view=(78, 15),
     ),
@@ -245,7 +247,7 @@ ROMANIAN_DEADLIFT = exercise(
         tempo=3.6,
         squeeze=0.0,
         props=[{"kind": "barbell", "hold": "hands"}],
-        view=(80, 10),
+        view=(30, 12),
     ),
 )
 
@@ -611,6 +613,7 @@ GLUTE_BRIDGE = exercise(
         rot=(-90, 0, 0),
         props=[MAT],
         view=(80, 15),
+        close_view=(95, 4),
     ),
 )
 
@@ -642,6 +645,144 @@ HIP_THRUST = exercise(
             {"kind": "barbell", "hold": "hands"},
         ],
         view=(80, 12),
+        close_view=(95, 4),
+    ),
+)
+
+# Sitting on a hip machine whose back leans 20 degrees: thighs level, shins down.
+HIP_MACHINE_SIT = {"hip": [70.0, 6.0, 0.0], "knee": [90.0]}
+HIP_MACHINE_ROOT = (0.0, 0.555, 0.0)
+
+
+def on_hip_machine(model: str, *keys: dict[str, Any]) -> dict[str, Any]:
+    """Seated on the hip abduction or adduction machine, back against its reclined pad."""
+    return move(
+        *keys,
+        lock="pelvis",
+        ground=None,
+        tempo=3.0,
+        squeeze=0.5,
+        pos=HIP_MACHINE_ROOT,
+        rot=(-20, 0, 0),
+        props=[{"kind": "machine", "model": model, "at": "pelvis", "offset": [0.0, -0.11, 0.0]}],
+        view=(25, 25),
+        close_view=(70, 22),
+        plant_hand=("both", 0.55),
+    )
+
+
+HIP_ABDUCTION = exercise(
+    "hip-abduction",
+    "Hip abduction",
+    part="legs",
+    pattern="glutes",
+    level="beginner",
+    equipment=["machine"],
+    main=["abductors"],
+    helpers=["glutes"],
+    steps=[
+        "Sit in the machine with your back against the pad and the pads on the outside of your knees.",
+        "Push your knees out against the pads as far as is comfortable.",
+        "Hold for a moment.",
+        "Let your knees come back together slowly.",
+    ],
+    feel="The outside of your hips and the side of your glutes.",
+    avoid=["Leaning forward off the pad.", "Letting the weight slam back.", "Bouncing at the end."],
+    watch=("lower_back", "Lower back: stay against the pad."),
+    movement=on_hip_machine(
+        "hip_abduction",
+        key(0, merge(HIP_MACHINE_SIT, shoulder=(12, 20, 0), elbow=(30, 0))),
+        key(0.5, merge(HIP_MACHINE_SIT, hip=(70, 40, 0), shoulder=(12, 20, 0), elbow=(30, 0))),
+    ),
+)
+
+HIP_ADDUCTION = exercise(
+    "hip-adduction",
+    "Hip adduction",
+    part="legs",
+    pattern="leg_isolation",
+    level="beginner",
+    equipment=["machine"],
+    main=["adductors"],
+    helpers=[],
+    steps=[
+        "Sit in the machine with your back against the pad and the pads on the inside of your knees.",
+        "Squeeze your knees together against the pads.",
+        "Hold for a moment.",
+        "Let your legs open slowly back out.",
+    ],
+    feel="Your inner thighs.",
+    avoid=["Opening wider than is comfortable.", "Letting the weight pull your legs apart fast.", "Leaning forward."],
+    watch=("lower_back", "Lower back: stay against the pad."),
+    movement=on_hip_machine(
+        "hip_adduction",
+        key(0, merge(HIP_MACHINE_SIT, hip=(70, 40, 0), shoulder=(12, 20, 0), elbow=(30, 0))),
+        key(0.5, merge(HIP_MACHINE_SIT, shoulder=(12, 20, 0), elbow=(30, 0))),
+    ),
+)
+
+CABLE_GLUTE_KICKBACK = exercise(
+    "cable-glute-kickback",
+    "Cable glute kickback",
+    part="legs",
+    pattern="glutes",
+    level="beginner",
+    equipment=["cable"],
+    main=["glutes"],
+    helpers=["hamstrings"],
+    stresses=["lower_back"],
+    steps=[
+        "Strap a cuff round your right ankle and clip it to a low pulley in front of you.",
+        "Hold the machine, lean forward a little and stand on your left leg.",
+        "Kick your right leg straight back, squeezing your glute.",
+        "Bring it forward slowly, then swap legs after your set.",
+    ],
+    feel="The glute of the leg that kicks back.",
+    avoid=["Arching your back to kick higher.", "Swinging the leg.", "Twisting your hips open."],
+    watch=("lower_back", "Lower back: don't arch to kick higher."),
+    movement=move(
+        key(0, pose(spine=(14, 0, 0), l_hip=(14, 4, 6), l_knee=8, r_hip=(30, 2, 0), r_knee=25, shoulder=(68, 10, 0), elbow=(12, -90))),
+        key(0.5, pose(spine=(14, 0, 0), l_hip=(14, 4, 6), l_knee=8, r_hip=(-22, 2, 0), r_knee=8, shoulder=(68, 10, 0), elbow=(12, -90))),
+        lock="l_foot",
+        tempo=3.0,
+        squeeze=0.5,
+        rot=(8, 0, 0),
+        props=[{"kind": "cable", "from": {"pos": [-0.1, 0.12, 0.62]}, "to": "r_foot"}],
+        view=(95, 10),
+        close_view=(150, 15),
+        plant_hand=("both", 1.0),
+    ),
+)
+
+WALL_SIT = exercise(
+    "wall-sit",
+    "Wall sit",
+    part="legs",
+    pattern="squat",
+    level="beginner",
+    equipment=["bodyweight"],
+    unit="seconds",
+    main=["quads"],
+    helpers=["glutes"],
+    stresses=["knee"],
+    steps=[
+        "Stand with your back flat against a wall and walk your feet forward.",
+        "Slide down until your thighs are level with the floor and your knees are over your ankles.",
+        "Keep your back against the wall and breathe steadily.",
+        "Hold for the time set, then slide back up.",
+    ],
+    feel="The front of your thighs, burning more the longer you hold.",
+    avoid=["Letting your knees go past your toes.", "Pushing on your thighs with your hands.", "Holding your breath."],
+    watch=("knees", "Knees: above your ankles."),
+    movement=move(
+        key(0, pose(hip=(88, 8, 4), knee=88, ankle=-2, shoulder=(8, 12, 0), elbow=(10, 0))),
+        key(0.5, pose(hip=(88, 8, 4), knee=88, ankle=-2, shoulder=(8, 12, 0), elbow=(10, 0))),
+        tempo=4.5,
+        squeeze=None,
+        props=[{"kind": "box", "at": "pelvis", "offset": [0.0, 0.0, -0.21], "y": 0.0, "size": [1.4, 2.1, 0.1]}],
+        view=(70, 10),
+        close_view=(40, 12),
+        rhythm="hold",
     ),
 )
 
@@ -665,4 +806,8 @@ LEGS = [
     SEATED_CALF_RAISE,
     GLUTE_BRIDGE,
     HIP_THRUST,
+    HIP_ABDUCTION,
+    HIP_ADDUCTION,
+    CABLE_GLUTE_KICKBACK,
+    WALL_SIT,
 ]
