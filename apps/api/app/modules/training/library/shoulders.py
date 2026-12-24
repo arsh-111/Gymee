@@ -40,6 +40,7 @@ OVERHEAD_PRESS = exercise(
         tempo=3.2,
         props=[{"kind": "barbell", "hold": "hands"}],
         view=(60, 8),
+        close_view=(50, 10),
     ),
 )
 
@@ -71,6 +72,7 @@ SEATED_DUMBBELL_PRESS = exercise(
         pos=SEATED_ROOT,
         props=[DUMBBELLS, {"kind": "bench", "pos": [0.0, 0.45, -0.1], "incline": 85}],
         view=(30, 10),
+        close_view=(50, 10),
     ),
 )
 
@@ -98,6 +100,7 @@ LATERAL_RAISE = exercise(
         tempo=3.0,
         props=[DUMBBELLS],
         view=(15, 6),
+        close_view=(28, 28),
     ),
 )
 
@@ -125,6 +128,7 @@ FRONT_RAISE = exercise(
         tempo=3.0,
         props=[DUMBBELLS],
         view=(60, 6),
+        close_view=(40, 8),
     ),
 )
 
@@ -211,6 +215,69 @@ DUMBBELL_SHRUG = exercise(
     ),
 )
 
+REVERSE_PEC_DECK = exercise(
+    "reverse-pec-deck",
+    "Reverse pec deck",
+    part="shoulders",
+    pattern="shoulder_raise",
+    level="beginner",
+    equipment=["machine"],
+    main=["rear_delts"],
+    helpers=["upper_back"],
+    stresses=["shoulder"],
+    steps=[
+        "Sit facing the machine with your chest against the pad.",
+        "Hold the handles in front of you at shoulder height, arms nearly straight.",
+        "Open your arms out wide until they are in line with your body.",
+        "Bring the handles back slowly to the front.",
+    ],
+    feel="The backs of your shoulders and between your shoulder blades.",
+    avoid=["Shrugging your shoulders up.", "Bending your elbows to pull.", "Swinging the handles back."],
+    watch=("neck", "Neck and traps: don't shrug up."),
+    movement=move(
+        key(0, merge(SEATED, spine=(6, 0, 0), shoulder=(86, 8, 0), elbow=(12, 0))),
+        key(0.5, merge(SEATED, spine=(6, 0, 0), shoulder=(6, 86, 0), elbow=(12, 90))),
+        lock="pelvis",
+        ground=None,
+        tempo=3.0,
+        squeeze=0.5,
+        pos=SEATED_ROOT,
+        props=[{"kind": "machine", "model": "pec_deck", "at": "pelvis", "offset": [0.0, -0.11, 0.0], "rot": [0, 180, 0]}],
+        view=(150, 15),
+        close_view=(165, 25),
+        plant_feet=True,
+    ),
+)
+
+UPRIGHT_ROW = exercise(
+    "upright-row",
+    "Upright row",
+    part="shoulders",
+    pattern="shoulder_raise",
+    level="intermediate",
+    equipment=["barbell"],
+    main=["side_delts"],
+    helpers=["traps", "biceps"],
+    stresses=["shoulder"],
+    steps=[
+        "Stand tall holding a light bar in front of your thighs, hands about shoulder-width apart.",
+        "Lift the bar straight up close to your body, leading with your elbows.",
+        "Stop when your elbows reach shoulder height.",
+        "Lower the bar slowly back to your thighs.",
+    ],
+    feel="The sides of your shoulders and the top of your back.",
+    avoid=["Lifting your elbows above your shoulders.", "Swinging the bar up.", "Letting the bar drift away from you."],
+    watch=("elbows", "Elbows: stop at shoulder height."),
+    movement=move(
+        key(0, merge(STAND, shoulder=(6, 14, 0), elbow=(6, -90))),
+        key(0.5, merge(STAND, shoulder=(18, 80, 60), elbow=(120, -90))),
+        tempo=3.0,
+        props=[{"kind": "barbell", "hold": "hands", "length": 1.5, "path": "vertical"}],
+        view=(35, 8),
+        close_view=(30, 15),
+    ),
+)
+
 SHOULDERS = [
     OVERHEAD_PRESS,
     SEATED_DUMBBELL_PRESS,
@@ -219,4 +286,6 @@ SHOULDERS = [
     REVERSE_FLY,
     FACE_PULL,
     DUMBBELL_SHRUG,
+    REVERSE_PEC_DECK,
+    UPRIGHT_ROW,
 ]

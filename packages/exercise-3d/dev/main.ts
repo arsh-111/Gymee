@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { createBody } from "../src/body/body";
 import { BODY_HEADER_URL } from "../src/body/asset";
 import { fetchBody } from "../src/body/load";
-import { CAMERA_FOV, closeDirection, distanceToFit, fadeBlockers, muscleCentre, muscleRadius, viewDirection, wholeBodyFraming } from "../src/camera/views";
+import { CAMERA_FOV, closeDirection, closeUpFraming, fadeBlockers, viewDirection, wholeBodyFraming } from "../src/camera/views";
 import type { Movement } from "../src/movement/movement";
 import { perform, type Performance } from "../src/player/perform";
 import { addLighting, prepareRenderer } from "../src/stage/lighting";
@@ -78,9 +78,8 @@ async function showExercise(slug: string, phase: number, zoom: number): Promise<
   let distance: number;
   let direction: THREE.Vector3;
   if (zoom) {
-    target = muscleCentre(body, performance.mainGroups);
-    distance = Math.max(0.75, distanceToFit(muscleRadius(body, performance.mainGroups, target), aspect) * 1.15);
     direction = viewDirection(closeDirection(movement, performance.mainGroups));
+    ({ target, distance } = closeUpFraming(body, performance.mainGroups, direction, aspect));
   } else {
     target = whole.centre;
     distance = whole.distance;

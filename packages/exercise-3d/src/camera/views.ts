@@ -63,11 +63,11 @@ export function wholeBodyFraming(body: Body, performance: Performance, aspect: n
   return { centre, distance: Math.max(1.6, distanceToFit(radius, aspect) * 1.02) };
 }
 
-/** The centre of the working muscles as they are now, from the skinned mesh itself. */
-export function muscleCentre(body: Body, groups: MuscleGroup[]): THREE.Vector3 {
-  const sum = new THREE.Vector3();
+/** Sampled world points of the working muscles as posed now, split by body side. */
+function musclePoints(body: Body, groups: MuscleGroup[]): Record<"l" | "r", THREE.Vector3[]> {
+  const sides = { l: [] as THREE.Vector3[], r: [] as THREE.Vector3[] };
   const point = new THREE.Vector3();
-  let count = 0;
+  const local = new THREE.Vector3();
   for (const group of groups) {
     const entry = body.muscles.get(group);
     if (!entry) continue;
@@ -76,29 +76,36 @@ export function muscleCentre(body: Body, groups: MuscleGroup[]): THREE.Vector3 {
     const step = Math.max(1, Math.floor(total / 400));
     for (let i = 0; i < total; i += step) {
       mesh.getVertexPosition(i, point);
-      sum.add(point.applyMatrix4(mesh.matrixWorld));
-      count++;
+      const world = point.applyMatrix4(mesh.matrixWorld).clone();
+      // The body's left is +X in its own frame.
+      sides[body.rig.root.worldToLocal(local.copy(world)).x >= 0 ? "l" : "r"].push(world);
     }
   }
-  return count ? sum.divideScalar(count) : body.rig.chest.getWorldPosition(new THREE.Vector3());
+  return sides;
 }
 
-/** How big the working muscles are, for the close-up distance (metres, radius). */
-export function muscleRadius(body: Body, groups: MuscleGroup[], centre: THREE.Vector3): number {
-  const point = new THREE.Vector3();
-  let far = 0;
-  for (const group of groups) {
-    const entry = body.muscles.get(group);
-    if (!entry) continue;
-    const { mesh } = entry;
-    const total = mesh.geometry.attributes.position.count;
-    const step = Math.max(1, Math.floor(total / 300));
-    for (let i = 0; i < total; i += step) {
-      mesh.getVertexPosition(i, point);
-      far = Math.max(far, point.applyMatrix4(mesh.matrixWorld).distanceTo(centre));
-    }
+function centreOf(points: THREE.Vector3[]): THREE.Vector3 {
+  return points.reduce((sum, p) => sum.add(p), new THREE.Vector3()).divideScalar(Math.max(1, points.length));
+}
+
+/**
+ * The close-up on the working muscles: where to look and from how far. Muscles on both
+ * sides that sit far apart (shoulders, arms, legs) are seen on the side nearer the camera;
+ * centring between them would put the head or the pelvis in the middle of the picture.
+ */
+export function closeUpFraming(body: Body, groups: MuscleGroup[], direction: THREE.Vector3, aspect: number) {
+  const { l, r } = musclePoints(body, groups);
+  let points = [...l, ...r];
+  if (l.length && r.length) {
+    const left = centreOf(l);
+    const right = centreOf(r);
+    if (left.distanceTo(right) > 0.28) points = left.dot(direction) > right.dot(direction) ? l : r;
   }
-  return THREE.MathUtils.clamp(far * 0.85, 0.22, 0.6);
+  if (!points.length) return { target: body.rig.chest.getWorldPosition(new THREE.Vector3()), distance: 1 };
+  const target = centreOf(points);
+  const far = points.reduce((most, p) => Math.max(most, p.distanceTo(target)), 0);
+  const radius = THREE.MathUtils.clamp(far * 0.85, 0.22, 0.6);
+  return { target, distance: Math.max(0.75, distanceToFit(radius, aspect) * 1.15) };
 }
 
 /**
