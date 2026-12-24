@@ -116,3 +116,16 @@ Reviewed on 24 December 2026, before launch, as NFR-6 asks. The review covered t
 3. Set `ERROR_TRACKING_DSN` so errors and alerts reach someone.
 4. Turn on dependency alerts and pin the base images (A03).
 5. Before taking online payments (Release 2), consider an outside penetration test.
+
+## Phase 12: online payments and SMS
+
+| Risk | How it is handled | Test |
+| --- | --- | --- |
+| Forged payment confirmations | Webhooks are accepted only with Razorpay's HMAC-SHA256 signature of the raw body. With no secret configured, nothing is accepted. The fake gateway signs with a random key per process, so its webhooks cannot be sent from outside. | `test_a_repeated_or_replayed_gateway_webhook_records_one_payment_and_unsigned_ones_are_refused`, `test_only_a_body_signed_with_the_webhook_secret_is_accepted` |
+| A replayed or repeated webhook paying twice | Saved first as a job keyed by the gateway's event id; each payment is recorded once by its gateway payment id (rule 4). | the same test |
+| A payment counted from the member's screen | The return page only says "confirming". Money counts only from the signed webhook or the daily comparison, which reads the gateway's own records. | `test_a_member_pays_online_by_link_and_is_renewed_without_staff_action` |
+| The member's money going to another gym's account | The gateway account belongs to one gym (`PAYMENTS_GYM_ID`); online payments are offered nowhere else. | `test_online_payments_are_offered_only_where_the_gateway_account_belongs` |
+| An amount chosen by the caller | Links ask for what the server works out is due now; AutoPay takes only the fee the member approved. | `test_a_link_asks_only_for_what_is_due_now_never_a_renewal_months_ahead`, `test_a_new_fee_is_not_debited_until_the_member_approves_it` |
+| A debit asked for twice after a crash | Each debit is claimed in its own transaction before the gateway is called, and never asked again; a lost answer ends in a payment link instead. | `test_autopay_pays_the_renewal_once_and_the_member_gets_no_reminder_meanwhile` |
+| Member details in stored webhooks and SMS copies | Webhook bodies are stored encrypted. Message details for an SMS copy are encrypted and cleared once delivered, copied, or 24 hours old (`SMS_FALLBACK_HOURS`). Sign-in codes are never stored. | `test_a_message_whatsapp_refuses_goes_once_by_sms_and_its_details_are_then_cleared` |
+| The test gateway in production | `/dev/gateway/*` answers 404 in production or with the real gateway, and production refuses the fake gateway while online payments are on. | `test_the_test_gateway_page_does_not_exist_in_production`, `test_production_refuses_fake_providers` |

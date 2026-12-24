@@ -45,9 +45,11 @@ def plan_reminders(session: Session, gym_id: UUID) -> list[messages.Delivery]:
     window_end = today + timedelta(days=max(days, default=0))
     window_start = today - timedelta(days=overdue_after + rules.CATCH_UP_DAYS)
     link = get_settings().APP_BASE_URL.rstrip("/") + "/fees"
+    # Part A: AutoPay members get reminders only once a debit fails (or the fee changes).
+    on_autopay = billing.covered_by_autopay(session, gym_id)
     planned = []
     for due in members.renewals_ending_between(session, gym_id, window_start, window_end):
-        if due.status in SKIPPED_STATUSES:
+        if due.status in SKIPPED_STATUSES or due.member_id in on_autopay:
             continue
         found = rules.reminders_due(today, due.ends_on, days, overdue_after=overdue_after)
         if not found:

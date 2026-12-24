@@ -111,6 +111,22 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
     RAZORPAY_WEBHOOK_SECRET: str = ""
+    # The gym whose Razorpay account the keys belong to. Online payments are offered only
+    # there, so nobody pays into another gym's account (Part A: money goes straight to
+    # whoever earned it). Each gym needs its own account before a second gym uses them.
+    PAYMENTS_GYM_ID: str = ""
+    # Razorpay needs an email for each customer, and members are not asked for one.
+    PAYMENTS_CUSTOMER_EMAIL: str = "void@razorpay.com"
+    DEV_GATEWAY_PATH: str = "var/dev-gateway.jsonl"
+    # PAY-6: how long a payment link stays open.
+    PAYMENT_LINK_HOURS: int = 72
+    # PAY-7: ask for an AutoPay debit this many days before the period ends. The member's
+    # bank notifies them and the debit follows about a day later (Part A, UPI AutoPay).
+    AUTOPAY_DEBIT_DAYS_BEFORE: int = 3
+    # MSG-6: a WhatsApp failure reported later than this after sending gets no SMS.
+    SMS_FALLBACK_HOURS: int = 24
+    # MSG-6: the DLT template id registered for each message template sent by SMS.
+    SMS_TEMPLATE_IDS: dict[str, str] = {}
 
     FEATURE_ONLINE_PAYMENTS: bool = False
     FEATURE_AUTOPAY: bool = False
@@ -160,6 +176,11 @@ class Settings(BaseSettings):
             fakes.remove("PAYMENTS_PROVIDER")
         if fakes:
             raise ValueError(f"Production cannot use fake providers: {', '.join(fakes)}")
+        if self.PAYMENTS_PROVIDER == "razorpay" and (self.FEATURE_ONLINE_PAYMENTS or self.FEATURE_AUTOPAY):
+            needed = ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "PAYMENTS_GYM_ID")
+            missing = [name for name in needed if not getattr(self, name)]
+            if missing:
+                raise ValueError(f"Online payments need {', '.join(missing)}")
         secrets = {
             self.SESSION_SECRET,
             self.FIELD_ENCRYPTION_KEY,

@@ -12,7 +12,12 @@ class Clock:
         return self._frozen if self._frozen is not None else datetime.now(UTC)
 
     def today_in(self, timezone: str) -> date:
-        return self.now().astimezone(ZoneInfo(timezone)).date()
+        return self.local_date(self.now(), timezone)
+
+    @staticmethod
+    def local_date(moment: datetime, timezone: str) -> date:
+        """The calendar date of a moment in a gym's time zone."""
+        return moment.astimezone(ZoneInfo(timezone)).date()
 
     def freeze(self, moment: datetime) -> None:
         """Tests and the development seed only: pin the time. Must be timezone-aware."""

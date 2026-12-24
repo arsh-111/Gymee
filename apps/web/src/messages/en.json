@@ -110,7 +110,12 @@
     "unknown_exercise": "Choose an exercise from the library.",
     "due_in_past": "Choose today or a later date.",
     "already_done": "The trainee has done this, so it stays in their history.",
-    "asked_recently": "You asked this member recently. Try again in a few days."
+    "asked_recently": "You asked this member recently. Try again in a few days.",
+    "feature_off": "Online payments are not available at this gym.",
+    "nothing_owed": "Nothing is owed right now.",
+    "gateway_unavailable": "Online payment is not available right now. Try again, or pay at the front desk.",
+    "no_plan": "AutoPay needs a plan with a fee. Ask the front desk.",
+    "gateway_refused": "The test gateway refused that step."
   },
   "status": {
     "active": "Active",
@@ -128,7 +133,10 @@
     "refunded": "Refunded",
     "confirmed": "Paid",
     "read": "Read",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "pending": "Waiting",
+    "paused": "Paused",
+    "rejected": "Declined"
   },
   "productivity": {
     "rate": "Productivity rate {percent}%",
@@ -273,7 +281,22 @@
     "inbox_subtitle": "Messages the fake WhatsApp and SMS providers would have sent.",
     "refresh": "Refresh",
     "empty": "No messages yet.",
-    "open_document": "Open attached file"
+    "open_document": "Open attached file",
+    "gateway_title": "Test payment page",
+    "gateway_subtitle": "Development only. Nothing is charged. The fake gateway sends signed webhooks, as Razorpay would.",
+    "kind_link": "Payment link",
+    "kind_mandate": "AutoPay approval",
+    "kind_order": "AutoPay debit",
+    "max_amount": "AutoPay may take up to {amount} each time.",
+    "gateway_status": "Status: {status}",
+    "outcome_pay": "Pay {amount}",
+    "outcome_expire": "Let the link expire",
+    "outcome_approve": "Approve AutoPay",
+    "outcome_reject": "Decline",
+    "outcome_cancel": "Cancel AutoPay in the UPI app",
+    "outcome_fail": "Make the debit fail",
+    "done": "Done. The gateway has sent its webhook.",
+    "back_to_fees": "Back to fees"
   },
   "staff_home": {
     "greeting": "Hello, {name}"
@@ -552,7 +575,9 @@
     "refund_left": "Up to {amount}",
     "reason": "Reason",
     "voided": "Payment voided.",
-    "refunded": "Refund recorded."
+    "refunded": "Refund recorded.",
+    "send_link": "Send payment link",
+    "link_sent": "Payment link for {amount} sent on WhatsApp."
   },
   "messages": {
     "title": "Messages",
@@ -793,7 +818,11 @@
     "payments": "Payments",
     "no_payments": "No payments yet.",
     "paid_on": "Date",
-    "amount": "Amount"
+    "amount": "Amount",
+    "pay_online": "Pay {amount} online",
+    "or_at_desk": "Or pay at the front desk.",
+    "confirming": "Thank you. Your payment shows here once your bank confirms it, usually within a minute.",
+    "check_again": "Check again"
   },
   "join": {
     "title": "Join a gym",
@@ -1386,5 +1415,23 @@
     "checked_in": "{name} is checked in.",
     "already_in": "{name} was already checked in within the last 4 hours.",
     "expired": "{name} is checked in, but their plan has ended. Ask them to renew."
+  },
+  "autopay": {
+    "title": "UPI AutoPay",
+    "about": "Pay each renewal from your UPI app automatically. Your bank tells you before every payment, and you can turn AutoPay off at any time.",
+    "turn_on": "Turn on AutoPay",
+    "waiting": "Waiting for you to approve AutoPay in your UPI app.",
+    "approve": "Approve in my UPI app",
+    "cancel_request": "Cancel",
+    "on": "AutoPay pays {amount} each time your plan renews.",
+    "turn_off": "Turn off AutoPay",
+    "paused": "AutoPay is paused in your UPI app. Resume it there, or pay at the front desk.",
+    "new_fee": "Your fee is now {amount}. AutoPay will not take the new amount until you approve it.",
+    "approve_new_fee": "Approve the new amount",
+    "rejected": "Your bank did not approve AutoPay. You can try again.",
+    "staff_active": "UPI AutoPay on: {amount} each renewal",
+    "staff_pending": "UPI AutoPay waiting for the member's approval",
+    "staff_paused": "UPI AutoPay paused by the member",
+    "staff_new_fee": "UPI AutoPay: the member must approve the new fee"
   }
 }

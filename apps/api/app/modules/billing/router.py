@@ -1,13 +1,15 @@
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Header, Query
+from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import Response
+from starlette.concurrency import run_in_threadpool
 
 from app.core.context import GymContext, MemberOnly, OwnerOnly, Staff
-from app.core.errors import forbidden
-from app.modules.billing import schemas
+from app.core.errors import forbidden, not_found
+from app.core.features import features_for
+from app.modules.billing import online, schemas
 from app.modules.billing import service as billing
 from app.modules.members import service as members
 
@@ -102,10 +104,72 @@ def invoice_pdf(invoice_id: UUID, ctx: Staff) -> Response:
     return _pdf(billing.receipt_file(ctx.session, ctx.gym_id, invoice), invoice.number_text)
 
 
+def _own_member_id(ctx: GymContext) -> UUID:
+    member = members.find_member_for_user(ctx.session, ctx.gym_id, ctx.user_id)
+    if member is None:
+        raise not_found("member")
+    return member.id
+
+
 @router.get("/me/fees", response_model=schemas.OwnFees)
 def own_fees(ctx: MemberOnly) -> schemas.OwnFees:
-    """APP-2: the member's plan, days left, next payment, and payments with receipts."""
-    return schemas.OwnFees.model_validate(billing.own_fees(ctx.session, ctx.gym_id, ctx.user_id))
+    """APP-2: the member's plan, days left, next payment, payments with receipts, and
+    whether they can pay online or use AutoPay here (PAY-6, PAY-7)."""
+    fees: dict[str, Any] = billing.own_fees(ctx.session, ctx.gym_id, ctx.user_id)
+    features = features_for(ctx.gym_id)
+    fees["can_pay_online"] = features["online_payments"]
+    fees["can_use_autopay"] = features["autopay"]
+    fees["autopay"] = online.autopay_view(ctx.session, ctx.gym_id, _own_member_id(ctx))
+    return schemas.OwnFees.model_validate(fees)
+
+
+@router.post("/payment-links", response_model=schemas.PaymentLinkOut, status_code=201)
+def create_own_payment_link(ctx: MemberOnly) -> schemas.PaymentLinkOut:
+    """PAY-6: the member pays what they owe online. The amount is decided here."""
+    link = online.payment_link_for(ctx.session, ctx.gym_id, _own_member_id(ctx), created_by=ctx.user_id)
+    return schemas.PaymentLinkOut.model_validate(link)
+
+
+@router.post("/members/{member_id}/payment-links", response_model=schemas.PaymentLinkOut, status_code=201)
+def send_payment_link(member_id: UUID, ctx: Staff) -> schemas.PaymentLinkOut:
+    """PAY-6: staff send the member a link to pay by WhatsApp."""
+    return schemas.PaymentLinkOut.model_validate(
+        online.send_payment_link(ctx.session, ctx.gym_id, member_id, ctx.user_id)
+    )
+
+
+@router.get("/members/{member_id}/autopay", response_model=schemas.AutopayOut | None)
+def member_autopay(member_id: UUID, ctx: Staff) -> dict[str, Any] | None:
+    members.get_member(ctx.session, ctx.gym_id, member_id)
+    return online.autopay_view(ctx.session, ctx.gym_id, member_id)
+
+
+@router.post("/mandates", response_model=schemas.AutopayOut, status_code=201)
+def start_autopay(ctx: MemberOnly) -> dict[str, Any] | None:
+    """PAY-7: the member turns UPI AutoPay on, then approves it in their UPI app."""
+    member_id = _own_member_id(ctx)
+    online.start_autopay(ctx.session, ctx.gym_id, member_id, ctx.user_id)
+    return online.autopay_view(ctx.session, ctx.gym_id, member_id)
+
+
+@router.post("/mandates/{mandate_id}/cancel", response_model=schemas.AutopayOut)
+def stop_autopay(mandate_id: UUID, ctx: MemberOnly) -> dict[str, Any] | None:
+    """PAY-7: the member turns AutoPay off."""
+    member_id = _own_member_id(ctx)
+    online.stop_autopay(ctx.session, ctx.gym_id, member_id, mandate_id)
+    return online.autopay_view(ctx.session, ctx.gym_id, member_id)
+
+
+@router.post("/webhooks/razorpay", status_code=204)
+async def razorpay_webhook(request: Request) -> None:
+    """B11: signed by Razorpay over the raw body; saved, then processed once by a job."""
+    body = await request.body()
+    await run_in_threadpool(
+        billing.receive_webhook,
+        body,
+        request.headers.get("x-razorpay-signature", ""),
+        request.headers.get("x-razorpay-event-id"),
+    )
 
 
 @router.get("/me/invoices/{invoice_id}/pdf", response_class=Response)

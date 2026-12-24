@@ -334,6 +334,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dev/gateway/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dev Gateway Record
+         * @description A link, AutoPay approval or debit at the fake gateway, for /dev/pay/{id}.
+         */
+        get: operations["dev_gateway_record_api_v1_dev_gateway__record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dev/gateway/{record_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dev Gateway Complete
+         * @description Act as the member or their bank. The fake's signed webhooks then take the same
+         *     way in as Razorpay's.
+         */
+        post: operations["dev_gateway_complete_api_v1_dev_gateway__record_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dev/inbox": {
         parameters: {
             query?: never;
@@ -894,6 +935,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mandates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Autopay
+         * @description PAY-7: the member turns UPI AutoPay on, then approves it in their UPI app.
+         */
+        post: operations["start_autopay_api_v1_mandates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mandates/{mandate_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Autopay
+         * @description PAY-7: the member turns AutoPay off.
+         */
+        post: operations["stop_autopay_api_v1_mandates__mandate_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1040,7 +1121,8 @@ export interface paths {
         };
         /**
          * Own Fees
-         * @description APP-2: the member's plan, days left, next payment, and payments with receipts.
+         * @description APP-2: the member's plan, days left, next payment, payments with receipts, and
+         *     whether they can pay online or use AutoPay here (PAY-6, PAY-7).
          */
         get: operations["own_fees_api_v1_me_fees_get"];
         put?: never;
@@ -1329,6 +1411,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/{member_id}/autopay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Member Autopay */
+        get: operations["member_autopay_api_v1_members__member_id__autopay_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/members/{member_id}/calls": {
         parameters: {
             query?: never;
@@ -1437,6 +1536,26 @@ export interface paths {
         put?: never;
         /** Mark Left */
         post: operations["mark_left_api_v1_members__member_id__mark_left_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}/payment-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Payment Link
+         * @description PAY-6: staff send the member a link to pay by WhatsApp.
+         */
+        post: operations["send_payment_link_api_v1_members__member_id__payment_links_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1559,6 +1678,26 @@ export interface paths {
         get: operations["list_messages_api_v1_messages_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Own Payment Link
+         * @description PAY-6: the member pays what they owe online. The amount is decided here.
+         */
+        post: operations["create_own_payment_link_api_v1_payment_links_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2349,6 +2488,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/razorpay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Razorpay Webhook
+         * @description B11: signed by Razorpay over the raw body; saved, then processed once by a job.
+         */
+        post: operations["razorpay_webhook_api_v1_webhooks_razorpay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks/whatsapp": {
         parameters: {
             query?: never;
@@ -2577,6 +2736,27 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * AutopayOut
+         * @description PAY-7: the member's latest AutoPay. approval_url while it waits for approval.
+         */
+        AutopayOut: {
+            /** Amount Paise */
+            amount_paise: number;
+            /** Approval Url */
+            approval_url: string | null;
+            /** Fee Paise */
+            fee_paise: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Needs New Approval */
+            needs_new_approval: boolean;
+            /** Status */
+            status: string;
         };
         /** Bar */
         Bar: {
@@ -2854,6 +3034,39 @@ export interface components {
         DeleteAccount: {
             /** Code */
             code: string;
+        };
+        /** DevCompleted */
+        DevCompleted: {
+            /** Next Url */
+            next_url: string | null;
+        };
+        /** DevGatewayRecord */
+        DevGatewayRecord: {
+            /** Amount Paise */
+            amount_paise: number;
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "link" | "mandate" | "order";
+            /** Max Amount Paise */
+            max_amount_paise: number | null;
+            /** Outcomes */
+            outcomes: string[];
+            /** Status */
+            status: string;
+        };
+        /** DevOutcome */
+        DevOutcome: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "pay" | "expire" | "approve" | "reject" | "cancel" | "fail";
         };
         /** DeviceAdded */
         DeviceAdded: {
@@ -3271,6 +3484,10 @@ export interface components {
             city: string;
             /** Code */
             code: string;
+            /** Features */
+            features: {
+                [key: string]: boolean;
+            };
             /**
              * Gym Id
              * Format: uuid
@@ -3763,10 +3980,6 @@ export interface components {
             date_of_birth: string | null;
             /** Email */
             email: string | null;
-            /** Features */
-            features: {
-                [key: string]: boolean;
-            };
             /** Gyms */
             gyms: components["schemas"]["GymMembership"][];
             /** Is Exercise Reviewer */
@@ -4131,6 +4344,11 @@ export interface components {
         };
         /** OwnFees */
         OwnFees: {
+            autopay: components["schemas"]["AutopayOut"] | null;
+            /** Can Pay Online */
+            can_pay_online: boolean;
+            /** Can Use Autopay */
+            can_use_autopay: boolean;
             current_period: components["schemas"]["OwnPeriod"] | null;
             next_payment: components["schemas"]["PaymentQuote"] | null;
             /** Payments */
@@ -4360,6 +4578,28 @@ export interface components {
             start_reason?: string | null;
             /** Starts On */
             starts_on?: string | null;
+        };
+        /**
+         * PaymentLinkOut
+         * @description PAY-6: where to pay. The amount was decided by the server.
+         */
+        PaymentLinkOut: {
+            /** Amount Paise */
+            amount_paise: number;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Url */
+            url: string;
         };
         /** PaymentList */
         PaymentList: {
@@ -6126,6 +6366,72 @@ export interface operations {
             };
         };
     };
+    dev_gateway_record_api_v1_dev_gateway__record_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevGatewayRecord"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dev_gateway_complete_api_v1_dev_gateway__record_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevOutcome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevCompleted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     dev_inbox_api_v1_dev_inbox_get: {
         parameters: {
             query?: never;
@@ -7205,6 +7511,57 @@ export interface operations {
             };
         };
     };
+    start_autopay_api_v1_mandates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutopayOut"];
+                };
+            };
+        };
+    };
+    stop_autopay_api_v1_mandates__mandate_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mandate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutopayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -7969,6 +8326,37 @@ export interface operations {
             };
         };
     };
+    member_autopay_api_v1_members__member_id__autopay_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutopayOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     record_call_api_v1_members__member_id__calls_post: {
         parameters: {
             query?: never;
@@ -8148,6 +8536,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_payment_link_api_v1_members__member_id__payment_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLinkOut"];
                 };
             };
             /** @description Validation Error */
@@ -8384,6 +8803,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_own_payment_link_api_v1_payment_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLinkOut"];
                 };
             };
         };
@@ -9779,6 +10218,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    razorpay_webhook_api_v1_webhooks_razorpay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

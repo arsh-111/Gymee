@@ -58,7 +58,11 @@ def db_session() -> Iterator[Session]:
         session.close()
 
 
-DbSession = Annotated[Session, Depends(db_session)]
+# scope="function" commits before the answer is sent. The default ("request") commits
+# after it: a client reading straight after a success could miss its own write, and a
+# failed commit would follow a success already sent. Responses never read the session
+# afterwards (no relationships, expire_on_commit=False, nothing streamed).
+DbSession = Annotated[Session, Depends(db_session, scope="function")]
 
 
 @dataclass(frozen=True)

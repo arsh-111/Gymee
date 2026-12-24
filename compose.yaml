@@ -27,6 +27,11 @@ services:
       DATABASE_MIGRATION_URL: postgresql+psycopg://gymee_owner:${GYMEE_OWNER_PASSWORD:-gymee_owner}@db:5432/gymee
       STORAGE_LOCAL_DIR: /data/storage
       DEV_INBOX_PATH: /data/dev-inbox.jsonl
+      DEV_GATEWAY_PATH: /data/dev-gateway.jsonl
+      # Release 2 runs on the fake gateway and SMS here; production sets its own (B12).
+      FEATURE_ONLINE_PAYMENTS: ${FEATURE_ONLINE_PAYMENTS:-true}
+      FEATURE_AUTOPAY: ${FEATURE_AUTOPAY:-true}
+      FEATURE_SMS_FALLBACK: ${FEATURE_SMS_FALLBACK:-true}
     volumes: [api-data:/data]
     ports: ["8000:8000"]
     depends_on: { db: { condition: service_healthy } }

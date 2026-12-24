@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.context import ACCESS_COOKIE, CurrentUser, DbSession, client_ip
 from app.core.errors import AppError
+from app.core.features import features_for
 from app.core.logging import request_id_var
 from app.core.security import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
 from app.core.settings import get_settings
@@ -141,7 +142,6 @@ def logout_all(user: CurrentUser, response: Response) -> schemas.LoginResult:
 @router.get("/me", response_model=schemas.Me)
 def me(user: CurrentUser) -> schemas.Me:
     account = identity.get_user(user.session, user.user_id)
-    settings = get_settings()
     return schemas.Me(
         user_id=account.id,
         name=account.name,
@@ -151,15 +151,10 @@ def me(user: CurrentUser) -> schemas.Me:
         is_platform_admin=account.is_platform_admin,
         is_exercise_reviewer=account.is_exercise_reviewer,
         consents=sorted(identity.active_consents(user.session, user.user_id)),
-        gyms=[schemas.GymMembership(**g) for g in gyms.gyms_for_user(user.session, user.user_id)],
-        features={
-            "online_payments": settings.FEATURE_ONLINE_PAYMENTS,
-            "autopay": settings.FEATURE_AUTOPAY,
-            "sms_fallback": settings.FEATURE_SMS_FALLBACK,
-            "trainer_fees": settings.FEATURE_TRAINER_FEES,
-            "diet_plans": settings.FEATURE_DIET_PLANS,
-            "rfid": settings.FEATURE_RFID,
-        },
+        gyms=[
+            schemas.GymMembership(**g, features=features_for(g["gym_id"]))
+            for g in gyms.gyms_for_user(user.session, user.user_id)
+        ],
     )
 
 
