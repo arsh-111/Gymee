@@ -2,11 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request, Response
 
-from app.core.context import CurrentUser, DbSession, OwnerOnly, PlatformAdmin, Staff
+from app.core.context import CurrentUser, DbSession, OwnerOnly, PlatformAdmin, Staff, client_ip
 from app.modules.gyms import schemas
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
-from app.modules.identity.router import client_ip, set_session_cookies
+from app.modules.identity.router import set_session_cookies
 from app.modules.plans import service as plans
 
 router = APIRouter()

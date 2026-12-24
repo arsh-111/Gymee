@@ -40,7 +40,13 @@ export function BusyTimes() {
           return (
             <>
               <p className="muted">{t("dashboard.busy_subtitle", { weeks: data.weeks })}</p>
-              <div className={styles.heatWrap}>
+              {/* Focusable so the keyboard can scroll it on a phone; the table below reads it out. */}
+              <div
+                className={styles.heatWrap}
+                tabIndex={0}
+                role="region"
+                aria-label={t("dashboard.busy_title")}
+              >
                 <div
                   className={styles.heat}
                   style={{

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import {
   addPaidMember,
   memberWithAccount,
@@ -6,6 +6,7 @@ import {
   SEED,
   shot,
   signInWithPassword,
+  test,
 } from "./helpers";
 
 test("The owner sees the day's figures, who to call, productivity and busy times", async ({

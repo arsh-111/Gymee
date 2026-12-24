@@ -12,6 +12,7 @@ import io
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from itertools import islice
 from typing import Any
 from uuid import UUID
 
@@ -30,6 +31,10 @@ from app.modules.plans import service as plans
 
 MAX_ROWS = 2000
 MAX_FILE_BYTES = 2 * 1024 * 1024
+# A small spreadsheet can unpack into millions of rows (openpyxl even makes up empty rows
+# for gaps), so reading stops here. Ten times MAX_ROWS leaves room for blank rows between.
+MAX_SCANNED_ROWS = MAX_ROWS * 10
+MAX_COLUMNS = 40  # the ledger has about ten
 REQUIRED = ("name", "mobile", "plan_months", "starts_on")
 OPTIONAL = ("ends_on", "balance_rupees")
 
@@ -55,9 +60,12 @@ def _read_table(filename: str, content: bytes) -> list[dict[str, str]]:
             sheet = load_workbook(io.BytesIO(content), read_only=True, data_only=True).worksheets[0]
         except Exception as exc:  # openpyxl raises many types for a damaged file
             raise AppError("unreadable_file", "That spreadsheet could not be read.", 422, "file") from exc
+        scanned = list(islice(sheet.iter_rows(values_only=True, max_col=MAX_COLUMNS), MAX_SCANNED_ROWS + 1))
+        if len(scanned) > MAX_SCANNED_ROWS:
+            raise AppError("too_many_rows", f"Import at most {MAX_ROWS} rows at a time.", 422, "file")
         rows = [
             ["" if v is None else (v.date().isoformat() if isinstance(v, datetime) else str(v)) for v in row]
-            for row in sheet.iter_rows(values_only=True)
+            for row in scanned
         ]
     else:
         try:

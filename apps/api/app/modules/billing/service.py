@@ -158,6 +158,47 @@ def list_payments(session: Session, gym_id: UUID, *, from_on: date, to_on: date)
     return {"items": items, "collected_paise": collected, "count": sum(1 for i in items if i["status"] != "voided")}
 
 
+def payments_for_reports(session: Session, gym_id: UUID, *, from_on: date, to_on: date) -> list[dict[str, Any]]:
+    """What reports add up for each payment in a range, in one query: member, amount,
+    refunds, status (as describe() works it out), method and day. Unlike list_payments it
+    loads no receipts or names, which the dashboard and analytics never show."""
+    adjustments = (
+        select(
+            PaymentAdjustment.payment_id,
+            func.coalesce(func.sum(PaymentAdjustment.amount_paise).filter(PaymentAdjustment.kind == "refund"), 0).label(
+                "refunded_paise"
+            ),
+            func.bool_or(PaymentAdjustment.kind == "void").label("is_voided"),
+        )
+        .where(PaymentAdjustment.gym_id == gym_id)
+        .group_by(PaymentAdjustment.payment_id)
+        .subquery()
+    )
+    rows = session.execute(
+        select(
+            Payment.member_id,
+            Payment.amount_paise,
+            Payment.method,
+            Payment.paid_on,
+            adjustments.c.refunded_paise,
+            adjustments.c.is_voided,
+        )
+        .outerjoin(adjustments, adjustments.c.payment_id == Payment.id)
+        .where(Payment.gym_id == gym_id, Payment.paid_on >= from_on, Payment.paid_on <= to_on)
+    )
+    return [
+        {
+            "member_id": member_id,
+            "amount_paise": amount_paise,
+            "method": method,
+            "paid_on": paid_on,
+            "refunded_paise": int(refunded or 0),
+            "status": "voided" if is_voided else ("refunded" if refunded else "confirmed"),
+        }
+        for member_id, amount_paise, method, paid_on, refunded, is_voided in rows
+    ]
+
+
 def _paid_on_period(session: Session, period_id: UUID, *, excluding: UUID | None = None) -> int:
     """What has been paid towards a period: payments that are not voided."""
     voided = select(PaymentAdjustment.payment_id).where(PaymentAdjustment.kind == "void")
@@ -178,13 +219,20 @@ def payment_quote(session: Session, gym_id: UUID, member_id: UUID, plan_id: UUID
     members.get_member(session, gym_id, member_id)
     period = members.current_period_view(session, member_id)
     today = members.gym_facts(session, gym_id).today
-    if period and not period.is_activated:
+    kind = rules.next_payment_kind(
+        has_period=period is not None,
+        is_activated=bool(period and period.is_activated),
+        balance_paise=period.balance_paise if period else 0,
+        starts_on=period.starts_on if period else None,
+        today=today,
+    )
+    if period and kind == "first_payment":
         owed = period.price_paise - _paid_on_period(session, period.id)
-        return _quote("first_payment", period, owed, period.starts_on, period.ends_on)
-    if period and period.balance_paise > 0:
-        return _quote("balance", period, period.balance_paise, period.starts_on, period.ends_on)
-    if period and period.starts_on > today:
-        return _quote("already_renewed", period, 0, period.starts_on, period.ends_on)
+        return _quote(kind, period, owed, period.starts_on, period.ends_on)
+    if period and kind == "balance":
+        return _quote(kind, period, period.balance_paise, period.starts_on, period.ends_on)
+    if period and kind == "already_renewed":
+        return _quote(kind, period, 0, period.starts_on, period.ends_on)
     chosen = plan_id or (period.plan_id if period else None)
     if chosen is None:
         raise AppError("plan_required", "Choose a plan.", 422, "plan_id")
@@ -198,6 +246,40 @@ def payment_quote(session: Session, gym_id: UUID, member_id: UUID, plan_id: UUID
         "suggested_starts_on": starts_on,
         "ends_on": members.period_end(starts_on, plan.length_months),
     }
+
+
+def amounts_owed(session: Session, gym_id: UUID, people: list[members.MemberSnapshot]) -> dict[UUID, int]:
+    """What each member owes next, as payment_quote works it out, in two queries however
+    many members: the first payment, a balance, or the renewal at today's fee (0 when the
+    plan no longer has a fee to renew on, or nothing is owed yet)."""
+    today = members.gym_facts(session, gym_id).today
+    fees = {p.id: p.price_paise or 0 for p in plans.list_plans(session, gym_id, include_unpriced=False)}
+    unpaid = [s.period_id for s in people if s.period_id is not None and not s.is_activated]
+    voided = select(PaymentAdjustment.payment_id).where(PaymentAdjustment.kind == "void")
+    rows = session.execute(
+        select(Payment.membership_id, func.sum(Payment.amount_paise))
+        .where(Payment.membership_id.in_(unpaid), Payment.id.not_in(voided))
+        .group_by(Payment.membership_id)
+    )
+    paid = {membership_id: int(total) for membership_id, total in rows}
+    owed = {}
+    for person in people:
+        kind = rules.next_payment_kind(
+            has_period=person.period_id is not None,
+            is_activated=person.is_activated,
+            balance_paise=person.balance_paise,
+            starts_on=person.starts_on,
+            today=today,
+        )
+        if kind == "first_payment":
+            owed[person.id] = max(person.price_paise - paid.get(person.period_id, 0), 0)
+        elif kind == "balance":
+            owed[person.id] = person.balance_paise
+        elif kind == "renewal" and person.plan_id is not None:
+            owed[person.id] = fees.get(person.plan_id, 0)
+        else:
+            owed[person.id] = 0
+    return owed
 
 
 def _quote(kind: str, period: members.PeriodView, owed: int, starts_on: date, ends_on: date) -> dict[str, Any]:

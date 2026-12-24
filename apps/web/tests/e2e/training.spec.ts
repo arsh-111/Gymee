@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { answerFiveQuestions, randomMobile, shot, signUp } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { answerFiveQuestions, randomMobile, shot, signUp, test } from "./helpers";
 
 async function newPersonWithPlan(page: Page): Promise<Page> {
   const mobile = randomMobile();

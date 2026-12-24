@@ -1,7 +1,7 @@
 """Phase 2: members (MEM-1, MEM-2, MEM-5, MEM-6, MEM-9 to MEM-11, USR-2)."""
 
 from datetime import UTC, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from app.core.clock import clock
 from app.core.db import scoped_session
@@ -15,6 +15,8 @@ from tests.factories import (
     make_gym,
     make_user,
     next_mobile,
+    pay,
+    today_iso,
     user_mobile,
 )
 
@@ -143,6 +145,21 @@ def test_removing_hides_the_member_and_only_the_owner_can_restore() -> None:
     assert len(desk.get("/api/v1/members").json()["items"]) == 1
 
 
+def test_the_owner_restores_a_removed_member_with_their_payments_and_visits_intact() -> None:
+    gym = ready_gym()
+    member = add_member(gym, starts_on=today_iso())
+    pay(gym, member["id"])
+    owner, desk = client(gym.owner_id), client(gym.front_desk_id)
+    visit = desk.post(
+        "/api/v1/visits/manual", json={"member_id": member["id"]}, headers={"Idempotency-Key": str(uuid4())}
+    )
+    assert visit.status_code < 300, visit.text
+    assert owner.post(f"/api/v1/members/{member['id']}/remove", json={"reason": "Moved"}).status_code == 200
+    assert owner.post(f"/api/v1/members/{member['id']}/restore").json()["status"] == "active"
+    assert len(owner.get(f"/api/v1/members/{member['id']}/payments").json()) == 1
+    assert len(desk.get(f"/api/v1/members/{member['id']}/visits").json()["visits"]) == 1
+
+
 def test_only_an_expired_member_can_be_marked_as_left() -> None:
     gym = ready_gym()
     member = add_member(gym)
@@ -174,8 +191,11 @@ def test_a_photo_is_stored_without_its_hidden_data_and_opened_by_an_expiring_lin
     saved = desk.post(f"/api/v1/members/{member['id']}/photo", files={"photo": ("p.jpg", buffer.getvalue())})
     assert saved.status_code == 200, saved.text
     url = saved.json()["photo_url"]
+    assert saved.headers["cache-control"] == "no-store", "answers with personal data are never cached"
+    assert saved.headers["x-content-type-options"] == "nosniff"
     picture = client().get(url)
     assert picture.status_code == 200
+    assert picture.headers["cache-control"] == "private, max-age=600", "a signed link keeps its own caching"
     stored = Image.open(io.BytesIO(picture.content))
     assert max(stored.size) <= 480 and "exif" not in stored.info
     assert client().get(url[:-1] + ("0" if url[-1] != "0" else "1")).status_code == 404
@@ -212,6 +232,42 @@ def test_import_shows_errors_first_then_saves_and_importing_again_adds_nothing()
     rows = client(gym.front_desk_id).get("/api/v1/members", params={"q": "Sunita"}).json()["items"]
     assert rows[0]["ends_on"] == "2027-02-20" and rows[0]["balance_paise"] == 50_050
     assert rows[0]["status"] in ("active", "due_soon")
+
+
+def test_a_spreadsheet_that_unpacks_into_huge_numbers_of_rows_is_refused_not_cut_short() -> None:
+    import io
+
+    from openpyxl import Workbook
+
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.append(["name", "mobile", "plan_months", "starts_on", "ends_on", "balance_rupees"])
+    sheet.cell(row=1_000_000, column=16_384, value="Last")  # a tiny file that reads as 16 billion cells
+    data = io.BytesIO()
+    book.save(data)
+    assert len(data.getvalue()) < 20_000
+    owner = client(ready_gym().owner_id)
+    refused = owner.post("/api/v1/members/import/check", files={"file": ("ledger.xlsx", data.getvalue())})
+    assert refused.status_code == 422 and refused.json()["code"] == "too_many_rows"
+
+
+def test_the_owner_imports_200_ledger_entries_and_corrects_the_rows_with_errors() -> None:
+    gym = ready_gym()
+    owner = client(gym.owner_id)
+    header = "name,mobile,plan_months,starts_on,ends_on,balance_rupees\n"
+    rows = [f"Ledger {n},98300{n:05d},3,01/10/2026,," for n in range(200)]
+    broken = [7, 50, 99, 150, 199]
+    with_errors = [f"Ledger {n},98300{n:05d},5,31/02/2026,," if n in broken else row for n, row in enumerate(rows)]
+    first_try = (header + "\n".join(with_errors)).encode()
+    check = owner.post("/api/v1/members/import/check", files={"file": ("ledger.csv", first_try)}).json()
+    assert (check["total"], check["ready"]) == (200, 195)
+    assert [e["line"] for e in check["errors"]] == [n + 2 for n in broken]  # line 1 is the header
+    refused = owner.post("/api/v1/members/import", files={"file": ("ledger.csv", first_try)})
+    assert refused.status_code == 422, "nothing is saved while rows need fixing"
+    corrected = (header + "\n".join(rows)).encode()
+    saved = owner.post("/api/v1/members/import", files={"file": ("ledger.csv", corrected)})
+    assert saved.json() == {"added": 200, "skipped": 0}
 
 
 def test_imported_members_get_no_messages_until_staff_send_the_link() -> None:

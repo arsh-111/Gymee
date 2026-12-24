@@ -1374,5 +1374,17 @@
     "comment_saved": "Comment sent.",
     "watch": "Watch how",
     "kg": "{kg} kg"
+  },
+  "desk": {
+    "title": "Check in",
+    "subtitle": "Search a name, then tap Check in. Use this when a member cannot check in with the app or the entrance device.",
+    "search": "Member name or mobile number",
+    "find": "Find",
+    "none": "No member with that name or number.",
+    "open": "Open",
+    "check_in": "Check in",
+    "checked_in": "{name} is checked in.",
+    "already_in": "{name} was already checked in within the last 4 hours.",
+    "expired": "{name} is checked in, but their plan has ended. Ask them to renew."
   }
 }

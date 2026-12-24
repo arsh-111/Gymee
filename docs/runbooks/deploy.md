@@ -1,0 +1,35 @@
+# Deploy a new version
+
+There are three services, built from two images:
+
+| Service | Image | Command |
+| --- | --- | --- |
+| API | `infra/api.Dockerfile`, target `prod` | `uvicorn app.main:app` (the image's default) |
+| Worker | the same API image | `python -m app.worker` |
+| Web | `infra/web.Dockerfile` | the image's default (`node apps/web/server.js`, the standalone Next.js server), built with `API_INTERNAL_URL` pointing at the API |
+
+## Settings
+
+- Set every setting in `.env.example` (B12) on the host, from its secret store. Production refuses to start with a `fake` provider or a sample secret.
+- `WEB_CONCURRENCY` sets the number of API processes (uvicorn reads it). Start with 2 per CPU.
+- Database connections: each API or worker process keeps up to 20 (a pool of 10, plus 10 more when busy). Keep processes × 20 under the database's connection limit, or put PgBouncer in front of the database.
+- Run more than one worker only if needed. Jobs are taken with `SKIP LOCKED`, so two workers never run the same job.
+- The API must be reachable only through the web app or the reverse proxy. It trusts `X-Forwarded-For` from private addresses only.
+
+## Steps
+
+1. `make check` passes on the commit you deploy, and the browser suite (`make test-e2e`) passes.
+2. Build and tag both images with the commit hash, and push them to the registry.
+3. **Migrate first**: run `alembic upgrade head` once with the new API image, using `DATABASE_MIGRATION_URL` (the `gymee_owner` role). Migrations must work with the version still running: add columns and tables first, and remove old ones only in a later release.
+4. Roll out the API, then the worker, then the web app. Wait for `GET /api/v1/health` to return 200 on each API instance before moving on.
+5. Smoke test: open the web app, sign in as an owner, and check that the home screen, the member list and an entrance device sync all work.
+
+## Roll back
+
+- **Code**: redeploy the previous image tag. The previous version still works with the new database, as long as step 3's rule was kept.
+- **Database**: every migration has a tested downgrade (`alembic downgrade -1`). Use it only if the new version wrote nothing the old one cannot read. Otherwise fix forwards with a new migration.
+- **Data loss or damage**: follow `restore.md`.
+
+## After the deploy
+
+Look at the error tracker for new errors in the first hour. Check that no `alert:` lines appear that were not there before (`alerts.md`).

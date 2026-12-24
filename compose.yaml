@@ -57,6 +57,23 @@ services:
     volumes: ["./apps/api:/app", "./packages:/packages"]
     depends_on: { db: { condition: service_healthy } }
 
+  # NFR-3 load test against its own gymee_load database (`make load-test`). Development only.
+  loadtest:
+    profiles: [tools]
+    build: { context: ., dockerfile: infra/api.Dockerfile, target: dev }
+    working_dir: /app
+    command: ["sh", "loadtest/run.sh"]
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: WARNING
+      DATABASE_URL: postgresql+psycopg://gymee_app:${GYMEE_APP_PASSWORD:-gymee_app}@db:5432/gymee_load
+      DATABASE_MIGRATION_URL: postgresql+psycopg://gymee_owner:${GYMEE_OWNER_PASSWORD:-gymee_owner}@db:5432/gymee_load
+      LOADTEST_ADMIN_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@db:5432/postgres
+      STORAGE_LOCAL_DIR: /tmp/storage
+      DEV_INBOX_PATH: /tmp/dev-inbox.jsonl
+    volumes: ["./apps/api:/app"]
+    depends_on: { db: { condition: service_healthy } }
+
   web:
     build:
       context: .

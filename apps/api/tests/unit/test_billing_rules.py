@@ -1,8 +1,11 @@
 """B9 money rules, written before the code that uses them. All amounts are paise."""
 
+from datetime import date
+from typing import Any
+
 import pytest
 
-from app.modules.billing.rules import allocate, gst_split, receipt_number
+from app.modules.billing.rules import allocate, gst_split, next_payment_kind, receipt_number
 
 
 def test_full_payment_leaves_no_balance() -> None:
@@ -36,3 +39,25 @@ def test_gst_on_a_fee_of_1180_rupees_is_180_rupees() -> None:
 def test_receipt_numbers_carry_the_gym_prefix_and_run_in_order() -> None:
     assert receipt_number("IH", 1) == "IH-0001"
     assert receipt_number("IH", 12345) == "IH-12345"
+
+
+TODAY = date(2026, 12, 24)
+
+
+@pytest.mark.parametrize(
+    ("period", "expected"),
+    [
+        ({"has_period": True, "is_activated": False, "balance_paise": 0, "starts_on": TODAY}, "first_payment"),
+        ({"has_period": True, "is_activated": True, "balance_paise": 50_000, "starts_on": TODAY}, "balance"),
+        (
+            {"has_period": True, "is_activated": True, "balance_paise": 0, "starts_on": date(2027, 3, 24)},
+            "already_renewed",
+        ),
+        ({"has_period": True, "is_activated": True, "balance_paise": 0, "starts_on": TODAY}, "renewal"),
+        ({"has_period": False, "is_activated": False, "balance_paise": 0, "starts_on": None}, "renewal"),
+    ],
+)
+def test_the_next_payment_is_the_first_fee_a_balance_nothing_yet_or_a_renewal(
+    period: dict[str, Any], expected: str
+) -> None:
+    assert next_payment_kind(**period, today=TODAY) == expected

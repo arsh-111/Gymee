@@ -15,6 +15,7 @@ from app.core.clock import clock
 from app.core.db import scoped_session
 from app.core.jobs import JOB_HANDLERS, PERIODIC_TASKS
 from app.core.logging import configure_logging, get_logger
+from app.core.monitoring import start_error_tracking
 from app.core.settings import get_settings
 
 log = get_logger("worker")
@@ -100,6 +101,7 @@ def load_handlers() -> None:
 
 def main() -> None:
     configure_logging(get_settings().LOG_LEVEL)
+    start_error_tracking("worker")
     load_handlers()
     log.info(
         "worker started with %s job kinds and %s periodic tasks",

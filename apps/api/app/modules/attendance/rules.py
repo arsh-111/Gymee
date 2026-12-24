@@ -162,3 +162,34 @@ def time_summary(minutes: list[int | None]) -> dict[str, int | None]:
         "untimed_visits": len(minutes) - len(known),
         "average_minutes": round(sum(known) / len(known)) if known else None,
     }
+
+
+@dataclass(frozen=True)
+class DeviceHealth:
+    """What the server knows about an entrance device from its last sync."""
+
+    last_heard_at: datetime  # the last sync, or when it was added if it never synced
+    pending_scans: int
+    clock_offset_ms: int | None
+
+
+def device_problems(
+    device: DeviceHealth,
+    now: datetime,
+    *,
+    is_open: bool,
+    silent_after: timedelta,
+    waiting_after: timedelta,
+    clock_limit_ms: int,
+) -> list[str]:
+    """NFR-9 and Part A "Watch it": what the team should hear about one device. Silence
+    counts only while the gym is open: a device switched off at night is normal."""
+    quiet_for = now - device.last_heard_at
+    problems = []
+    if is_open and quiet_for > silent_after:
+        problems.append("silent")
+    if device.pending_scans > 0 and quiet_for > waiting_after:
+        problems.append("scans_waiting")
+    if device.clock_offset_ms is not None and abs(device.clock_offset_ms) > clock_limit_ms:
+        problems.append("clock_wrong")
+    return problems

@@ -11,6 +11,7 @@ from app.core.db import get_engine
 from app.core.errors import install_error_handlers
 from app.core.ids import new_id
 from app.core.logging import configure_logging, get_logger, request_id_var
+from app.core.monitoring import start_error_tracking
 from app.core.settings import get_settings
 from app.modules.registry import ROUTERS
 
@@ -20,7 +21,14 @@ log = get_logger("api.request")
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.LOG_LEVEL)
-    app = FastAPI(title=f"{settings.APP_NAME} API", version="1.0.0", openapi_url="/api/v1/openapi.json")
+    start_error_tracking("api")
+    app = FastAPI(
+        title=f"{settings.APP_NAME} API",
+        version="1.0.0",
+        # The web client is generated from the code (make client), so production does not
+        # hand every route to whoever asks; no schema also means no docs pages.
+        openapi_url=None if settings.is_production else "/api/v1/openapi.json",
+    )
     install_error_handlers(app)
 
     @app.middleware("http")
@@ -54,6 +62,10 @@ def create_app() -> FastAPI:
         finally:
             request_id_var.reset(token)
         response.headers["x-request-id"] = request_id
+        # B11: answers hold personal data, so no cache keeps one unless the route says so
+        # (signed photo links do), and browsers never second-guess the declared file type.
+        response.headers.setdefault("cache-control", "no-store")
+        response.headers["x-content-type-options"] = "nosniff"
         # Path and status only: query strings and bodies can hold personal data (ATT-20).
         log.info(
             "%s %s %s %.0fms",

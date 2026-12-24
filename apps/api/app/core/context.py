@@ -5,6 +5,7 @@ person's own roles. A gym id sent by the browser (`X-Gym-Id`) is only a request 
 between gyms they belong to, and is checked here.
 """
 
+import ipaddress
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Annotated
@@ -17,12 +18,33 @@ from sqlalchemy.orm import Session
 from app.core.db import new_session, set_scope
 from app.core.errors import AppError, forbidden, not_found
 from app.core.security import keyed_hash, read_access_token
+from app.core.settings import get_settings
 
 ACCESS_COOKIE = "access_token"
 GYM_HEADER = "x-gym-id"
 
 GymRole = str  # 'owner' | 'front_desk' | 'trainer' | 'member'
 STAFF_ROLES = ("owner", "front_desk")
+
+
+def client_ip(request: Request) -> str:
+    """The caller's address, for request limits (B11).
+
+    X-Forwarded-For is believed only from a proxy on our private network, and only the entry
+    a proxy wrote: the web app passes on a header the caller sent (adding its own entry only
+    when there is none), so the first entry can be anything the caller likes. The caller is
+    the entry FORWARDED_FOR_HOPS from the end, written by the nearest proxy that adds one.
+    """
+    peer = request.client.host if request.client else "unknown"
+    try:
+        is_trusted_proxy = ipaddress.ip_address(peer).is_private or ipaddress.ip_address(peer).is_loopback
+    except ValueError:
+        is_trusted_proxy = False
+    header = ",".join(request.headers.getlist("x-forwarded-for"))
+    entries = [entry.strip() for entry in header.split(",") if entry.strip()]
+    if not is_trusted_proxy or not entries:
+        return peer
+    return entries[max(len(entries) - get_settings().FORWARDED_FOR_HOPS, 0)]
 
 
 def db_session() -> Iterator[Session]:

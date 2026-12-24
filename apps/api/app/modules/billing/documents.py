@@ -107,6 +107,12 @@ def payments_workbook(items: list[dict[str, Any]], *, gym_name: str, from_on: da
                 item["flag_reason"],
             ]
         )
+    # Names, references and reasons are typed by people: openpyxl would turn one starting
+    # with "=" into a live formula when the owner opens the sheet, so every cell stays text.
+    for row in sheet.iter_rows():
+        for cell in row:
+            if cell.data_type == "f":
+                cell.data_type = "s"
     for column, width in zip("ABCDEFGHIJ", (12, 12, 24, 10, 18, 14, 14, 11, 18, 16), strict=True):
         sheet.column_dimensions[column].width = width
     out = io.BytesIO()

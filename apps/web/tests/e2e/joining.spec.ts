@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import {
   answerFiveQuestions,
   randomMobile,
@@ -6,6 +6,7 @@ import {
   shot,
   signInWithPassword,
   signUp,
+  test,
 } from "./helpers";
 
 async function ownerJoinCode(page: Page): Promise<string> {

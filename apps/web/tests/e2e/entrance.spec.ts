@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 import {
   addPaidMember,
   memberWithAccount,
@@ -6,6 +6,7 @@ import {
   SEED,
   shot,
   signInWithPassword,
+  test,
 } from "./helpers";
 
 const JSQR = require.resolve("jsqr/dist/jsQR.js");
