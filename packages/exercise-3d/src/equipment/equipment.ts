@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Rig, Side } from "../body/rig";
 import type { Anchor, Place, Prop } from "../movement/movement";
+import { buildMachine, type Machine } from "./machines";
 
 /**
  * Equipment (EXL-2): held equipment and cables follow the hands each frame; benches, bars
@@ -19,6 +20,8 @@ export type Equipment = {
   barGrips: () => Record<Side, THREE.Vector3> | null;
   /** Weight plates, for fading when they block the close-up. */
   plates: THREE.Mesh[];
+  /** Where the feet must be at this point of the loop (bike pedals), or null. */
+  pedalTargets: Machine["pedalTargets"];
   /** True when a hand holds something, so the fingers close around it. */
   grips: Record<Side, boolean>;
   dispose: () => void;
@@ -82,6 +85,7 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
   const plates: THREE.Mesh[] = [];
   const grips: Record<Side, boolean> = { l: false, r: false };
   let barGrips: Equipment["barGrips"] = () => null;
+  let pedalTargets: Equipment["pedalTargets"] = null;
   const { l, r } = rig.sides;
 
   function material(colour: number, metalness: number, roughness: number) {
@@ -297,10 +301,13 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
         if (prop.to === "hands") grips.l = grips.r = true;
         else grips[prop.to === "r_hand" ? "r" : "l"] = true;
         const pulley = placeOf(prop.from, anchors);
-        const isOverhead = pulley.y > 1.5;
-        const columnHeight = isOverhead ? 0.3 : pulley.y + 0.15;
+        // A cable tower standing on the floor, its pulley on the inner face at any height.
+        const columnHeight = Math.max(pulley.y + 0.15, 2.1);
+        const outward = Math.sign(pulley.x) || 1;
         const column = mesh(new THREE.BoxGeometry(0.14, columnHeight, 0.14), frame, group);
-        column.position.set(pulley.x, isOverhead ? pulley.y + columnHeight / 2 : columnHeight / 2, pulley.z);
+        column.position.set(pulley.x + outward * 0.09, columnHeight / 2, pulley.z - 0.09);
+        const base = mesh(new THREE.BoxGeometry(0.5, 0.04, 0.6), frame, group);
+        base.position.set(pulley.x + outward * 0.09, 0.02, pulley.z - 0.09);
         const wheel = mesh(new THREE.TorusGeometry(0.05, 0.015, 10, 24), steel, group);
         wheel.position.copy(pulley);
         const line = new THREE.BufferGeometry().setFromPoints([pulley, pulley.clone()]);
@@ -333,6 +340,18 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
         mat.position.set(anchors.pelvis.x, 0.006, anchors.pelvis.z);
         break;
       }
+      case "machine": {
+        const machine = buildMachine(prop.model, placeOf(prop, anchors), turnOf(prop), rig, {
+          mesh,
+          looks: { steel, frame, padding, rubber, chrome },
+        });
+        group.add(machine.object);
+        updates.push(machine.update);
+        pedalTargets = machine.pedalTargets ?? pedalTargets;
+        if (machine.grips.l) grips.l = true;
+        if (machine.grips.r) grips.r = true;
+        break;
+      }
       case "pad": {
         const pad = mesh(new THREE.BoxGeometry(...prop.size), padding, group);
         updates.push(() => {
@@ -358,6 +377,7 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
       for (const update of updates) update();
     },
     barGrips: () => barGrips(),
+    pedalTargets,
     plates,
     grips,
     dispose: () => {

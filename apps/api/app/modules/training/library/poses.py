@@ -39,8 +39,19 @@ def move(
     rot: Sequence[float] = (0.0, 0.0, 0.0),
     props: Sequence[dict[str, Any]] = (),
     view: Sequence[float] = (35.0, 10.0),
+    close_view: Sequence[float] | None = None,
+    plant_feet: bool | None = None,
+    rhythm: str | None = None,
 ) -> dict[str, Any]:
+    extra: dict[str, Any] = {}
+    if close_view is not None:
+        extra["close_view"] = [float(x) for x in close_view]
+    if plant_feet:
+        extra["plant_feet"] = True
+    if rhythm is not None:
+        extra["rhythm"] = rhythm
     return {
+        **extra,
         "lock": lock,
         "ground": ground,
         "floor": {"points": floor[0], "y": floor[1]} if floor else None,

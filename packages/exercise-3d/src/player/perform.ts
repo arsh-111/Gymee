@@ -102,6 +102,17 @@ export function perform(
       reachWithArm(rig, "r", right.add(shift));
     }
     if (plants && footTurns) for (const side of sides) reachWithLeg(rig, side, plants[side], footTurns[side]);
+    const pedals = equipment.pedalTargets?.(phase);
+    if (pedals) {
+      // The ball of each foot rides its pedal; aim the ankle where that puts the ball.
+      for (const side of sides) {
+        const s = rig.sides[side];
+        for (let pass = 0; pass < 2; pass++) {
+          const offset = s.ankle.getWorldPosition(new THREE.Vector3()).sub(s.ball.getWorldPosition(new THREE.Vector3()));
+          reachWithLeg(rig, side, pedals[side].clone().add(offset));
+        }
+      }
+    }
     body.update();
     equipment.update();
     paint(squeezeAmount(movement, phase));

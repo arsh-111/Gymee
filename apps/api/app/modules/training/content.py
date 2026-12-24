@@ -54,6 +54,7 @@ Muscle = Literal[
     "quads",
     "hamstrings",
     "adductors",
+    "abductors",
     "calves",
 ]
 WatchPart = Literal[
@@ -125,6 +126,11 @@ class HeldBarbell(Strict):
     kind: Literal["barbell"]
     hold: Literal["hands", "back", "front"]
     length: float | None = Field(default=None, ge=0.8, le=2.4)
+    # "vertical": the bar only moves up and down over where it starts (a deadlift over the
+    # middle of the foot); the arms reach for it.
+    path: Literal["vertical"] | None = None
+    # Half the distance between the hands on a bar carried on the back or front, metres.
+    grip: float | None = Field(default=None, ge=0.15, le=0.6)
 
 
 class HeldDumbbells(Strict):
@@ -172,6 +178,27 @@ class Mat(Strict):
     kind: Literal["mat"]
 
 
+MachineModel = Literal[
+    "chest_press",
+    "pec_deck",
+    "hip_abduction",
+    "hip_adduction",
+    "preacher",
+    "back_extension",
+    "treadmill",
+    "bike",
+    "rower",
+    "ab_wheel",
+]
+
+
+class Machine(Place):
+    """A gym machine; its moving parts follow the body (the player's `machines.ts`)."""
+
+    kind: Literal["machine"]
+    model: MachineModel
+
+
 class Pad(Strict):
     kind: Literal["pad"]
     follow: Literal["shins", "calves", "feet", "thighs"]
@@ -179,7 +206,7 @@ class Pad(Strict):
 
 
 Prop = Annotated[
-    HeldBarbell | HeldDumbbells | HeldDumbbell | HeldKettlebell | Bench | Box | Bar | Cable | Mat | Pad,
+    HeldBarbell | HeldDumbbells | HeldDumbbell | HeldKettlebell | Bench | Box | Bar | Cable | Mat | Pad | Machine,
     Field(discriminator="kind"),
 ]
 
@@ -207,6 +234,12 @@ class Movement(Strict):
     keys: list[Key] = Field(min_length=2, max_length=12)
     props: list[Prop] = []
     view: Annotated[list[float], Field(min_length=2, max_length=2)] = [35.0, 10.0]
+    # The close-up's own camera direction, so the working muscle is clearly seen.
+    close_view: Annotated[list[float], Field(min_length=2, max_length=2)] | None = None
+    # Feet stay where the first pose puts them, the legs reaching for them (lying on a bench).
+    plant_feet: bool | None = None
+    # "rep" lifts and lowers with pauses; "cycle" repeats at an even pace; "hold" breathes.
+    rhythm: Literal["rep", "cycle", "hold"] | None = None
 
     @model_validator(mode="after")
     def keys_in_order(self) -> "Movement":

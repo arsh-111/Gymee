@@ -61,7 +61,21 @@ export type Prop =
   | ({ kind: "bar"; length?: number | null; posts?: boolean | null } & Place)
   | { kind: "cable"; from: Place; to: "hands" | "r_hand" | "l_hand" }
   | { kind: "mat" }
-  | { kind: "pad"; follow: "shins" | "calves" | "feet" | "thighs"; size: Vec3 };
+  | { kind: "pad"; follow: "shins" | "calves" | "feet" | "thighs"; size: Vec3 }
+  | ({ kind: "machine"; model: MachineModel } & Place);
+
+/** The gym machines the player can draw (see `equipment/machines.ts`). */
+export type MachineModel =
+  | "chest_press"
+  | "pec_deck"
+  | "hip_abduction"
+  | "hip_adduction"
+  | "preacher"
+  | "back_extension"
+  | "treadmill"
+  | "bike"
+  | "rower"
+  | "ab_wheel";
 
 export type Movement = {
   /** What stays put while the body moves: the feet on the floor, hands on a bar, or the

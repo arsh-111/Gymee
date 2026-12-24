@@ -3,6 +3,8 @@
 from app.modules.training.library.poses import (
     BENCH_LIE,
     MAT,
+    SEATED,
+    SEATED_ROOT,
     STAND,
     exercise,
     key,
@@ -32,7 +34,7 @@ BENCH_PRESS = exercise(
     ],
     feel="Your chest, with some work in the front of your shoulders and the back of your arms.",
     avoid=["Bouncing the bar off your chest.", "Lifting your hips off the bench.", "Flaring elbows straight out."],
-    watch=("shoulders", "Shoulder blades squeezed together on the bench."),
+    watch=("shoulders", "Front shoulders: keep shoulder blades pulled back."),
     movement=on_flat_bench(
         key(0, merge(BENCH_LIE, shoulder=(88, 14, 0), elbow=(6, -90))),
         key(0.5, merge(BENCH_LIE, shoulder=(-8, 55, 0), elbow=(86, -90))),
@@ -58,7 +60,7 @@ DUMBBELL_BENCH_PRESS = exercise(
     ],
     feel="Your chest, with some work in the front of your shoulders and the back of your arms.",
     avoid=["Letting the weights drift over your face.", "Arching your back off the bench.", "Dropping them fast."],
-    watch=("shoulders", "Shoulder blades pulled back and down on the bench."),
+    watch=("shoulders", "Front shoulders: stop if they pinch at the bottom."),
     movement=on_flat_bench(
         key(0, merge(BENCH_LIE, shoulder=(88, 12, 0), elbow=(6, -90))),
         key(0.5, merge(BENCH_LIE, shoulder=(-12, 62, 0), elbow=(92, -90))),
@@ -73,8 +75,8 @@ INCLINE_DUMBBELL_PRESS = exercise(
     pattern="horizontal_push",
     level="intermediate",
     equipment=["dumbbell", "bench"],
-    main=["chest", "front_delts"],
-    helpers=["triceps"],
+    main=["chest"],
+    helpers=["front_delts", "triceps"],
     stresses=["shoulder"],
     steps=[
         "Set the bench back to a low incline, about 30 degrees.",
@@ -84,7 +86,7 @@ INCLINE_DUMBBELL_PRESS = exercise(
     ],
     feel="Your upper chest and the front of your shoulders.",
     avoid=["Setting the bench too steep.", "Letting your lower back arch off the pad.", "Clashing the weights."],
-    watch=("shoulders", "Shoulders down and back against the pad."),
+    watch=("shoulders", "Front shoulders: should help, not take over."),
     movement=move(
         key(0, pose(hip=(30, 12, 8), knee=90, shoulder=(115, 12, 0), elbow=(6, -90))),
         key(0.5, pose(hip=(30, 12, 8), knee=90, shoulder=(5, 62, 0), elbow=(95, -90))),
@@ -117,7 +119,7 @@ PUSH_UP = exercise(
     ],
     feel="Your chest and the back of your arms.",
     avoid=["Hips sagging toward the floor.", "Hips piked up high.", "Elbows flaring straight out to the sides."],
-    watch=("lower_back", "Body in one straight line, no sagging."),
+    watch=("core", "Stomach: tight, so your hips don't sag."),
     movement=move(
         key(0, pose(shoulder=(62, 14, 0), elbow=(4, 90))),
         key(0.5, pose(shoulder=(-18, 42, 0), elbow=(98, 90))),
@@ -129,6 +131,7 @@ PUSH_UP = exercise(
         pos=(0.0, 0.45, 0.0),
         rot=(62, 0, 0),
         view=(80, 18),
+        close_view=(30, -8),
     ),
 )
 
@@ -163,6 +166,7 @@ KNEE_PUSH_UP = exercise(
         rot=(55, 0, 0),
         props=[MAT],
         view=(80, 18),
+        close_view=(30, -8),
     ),
 )
 
@@ -211,7 +215,7 @@ CABLE_CROSSOVER = exercise(
     ],
     feel="The middle and lower part of your chest.",
     avoid=["Bending your elbows to turn it into a press.", "Leaning far forward.", "Letting the weight yank you back."],
-    watch=("shoulders", "Shoulders down, chest up."),
+    watch=("core", "Stomach: tight, so you don't sway."),
     movement=move(
         key(0, merge(STAND, spine=(12, 0, 0), shoulder=(20, 95, 0), elbow=(20, 0))),
         key(0.5, merge(STAND, spine=(12, 0, 0), shoulder=(55, 8, 0), elbow=(15, 0))),
@@ -231,8 +235,8 @@ CHEST_DIP = exercise(
     pattern="horizontal_push",
     level="advanced",
     equipment=["bodyweight", "machine"],
-    main=["chest", "triceps"],
-    helpers=["front_delts"],
+    main=["chest"],
+    helpers=["triceps", "front_delts"],
     stresses=["shoulder"],
     steps=[
         "Hold the parallel bars of a dip station and lift yourself up with straight arms.",
@@ -242,7 +246,7 @@ CHEST_DIP = exercise(
     ],
     feel="Your lower chest and the back of your arms.",
     avoid=["Dropping lower than is comfortable for your shoulders.", "Swinging your legs.", "Shrugging up."],
-    watch=("shoulders", "Shoulders away from your ears at the bottom."),
+    watch=("shoulders", "Front shoulders: stop if they pinch."),
     movement=move(
         key(0, pose(spine=(6, 0, 0), shoulder=(-6, 12, 0), elbow=(4, 0), hip=(20, 0, 0), knee=70, ankle=20)),
         key(
@@ -264,6 +268,77 @@ CHEST_DIP = exercise(
     ),
 )
 
+# Sitting upright on a machine seat whose pad top is 0.11 m below the hip joints.
+ON_SEAT = {"kind": "machine", "at": "pelvis", "offset": [0.0, -0.11, 0.0]}
+
+MACHINE_CHEST_PRESS = exercise(
+    "machine-chest-press",
+    "Machine chest press",
+    part="chest",
+    pattern="horizontal_push",
+    level="beginner",
+    equipment=["machine"],
+    main=["chest"],
+    helpers=["triceps", "front_delts"],
+    stresses=["shoulder"],
+    steps=[
+        "Set the seat so the handles are level with the middle of your chest.",
+        "Sit with your back against the pad and hold a handle in each hand.",
+        "Press the handles forward until your arms are straight but not locked.",
+        "Let them come back slowly until your hands are beside your chest.",
+    ],
+    feel="Your chest, with some work in the front of your shoulders and the back of your arms.",
+    avoid=["Letting your back come off the pad.", "Locking your elbows hard.", "Letting the weights crash down."],
+    watch=("neck", "Neck and traps: keep them relaxed."),
+    movement=move(
+        key(0, merge(SEATED, shoulder=(-6, 58, 0), elbow=(100, 0))),
+        key(0.5, merge(SEATED, shoulder=(78, 14, 0), elbow=(10, 0))),
+        lock="pelvis",
+        ground=None,
+        tempo=3.0,
+        squeeze=0.5,
+        pos=SEATED_ROOT,
+        props=[{**ON_SEAT, "model": "chest_press"}],
+        view=(65, 15),
+        close_view=(35, 12),
+        plant_feet=True,
+    ),
+)
+
+PEC_DECK_FLY = exercise(
+    "pec-deck-fly",
+    "Pec deck fly",
+    part="chest",
+    pattern="chest_fly",
+    level="beginner",
+    equipment=["machine"],
+    main=["chest"],
+    helpers=["front_delts"],
+    stresses=["shoulder"],
+    steps=[
+        "Set the seat so the handles are at shoulder height.",
+        "Sit with your back against the pad and hold the handles with your arms out wide.",
+        "Keep a small bend in your elbows and bring the handles together in front of your chest.",
+        "Let your arms open slowly until you feel a stretch across your chest.",
+    ],
+    feel="A squeeze across the middle of your chest.",
+    avoid=["Letting the handles pull your arms back too far.", "Bending your elbows more as you go.", "Leaning forward."],
+    watch=("shoulders", "Front shoulders: don't let them roll forward."),
+    movement=move(
+        key(0, merge(SEATED, shoulder=(8, 84, 0), elbow=(18, 90))),
+        key(0.5, merge(SEATED, shoulder=(84, 8, 0), elbow=(18, 0))),
+        lock="pelvis",
+        ground=None,
+        tempo=3.0,
+        squeeze=0.5,
+        pos=SEATED_ROOT,
+        props=[{**ON_SEAT, "model": "pec_deck"}],
+        view=(20, 15),
+        close_view=(25, 10),
+        plant_feet=True,
+    ),
+)
+
 CHEST = [
     BENCH_PRESS,
     DUMBBELL_BENCH_PRESS,
@@ -273,4 +348,6 @@ CHEST = [
     DUMBBELL_FLY,
     CABLE_CROSSOVER,
     CHEST_DIP,
+    MACHINE_CHEST_PRESS,
+    PEC_DECK_FLY,
 ]
