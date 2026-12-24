@@ -21,6 +21,7 @@
   --idle-bg: #e6eaf1;
   /* EXL-11: the one part to keep an eye on is yellow on the figure and in the text. */
   --watch: #facc15;
+  --movement-path: #0d9488;
   --stage: #e8edf3;
   /* EXL-3: muscle colours on the figure; keep in step with COLOURS in figure.ts. */
   --muscle-stretch: #2563eb;

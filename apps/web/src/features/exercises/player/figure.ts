@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import type { Frame, Side } from "./movement";
+import { muscleMaterial, spindleGeometry } from "./muscle-look";
 
 /**
  * The jointed figure that performs every exercise (EXL-2). Made from simple shapes with
- * the main muscle groups laid on top, so the working muscle can be coloured (EXL-3).
+ * the main muscle groups laid on top as fibred, tendon-ended bellies, so the working
+ * muscle can be coloured, flexed and stretched (EXL-3).
  * Sizes are metres for a person about 1.77 m tall. The figure faces +Z; its right side
  * is -X. Joint angles follow `JOINT_SIZES` in movement.ts.
  */
@@ -47,7 +49,7 @@ export type WatchPart = (typeof WATCH_PARTS)[number];
 
 export const COLOURS = {
   skin: 0xd8c3b0,
-  muscle: 0xc39a8b,
+  muscle: 0xb8786a,
   stretch: 0x2563eb,
   squeeze: 0xdc2626,
   helper: 0xf97316,
@@ -148,9 +150,16 @@ export function buildFigure(): Figure {
     parent: THREE.Object3D,
     at: [number, number, number],
     radii: [number, number, number],
+    along: "x" | "y" = "y",
   ): void {
-    // Each muscle has its own material so it can change colour on its own.
-    const made = parts.ellipsoid(radii, parts.material(COLOURS.muscle, 0.45));
+    // Each muscle has its own material so it can change colour and glow on its own.
+    const material = muscleMaterial(COLOURS.muscle);
+    parts.materials.push(material);
+    const made = parts.mesh(spindleGeometry(along), material);
+    // Wider than tall so each muscle wraps around its limb rather than sitting on it.
+    made.scale.set(radii[0] * 1.22, radii[1] * 1.1, radii[2] * 1.05);
+    // Its rest size and long axis, for flexing (muscle-look.ts).
+    made.userData = { rest: made.scale.clone(), along };
     made.position.set(...at);
     made.name = id;
     parent.add(made);
@@ -186,15 +195,15 @@ export function buildFigure(): Figure {
 
   // Trunk muscles.
   for (const x of [-1, 1]) {
-    muscle("chest", chest, [0.085 * x, 0.15, 0.085], [0.085, 0.065, 0.04]);
+    muscle("chest", chest, [0.085 * x, 0.15, 0.085], [0.09, 0.07, 0.042], "x");
     muscle("lats", chest, [0.12 * x, 0.04, -0.045], [0.055, 0.13, 0.055]);
     muscle("obliques", spine, [0.115 * x, 0.11, 0.03], [0.035, 0.1, 0.07]);
     muscle("glutes", root, [0.075 * x, -0.07, -0.085], [0.08, 0.085, 0.055]);
     muscle("hip_flexors", root, [0.08 * x, -0.05, 0.075], [0.035, 0.06, 0.03]);
   }
   muscle("abs", spine, [0, 0.11, 0.095], [0.075, 0.13, 0.03]);
-  muscle("traps", chest, [0, 0.24, -0.04], [0.12, 0.055, 0.045]);
-  muscle("upper_back", chest, [0, 0.12, -0.095], [0.08, 0.085, 0.03]);
+  muscle("traps", chest, [0, 0.24, -0.04], [0.13, 0.058, 0.047], "x");
+  muscle("upper_back", chest, [0, 0.12, -0.095], [0.09, 0.088, 0.032], "x");
   muscle("lower_back", spine, [0, 0.09, -0.09], [0.07, 0.12, 0.03]);
 
   function buildSide(side: Side): SideParts {

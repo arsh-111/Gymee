@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { buildFigure, COLOURS, type MuscleId } from "./figure";
 import { frameAt, mixColour, squeezeAmount, type Movement } from "./movement";
+import { flex, glow } from "./muscle-look";
 import { anchorsOf, buildProps } from "./props";
 import { createStage, framing, holdLock, paint, placeAtStart, viewDirection } from "./stage";
 
@@ -26,13 +27,14 @@ export function renderStills(stills: Still[], width: number, height: number): st
     figure.apply(frame);
     holdLock(figure, movement, lockTarget, frame.lift);
     rig.update();
-    const colour = mixColour(
-      COLOURS.stretch,
-      COLOURS.squeeze,
-      squeezeAmount(movement, still.phase),
-    );
+    const squeeze = squeezeAmount(movement, still.phase);
+    const colour = mixColour(COLOURS.stretch, COLOURS.squeeze, squeeze);
     for (const id of still.main)
-      for (const mesh of figure.muscles.get(id) ?? []) paint(mesh, colour);
+      for (const mesh of figure.muscles.get(id) ?? []) {
+        paint(mesh, colour);
+        flex(mesh, squeeze);
+        glow(mesh, colour, 0.08 + 0.4 * squeeze);
+      }
     for (const id of still.helpers)
       for (const mesh of figure.muscles.get(id) ?? []) paint(mesh, COLOURS.helper);
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 50);
