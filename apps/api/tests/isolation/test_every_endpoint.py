@@ -15,6 +15,7 @@ import pytest
 
 from app.core.db import scoped_session
 from app.core.ids import new_id
+from app.core.settings import get_settings
 from app.main import app
 from app.modules.billing.models import Mandate
 from app.modules.trainers.models import Trainer
@@ -201,9 +202,23 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("PUT", "/api/v1/assignment-templates/{template_id}"): ("trainer",),
     ("DELETE", "/api/v1/assignment-templates/{template_id}"): ("trainer",),
     ("POST", "/api/v1/assignment-templates/{template_id}/assign"): ("trainer",),
+    # Phase 13 (Release 2): training fees, diet plans and RFID cards.
+    ("PUT", "/api/v1/trainers/{trainer_id}/arrangement"): ("owner",),
+    ("GET", "/api/v1/trainer-collections"): ("owner",),
+    ("PUT", "/api/v1/engagements/{engagement_id}/fee"): ("trainer",),
+    ("POST", "/api/v1/engagements/{engagement_id}/payments"): ("trainer",),
+    ("POST", "/api/v1/trainer-payments/{payment_id}/void"): ("trainer",),
+    ("GET", "/api/v1/me/training-fees"): ("member",),
+    ("POST", "/api/v1/engagements/{engagement_id}/diet-plans"): ("trainer",),
+    ("GET", "/api/v1/members/{member_id}/rfid-card"): STAFF,
+    ("PUT", "/api/v1/members/{member_id}/rfid-card"): STAFF,
+    ("POST", "/api/v1/members/{member_id}/rfid-card/cancel"): STAFF,
     # APP-5: a person's items from trainers are theirs, in every gym and after leaving.
     ("GET", "/api/v1/me/assignments"): SIGNED_IN,
     ("PUT", "/api/v1/assignments/{assignment_id}/check"): SIGNED_IN,
+    # APP-6: a person's own food answers and diet plans, like their assignments.
+    ("GET", "/api/v1/me/diet"): SIGNED_IN,
+    ("PUT", "/api/v1/me/diet-preferences"): SIGNED_IN,
 }
 
 
@@ -239,6 +254,13 @@ class World:
     role_users_a: dict[str, object]
     outsider_all_roles: object
     gym_b_id: object
+
+
+@pytest.fixture(autouse=True)
+def release_2_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Switched on, so an answer comes from the role and gym checks, not the switch."""
+    for flag in ("FEATURE_TRAINER_FEES", "FEATURE_DIET_PLANS", "FEATURE_RFID"):
+        monkeypatch.setattr(get_settings(), flag, True)
 
 
 @pytest.fixture
@@ -445,7 +467,24 @@ def _card_for_member_of_gym_a(world: World) -> tuple[str, str]:
     return "POST", f"/api/v1/members/{member['id']}/card"
 
 
-cross_gym_resources.extend([_device_of_gym_a, _card_for_member_of_gym_a])
+def _rfid_case(method: str, suffix: str, body: dict[str, object] | None = None) -> CrossGymCase:
+    def case(world: World) -> tuple[str, str] | tuple[str, str, dict[str, object]]:
+        finish_setup(world.gym_a)  # type: ignore[arg-type]
+        path = f"/api/v1/members/{add_member(world.gym_a)['id']}/rfid-card{suffix}"  # type: ignore[arg-type]
+        return (method, path) if body is None else (method, path, body)
+
+    return case
+
+
+cross_gym_resources.extend(
+    [
+        _device_of_gym_a,
+        _card_for_member_of_gym_a,
+        _rfid_case("GET", ""),
+        _rfid_case("PUT", "", {"number": "0012345678"}),
+        _rfid_case("POST", "/cancel"),
+    ]
+)
 
 
 def _join_request_of_gym_a(world: World, action: str) -> tuple[str, str, dict[str, object]]:
@@ -498,6 +537,10 @@ def _trainer_work_of_gym_a(world: World) -> dict[str, str]:
     [item] = trainer.post(f"/api/v1/engagements/{engagement_id}/assignments", json={"items": [SQUAT]}).json()
     targets = {k: v for k, v in SQUAT.items() if k != "kind"}
     template = trainer.post("/api/v1/assignment-templates", json={"name": "Week", "items": [targets]}).json()
+    fee = {"fee_paise": 300_000, "fee_months": 1, "starts_on": "2026-12-01"}
+    assert trainer.put(f"/api/v1/engagements/{engagement_id}/fee", json=fee).status_code == 200
+    paid = {"method": "cash", "paid_on": "2026-12-01", "idempotency_key": "gym-a-payment-1"}
+    payment = trainer.post(f"/api/v1/engagements/{engagement_id}/payments", json=paid).json()
     _outsider_trains_in_gym_b(world)
     return {
         "trainer": trainer_id,
@@ -505,6 +548,7 @@ def _trainer_work_of_gym_a(world: World) -> dict[str, str]:
         "engagement": engagement_id,
         "assignment": item["id"],
         "template": template["id"],
+        "payment": payment["id"],
     }
 
 
@@ -551,5 +595,16 @@ cross_gym_resources.extend(
         _trainer_case("PUT", "/api/v1/assignment-templates/{template}", {"name": "Mine", "items": [{**SQUAT}]}),
         _trainer_case("DELETE", "/api/v1/assignment-templates/{template}"),
         _trainer_case("POST", "/api/v1/assignment-templates/{template}/assign", {"engagement_ids": ["{engagement}"]}),
+        _trainer_case("PUT", "/api/v1/trainers/{trainer}/arrangement", {"arrangement": "none"}),
+        _trainer_case("PUT", "/api/v1/engagements/{engagement}/fee", {"fee_paise": 100_000, "fee_months": 1}),
+        _trainer_case(
+            "POST",
+            "/api/v1/engagements/{engagement}/payments",
+            {"method": "cash", "paid_on": "2026-12-01", "idempotency_key": "cross-gym-payment"},
+        ),
+        _trainer_case("POST", "/api/v1/trainer-payments/{payment}/void", {"reason": "Not mine"}),
+        _trainer_case(
+            "POST", "/api/v1/engagements/{engagement}/diet-plans", {"meals": [{"meal": "lunch", "foods": "Rice"}]}
+        ),
     ]
 )

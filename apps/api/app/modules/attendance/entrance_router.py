@@ -1,7 +1,7 @@
 """Entrance codes, printed cards and device sync (B8, ATT-1 to ATT-14, MEM-8, AUTH-6)."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query
@@ -46,6 +46,25 @@ def issue_card(member_id: UUID, ctx: Staff) -> schemas.CardOut:
     return schemas.CardOut(
         code=entrance.issue_card(ctx.session, gym_id=ctx.gym_id, member_id=member_id, actor_name=ctx.name)
     )
+
+
+@router.get("/members/{member_id}/rfid-card", response_model=schemas.RfidCardOut)
+def rfid_card(member_id: UUID, ctx: Staff) -> dict[str, Any]:
+    return entrance.rfid_card(ctx.session, gym_id=ctx.gym_id, member_id=member_id)
+
+
+@router.put("/members/{member_id}/rfid-card", response_model=schemas.RfidCardOut)
+def link_rfid_card(member_id: UUID, body: schemas.RfidIn, ctx: Staff) -> dict[str, Any]:
+    """ATT-7: give a member an RFID card by tapping it on the reader."""
+    return entrance.link_rfid_card(
+        ctx.session, gym_id=ctx.gym_id, member_id=member_id, number=body.number, actor_name=ctx.name
+    )
+
+
+@router.post("/members/{member_id}/rfid-card/cancel", response_model=schemas.RfidCardOut)
+def unlink_rfid_card(member_id: UUID, ctx: Staff) -> dict[str, Any]:
+    """ATT-7: a lost RFID card stops working at once."""
+    return entrance.unlink_rfid_card(ctx.session, gym_id=ctx.gym_id, member_id=member_id)
 
 
 @router.get("/scans/flagged", response_model=list[schemas.FlaggedScanOut])

@@ -1,5 +1,5 @@
-"""Trainers (TRN-1, TRN-3, TRN-7, TRN-9 to TRN-13, APP-5, USR-14). The only file other
-modules import; the work is in profiles.py, engagements.py and assignments.py."""
+"""Trainers (TRN-1 to TRN-13, APP-5, APP-6, DSH-4, USR-14). The only file other modules
+import; the work is in profiles.py, engagements.py, assignments.py, fees.py and diet.py."""
 
 from app.modules.trainers.assignments import (
     assign,
@@ -12,6 +12,7 @@ from app.modules.trainers.assignments import (
     remove_item,
     save_template,
 )
+from app.modules.trainers.diet import delete_own_diet, own_diet, save_plan, save_preferences
 from app.modules.trainers.engagements import (
     accept,
     decline,
@@ -25,6 +26,17 @@ from app.modules.trainers.engagements import (
 )
 from app.modules.trainers.engagements import describe as describe_engagement
 from app.modules.trainers.engagements import end as end_engagement
+from app.modules.trainers.fees import (
+    FeeDue,
+    PaymentIn,
+    collections,
+    fees_due_between,
+    own_training_fees,
+    record_payment,
+    set_arrangement,
+    set_trainee_fee,
+    void_payment,
+)
 from app.modules.trainers.profiles import (
     add_trainer,
     find_own_trainer,
@@ -38,33 +50,46 @@ from app.modules.trainers.profiles import (
 from app.modules.trainers.profiles import describe as describe_trainer
 
 __all__ = [
+    "FeeDue",
+    "PaymentIn",
     "accept",
     "add_trainer",
     "assign",
     "assign_template",
     "check_item",
+    "collections",
     "decline",
     "delete_own_assignments",
+    "delete_own_diet",
     "delete_template",
     "describe_engagement",
     "describe_trainer",
     "end_engagement",
+    "fees_due_between",
     "find_own_trainer",
     "get_trainer",
     "list_templates",
     "list_trainers",
     "own_assignments",
+    "own_diet",
     "own_engagements",
     "own_trainer",
+    "own_training_fees",
     "pickable_members",
     "propose",
+    "record_payment",
     "remove_item",
     "resend_invitation",
     "save_own_profile",
+    "save_plan",
+    "save_preferences",
     "save_template",
+    "set_arrangement",
     "set_own_photo",
     "set_shares",
+    "set_trainee_fee",
     "trainee_view",
     "trainer_engagements",
     "trainer_left",
+    "void_payment",
 ]

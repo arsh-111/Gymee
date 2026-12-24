@@ -36,9 +36,10 @@ def set_health_consent(body: schemas.HealthConsentIn, user: CurrentUser) -> None
 
 @router.post("/me/training-data/delete", status_code=204)
 def delete_training_data(user: CurrentUser) -> None:
-    """USR-15: erase the person's training data, trainer items included, and keep the account."""
+    """USR-15: erase the person's training data, trainer items and diet included, and keep the account."""
     training.delete_training_data(user.session, user.user_id)
     trainers.delete_own_assignments(user.session, user.user_id)
+    trainers.delete_own_diet(user.session, user.user_id)
 
 
 @router.get("/training/templates", response_model=list[schemas.TemplateOut])

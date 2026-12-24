@@ -2,6 +2,7 @@
 
 import { t } from "@/lib/i18n";
 import { CheckboxField } from "@/components/ui/field";
+import { useSession } from "@/features/session/use-session";
 import { SHARES, type Share } from "./labels";
 import styles from "./trainers.module.css";
 
@@ -16,10 +17,12 @@ export function ShareChoices({
   value: Share[];
   onChange: (shares: Share[]) => void;
 }) {
+  // APP-6: the diet choice shows only while diet plans are on.
+  const hasDiet = useSession().activeGym?.features.diet_plans ?? false;
   return (
     <fieldset className={styles.choices}>
       <legend className={styles.legend}>{t("coaching.share_title", { name: trainerName })}</legend>
-      {SHARES.map((share) => (
+      {SHARES.filter((share) => share !== "diet" || hasDiet).map((share) => (
         <CheckboxField
           key={share}
           label={t(`coaching.share_${share}`)}

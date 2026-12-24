@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.clock import clock
 from app.core.errors import AppError, conflict, not_found
+from app.core.features import features_for
 from app.core.ids import new_id
 from app.core.settings import get_settings
 from app.modules.attendance import service as attendance
@@ -23,7 +24,7 @@ from app.modules.audit import service as audit
 from app.modules.gyms import service as gyms
 from app.modules.members import service as members
 from app.modules.members.events import MemberLeft, on_member_left
-from app.modules.trainers import assignments, profiles, rules
+from app.modules.trainers import assignments, diet, fees, profiles, rules
 from app.modules.trainers.models import Engagement, Trainer
 from app.modules.trainers.notices import notify_member
 from app.modules.training import service as training
@@ -86,12 +87,15 @@ def trainer_engagements(session: Session, *, gym_id: UUID, user_id: UUID) -> lis
     names = members.member_names(session, gym_id, [r.member_id for r in rows])
     active = [r.id for r in rows if r.status == "active"]
     progress = assignments.progress_by_engagement(session, gym_id, active)
+    has_fees = features_for(gym_id)["trainer_fees"]
     return [
         {
             **describe(r),
             "member_id": r.member_id,
             "member_name": names.get(r.member_id, ""),
             "progress": progress.get(r.id),
+            # TRN-6, TRN-8: the training fee's own status; None while fees are off.
+            "fee_status": fees.fee_status(session, gym_id, r) if has_fees and r.status == "active" else None,
         }
         for r in rows
     ]
@@ -166,9 +170,10 @@ def _check_cooldown(session: Session, trainer_id: UUID, member_id: UUID) -> None
 
 
 def trainee_view(session: Session, *, gym_id: UUID, user_id: UUID, engagement_id: UUID) -> dict[str, Any]:
-    """TRN-6 (its Release 1 part), TRN-12: one trainee for their trainer. A request not
-    yet accepted shows the name alone; an active trainee adds attendance, what the
-    person shares and the assignments with done and missed. Raises not_found."""
+    """TRN-6, TRN-12, APP-6: one trainee for their trainer. A request not yet accepted
+    shows the name alone; an active trainee adds attendance, the training fee, what the
+    person shares, the assignments with done and missed, and the diet plan. Raises
+    not_found."""
     trainer = profiles.own_trainer(session, gym_id, user_id)
     engagement = session.get(Engagement, engagement_id)
     if (
@@ -181,11 +186,14 @@ def trainee_view(session: Session, *, gym_id: UUID, user_id: UUID, engagement_id
     name = members.member_names(session, gym_id, [engagement.member_id]).get(engagement.member_id, "")
     view: dict[str, Any] = {"engagement": describe(engagement), "member_name": name}
     if engagement.status != "active":
-        return view | {"attendance": None, "shared": None, "assignments": None}
+        return view | {"attendance": None, "shared": None, "assignments": None, "fees": None, "diet": None}
+    has_fees = features_for(gym_id)["trainer_fees"]
     return view | {
         "attendance": _attendance(session, gym_id, engagement.member_id),
         "shared": training.shared_overview(session, engagement.user_id, engagement.shares),
         "assignments": assignments.for_engagement(session, gym_id, engagement.id),
+        "fees": fees.fee_view(session, gym_id, engagement, trainer) if has_fees else None,
+        "diet": diet.trainee_diet(session, engagement),
     }
 
 

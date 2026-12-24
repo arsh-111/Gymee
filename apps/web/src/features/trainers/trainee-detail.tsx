@@ -14,6 +14,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
 import { AssignForm } from "./assign-form";
+import { TraineeDietCard } from "./diet";
+import { TrainerFeeCard } from "./training-fee";
 import { type Assignment, progressText, targetsText } from "./labels";
 import styles from "./trainers.module.css";
 
@@ -130,6 +132,15 @@ function ActiveTrainee({ view, onChanged }: { view: View; onChanged: () => void 
           )}
         </Card>
         <AssignForm engagementId={engagementId} name={name} onAssigned={onChanged} />
+        {view.fees && <TrainerFeeCard fee={view.fees} name={name} onChanged={onChanged} />}
+        {view.diet && (
+          <TraineeDietCard
+            engagementId={engagementId}
+            name={name}
+            diet={view.diet}
+            onSaved={onChanged}
+          />
+        )}
         {view.attendance && <AttendanceCard attendance={view.attendance} />}
         <SharedCard name={name} shared={view.shared} />
       </div>

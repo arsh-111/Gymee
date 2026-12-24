@@ -1,10 +1,12 @@
-"""Trainer rules (TRN-9, TRN-10 to TRN-12, USR-14). Pure functions."""
+"""Trainer rules (TRN-2, TRN-8, TRN-9, TRN-10 to TRN-12, USR-14). Pure functions."""
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
+from urllib.parse import quote
 
-SHARES = ("training", "measurements", "health")
+SHARES = ("training", "measurements", "health", "diet")
 
 
 @dataclass(frozen=True)
@@ -58,3 +60,41 @@ def progress(states: Iterable[str]) -> dict[str, int]:
     for state in states:
         counts[state] += 1
     return counts
+
+
+ARRANGEMENTS = ("none", "fixed", "share", "both")
+_UPI_ID = re.compile(r"^[A-Za-z0-9._-]{2,256}@[A-Za-z][A-Za-z0-9.-]{1,64}$")
+
+
+def fee_status(next_due_on: date | None, today: date, due_soon_days: int) -> str:
+    """TRN-8: a training fee's own status, apart from the gym membership."""
+    if next_due_on is None:
+        return "no_fee"
+    if next_due_on < today:
+        return "overdue"
+    return "due_soon" if next_due_on <= today + timedelta(days=due_soon_days) else "paid_up"
+
+
+def gym_pays_trainer(
+    arrangement: str, fixed_monthly_paise: int | None, share_percent: int | None, collected: int
+) -> int:
+    """TRN-2, Part A "Gym fee and trainer fee": the fixed monthly amount and the agreed
+    share of the training fees collected, in whole paise rounded down."""
+    fixed = fixed_monthly_paise or 0 if arrangement in ("fixed", "both") else 0
+    share = collected * (share_percent or 0) // 100 if arrangement in ("share", "both") else 0
+    return fixed + share
+
+
+def fee_receiver(arrangement: str) -> str:
+    """Part A: training fees go to the trainer unless the gym collects them for a share."""
+    return "gym" if arrangement in ("share", "both") else "trainer"
+
+
+def is_upi_id(text: str) -> bool:
+    return bool(_UPI_ID.match(text))
+
+
+def upi_link(upi_id: str, payee: str, amount_paise: int, note: str) -> str:
+    """TRN-5: the standard UPI deep link a payment QR code carries; any UPI app opens it."""
+    rupees = f"{amount_paise // 100}.{amount_paise % 100:02d}"
+    return f"upi://pay?pa={quote(upi_id)}&pn={quote(payee)}&am={rupees}&cu=INR&tn={quote(note)}"

@@ -22,6 +22,7 @@ TEMPLATES: dict[str, str] = {
     "autopay_failed": "Hi {name}, your AutoPay for {gym_name} did not go through. Pay {amount} here: {link}",
     "trainer_fee_receipt": "Hi {name}, {trainer_name} received {amount} for training. Receipt {number}.",
     "trainer_fee_reminder": "Hi {name}, your training fee of {amount} with {trainer_name} is due on {due_date}.",
+    "diet_plan_added": "Hi {name}, {trainer_name} shared a diet plan with you at {gym_name}. Open the app to see it.",
 }
 
 PAYMENT_TEMPLATES = frozenset(

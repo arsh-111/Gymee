@@ -15,6 +15,9 @@ const TONE: Record<string, "ok" | "warn" | "bad" | "idle"> = {
   queued: "idle",
   failed: "bad",
   cancelled: "idle",
+  paid_up: "ok",
+  overdue: "bad",
+  no_fee: "idle",
 };
 
 /** Status in words as well as colour (B7). */

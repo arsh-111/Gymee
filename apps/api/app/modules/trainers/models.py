@@ -20,6 +20,11 @@ class Trainer(Base):
     speciality: Mapped[str] = mapped_column(Text)
     joined_on: Mapped[date]
     pay_arrangement: Mapped[str] = mapped_column(Text, default="none")
+    fixed_monthly_paise: Mapped[int | None] = mapped_column(Integer)
+    share_percent: Mapped[int | None] = mapped_column(SmallInteger)
+    fee_paise: Mapped[int | None] = mapped_column(Integer)
+    fee_months: Mapped[int | None] = mapped_column(SmallInteger)
+    upi_id: Mapped[str | None] = mapped_column(Text)
     introduction: Mapped[str | None] = mapped_column(Text)
     photo_key: Mapped[str | None] = mapped_column(Text)
     experience_years: Mapped[int | None] = mapped_column(SmallInteger)
@@ -50,6 +55,9 @@ class Engagement(Base):
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     end_reason: Mapped[str | None] = mapped_column(Text)
+    fee_paise: Mapped[int | None] = mapped_column(Integer)
+    fee_months: Mapped[int | None] = mapped_column(SmallInteger)
+    fee_starts_on: Mapped[date | None]
     version: Mapped[int] = mapped_column(default=1)
 
 
@@ -86,3 +94,62 @@ class AssignmentTemplate(Base):
     items: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TrainerPayment(Base):
+    """TRN-5: a training fee the trainer received. Append-only (rule 3)."""
+
+    __tablename__ = "trainer_payments"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    gym_id: Mapped[UUID]
+    trainer_id: Mapped[UUID]
+    engagement_id: Mapped[UUID]
+    member_id: Mapped[UUID]
+    amount_paise: Mapped[int] = mapped_column(Integer)
+    method: Mapped[str] = mapped_column(Text)
+    reference: Mapped[str | None] = mapped_column(Text)
+    paid_on: Mapped[date]
+    period_starts_on: Mapped[date]
+    period_ends_on: Mapped[date]
+    receipt_no: Mapped[int] = mapped_column(Integer)
+    idempotency_key: Mapped[str] = mapped_column(Text)
+    recorded_by: Mapped[UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TrainerPaymentVoid(Base):
+    __tablename__ = "trainer_payment_voids"
+
+    payment_id: Mapped[UUID] = mapped_column(primary_key=True)
+    gym_id: Mapped[UUID]
+    reason: Mapped[str] = mapped_column(Text)
+    voided_by: Mapped[UUID]
+    voided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DietPreference(Base):
+    """APP-6: the person's food preference, allergies and foods avoided."""
+
+    __tablename__ = "diet_preferences"
+
+    user_id: Mapped[UUID] = mapped_column(primary_key=True)
+    food_preference: Mapped[str] = mapped_column(Text)
+    allergies: Mapped[str] = mapped_column(Text, default="")
+    foods_avoided: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DietPlan(Base):
+    """APP-6: one version of a trainer's diet plan for a trainee."""
+
+    __tablename__ = "diet_plans"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    gym_id: Mapped[UUID]
+    engagement_id: Mapped[UUID]
+    user_id: Mapped[UUID]
+    trainer_name: Mapped[str] = mapped_column(Text)
+    meals: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

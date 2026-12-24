@@ -21,6 +21,7 @@ from app.modules.members import service as members
 from app.modules.messages import service as messages
 from app.modules.reminders import rules
 from app.modules.reminders.models import CallNote
+from app.modules.trainers import service as trainers
 
 log = get_logger(__name__)
 TEMPLATES = {"before": "reminder_before", "due": "reminder_due", "overdue": "reminder_overdue"}
@@ -76,6 +77,38 @@ def plan_reminders(session: Session, gym_id: UUID) -> list[messages.Delivery]:
                 purpose="payment",
                 # Data model: one message per reminder per due date.
                 dedupe_key=f"reminder:{due.member_id}:{due.ends_on.isoformat()}:{reminder.offset_days}",
+            )
+        )
+    return planned + _training_fee_reminders(session, gym_id, today, days, overdue_after)
+
+
+def _training_fee_reminders(
+    session: Session, gym_id: UUID, today: date, days: list[int], overdue_after: int
+) -> list[messages.Delivery]:
+    """TRN-8: training fees get their own reminders on the gym's reminder days, apart from
+    the gym fee, so a member paid up with the gym can still be due with the trainer."""
+    start = today - timedelta(days=overdue_after + rules.CATCH_UP_DAYS)
+    planned = []
+    for due in trainers.fees_due_between(session, gym_id, start, today + timedelta(days=max(days, default=0))):
+        found = rules.reminders_due(today, due.due_on, days, overdue_after=overdue_after)
+        member = members.get_member(session, gym_id, due.member_id)
+        if not found or member.is_removed or member.left_at is not None:
+            continue
+        planned.append(
+            messages.Delivery(
+                member_id=member.id,
+                message=OutgoingMessage(
+                    member.mobile,
+                    "trainer_fee_reminder",
+                    {
+                        "name": member.name,
+                        "trainer_name": due.trainer_name,
+                        "amount": format_rupees(due.amount_paise),
+                        "due_date": _due_date_text(due.due_on),
+                    },
+                ),
+                purpose="payment",
+                dedupe_key=f"trainer-fee:{member.id}:{due.due_on.isoformat()}:{found[0].offset_days}",
             )
         )
     return planned

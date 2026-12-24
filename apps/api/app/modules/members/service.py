@@ -29,6 +29,9 @@ from app.modules.members import rules
 from app.modules.members.models import Freeze, Member, Membership
 from app.modules.plans import service as plans
 
+# Calendar months for other modules' periods (TRN-8), the same rule as memberships.
+add_months = rules.add_months
+
 DEFAULT_PAGE, MAX_PAGE = 50, 100
 LIST_FILTERS = (*rules.STATUSES, "not_visited")
 

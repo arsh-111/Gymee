@@ -118,6 +118,8 @@ test("The platform administrator's and the reviewer's pages meet WCAG 2.1 AA", a
   page,
   browser,
 }) => {
+  // Two sign-ins and seven pages: about 40 s, so 60 s fails when the machine is busy.
+  test.setTimeout(120_000);
   await signIn(page, SEED.admin);
   const problems = await check(page, [
     "/platform",
