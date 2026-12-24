@@ -11,10 +11,15 @@ import { SelectField, TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
+import { useSession } from "@/features/session/use-session";
+import { formatRupees, parseRupees } from "@/lib/money";
+import { periodText } from "./labels";
 import styles from "./trainers.module.css";
 
 type Trainer = components["schemas"]["TrainerOut"];
 type Gender = NonNullable<components["schemas"]["ProfileIn"]["gender"]>;
+
+export const PERIODS = [1, 2, 3, 6, 12];
 
 export const missingText = (missing: string[]) =>
   t("trainer.missing", { fields: missing.map((f) => t(`trainer.missing_${f}`)).join(", ") });
@@ -43,7 +48,11 @@ function ProfileForm({ trainer, onSaved }: { trainer: Trainer; onSaved: () => vo
     gender: trainer.gender ?? "",
     emergency_name: trainer.emergency_name ?? "",
     emergency_mobile: trainer.emergency_mobile ?? "",
+    fee: trainer.fee_paise ? formatRupees(trainer.fee_paise).replace(/[₹,]/g, "") : "",
+    fee_months: trainer.fee_months?.toString() ?? "1",
+    upi_id: trainer.upi_id ?? "",
   });
+  const hasFees = useSession().activeGym?.features.trainer_fees ?? false;
   // Kept from each answer: a reload may still be running when Save is pressed after a photo.
   const [version, setVersion] = useState(trainer.version);
   const [notice, setNotice] = useState<string | null>(null);
@@ -67,6 +76,12 @@ function ProfileForm({ trainer, onSaved }: { trainer: Trainer; onSaved: () => vo
             gender: (values.gender || null) as Gender | null,
             emergency_name: values.emergency_name.trim() || null,
             emergency_mobile: values.emergency_mobile.trim() || null,
+            // TRN-4, TRN-5: sent only while training fees are on.
+            ...(hasFees && {
+              fee_paise: values.fee ? parseRupees(values.fee) : null,
+              fee_months: Number(values.fee_months),
+              upi_id: values.upi_id.trim() || null,
+            }),
           },
         }),
       ),
@@ -155,6 +170,30 @@ function ProfileForm({ trainer, onSaved }: { trainer: Trainer; onSaved: () => vo
             type="tel"
             {...field("emergency_mobile")}
           />
+          {hasFees && (
+            <>
+              <TextField
+                label={t("trainer_fees.usual_fee")}
+                hint={t("trainer_fees.usual_fee_hint")}
+                inputMode="decimal"
+                {...field("fee")}
+              />
+              <SelectField
+                label={t("trainer_fees.period")}
+                {...field("fee_months")}
+                options={PERIODS.map((months) => ({
+                  value: String(months),
+                  label: periodText(months),
+                }))}
+              />
+              <TextField
+                label={t("trainer_fees.upi_id")}
+                hint={t("trainer_fees.upi_id_hint")}
+                autoComplete="off"
+                {...field("upi_id")}
+              />
+            </>
+          )}
           <div>
             <Button type="submit" variant="primary" disabled={isBusy}>
               {isBusy ? t("common.saving") : t("trainer.save")}

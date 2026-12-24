@@ -4,7 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
 
-Share = Literal["training", "measurements", "health"]
+Share = Literal["training", "measurements", "health", "diet"]
+Arrangement = Literal["none", "fixed", "share", "both"]
 
 
 # --- Profiles (TRN-1, TRN-9) -----------------------------------------------------------
@@ -39,7 +40,12 @@ class TrainerPublic(BaseModel):
 class TrainerOut(TrainerPublic):
     mobile: str
     joined_on: date
-    pay_arrangement: str
+    pay_arrangement: Arrangement
+    fixed_monthly_paise: int | None
+    share_percent: int | None
+    fee_paise: int | None
+    fee_months: int | None
+    upi_id: str | None
     status: Literal["invited", "profile_incomplete", "active", "left"]
     missing: list[str]
     emergency_name: str | None
@@ -67,6 +73,10 @@ class ProfileIn(BaseModel):
     emergency_name: str | None = Field(default=None, max_length=120)
     emergency_mobile: str | None = Field(default=None, max_length=20)
     certificates: list[Certificate] | None = Field(default=None, max_length=20)
+    # TRN-4, TRN-5: the usual training fee and period, and the trainer's own UPI ID.
+    fee_paise: int | None = Field(default=None, gt=0, le=10_000_000)
+    fee_months: int | None = Field(default=None, ge=1, le=12)
+    upi_id: str | None = Field(default=None, max_length=320)
 
 
 class LeaveIn(BaseModel):
@@ -93,7 +103,7 @@ class ProposeIn(BaseModel):
 
 
 class SharesIn(BaseModel):
-    shares: list[Share] = Field(max_length=3)
+    shares: list[Share] = Field(max_length=4)
 
 
 class EngagementOut(BaseModel):
@@ -113,10 +123,14 @@ class Progress(BaseModel):
     to_do: int
 
 
+FeeStatus = Literal["no_fee", "paid_up", "due_soon", "overdue"]
+
+
 class TraineeRow(EngagementOut):
     member_id: UUID
     member_name: str
     progress: Progress | None
+    fee_status: FeeStatus | None
 
 
 class OwnEngagement(EngagementOut):
@@ -294,6 +308,109 @@ class SharedOverview(BaseModel):
     profile: SharedProfile | None
 
 
+# --- Training fees (TRN-2, TRN-4 to TRN-6, TRN-8, DSH-4) ----------------------------
+
+
+class ArrangementIn(BaseModel):
+    arrangement: Arrangement
+    fixed_monthly_paise: int | None = Field(default=None, gt=0, le=100_000_000)
+    share_percent: int | None = Field(default=None, ge=1, le=100)
+
+
+class TraineeFeeIn(BaseModel):
+    fee_paise: int = Field(gt=0, le=10_000_000)
+    fee_months: int = Field(ge=1, le=12)
+    starts_on: date | None = None
+
+
+class TrainerPaymentIn(BaseModel):
+    periods: int = Field(default=1, ge=1, le=12)
+    method: Literal["cash", "upi"]
+    reference: str | None = Field(default=None, max_length=60)
+    paid_on: date
+    idempotency_key: str = Field(min_length=8, max_length=80)
+
+
+class VoidIn(BaseModel):
+    reason: str = Field(min_length=3, max_length=300)
+
+
+class TrainerPaymentOut(BaseModel):
+    id: UUID
+    amount_paise: int
+    method: Literal["cash", "upi"]
+    reference: str | None
+    paid_on: date
+    period_starts_on: date
+    period_ends_on: date
+    receipt_number: str
+    is_voided: bool
+    void_reason: str | None
+
+
+class TrainingFee(BaseModel):
+    engagement_id: UUID
+    trainer_name: str
+    fee_paise: int | None
+    fee_months: int | None
+    fee_starts_on: date | None
+    next_due_on: date | None
+    status: FeeStatus
+    receiver: Literal["trainer", "gym"]
+    upi_link: str | None
+    payments: list[TrainerPaymentOut]
+
+
+class TrainerCollection(BaseModel):
+    trainer_id: UUID
+    name: str
+    arrangement: Arrangement
+    receiver: Literal["trainer", "gym"]
+    collected_paise: int
+    payments: int
+    gym_pays_paise: int
+
+
+class Collections(BaseModel):
+    month: date
+    trainers: list[TrainerCollection]
+    collected_paise: int
+    gym_pays_paise: int
+
+
+# --- Diet plans (APP-6) --------------------------------------------------------------
+
+
+class DietPreferences(BaseModel):
+    food_preference: Literal["vegetarian", "eggetarian", "non_vegetarian", "vegan"]
+    allergies: str = Field(default="", max_length=300)
+    foods_avoided: str = Field(default="", max_length=300)
+
+
+class Meal(BaseModel):
+    meal: Literal["early_morning", "breakfast", "mid_morning", "lunch", "evening", "dinner", "before_bed"]
+    foods: str = Field(min_length=1, max_length=400)
+    note: str | None = Field(default=None, max_length=200)
+
+
+class DietPlanIn(BaseModel):
+    meals: list[Meal] = Field(min_length=1, max_length=7)
+    note: str | None = Field(default=None, max_length=600)
+
+
+class DietPlanOut(BaseModel):
+    id: UUID
+    trainer_name: str
+    meals: list[Meal]
+    note: str | None
+    created_at: datetime
+
+
+class Diet(BaseModel):
+    plan: DietPlanOut | None
+    preferences: DietPreferences | None
+
+
 class TraineeView(BaseModel):
     engagement: EngagementOut
     member_name: str
@@ -301,3 +418,5 @@ class TraineeView(BaseModel):
     attendance: TraineeAttendance | None
     shared: SharedOverview | None
     assignments: AssignmentList | None
+    fees: TrainingFee | None
+    diet: Diet | None

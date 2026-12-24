@@ -104,6 +104,15 @@ class CardOut(BaseModel):
     code: str
 
 
+class RfidIn(BaseModel):
+    number: str = Field(min_length=1, max_length=40)
+
+
+class RfidCardOut(BaseModel):
+    is_linked: bool
+    linked_at: datetime | None
+
+
 class FlaggedScanOut(BaseModel):
     id: UUID
     scanned_at: datetime

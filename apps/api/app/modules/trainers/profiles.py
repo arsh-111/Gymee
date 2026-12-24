@@ -30,6 +30,9 @@ PROFILE_FIELDS = (
     "emergency_name",
     "emergency_mobile",
     "certificates",
+    "fee_paise",
+    "fee_months",
+    "upi_id",
 )
 
 
@@ -103,6 +106,11 @@ def describe(trainer: Trainer, trainees: int = 0) -> dict[str, Any]:
         "mobile": trainer.mobile,
         "joined_on": trainer.joined_on,
         "pay_arrangement": trainer.pay_arrangement,
+        "fixed_monthly_paise": trainer.fixed_monthly_paise,
+        "share_percent": trainer.share_percent,
+        "fee_paise": trainer.fee_paise,
+        "fee_months": trainer.fee_months,
+        "upi_id": trainer.upi_id,
         "status": status_of(trainer),
         "missing": missing_fields(trainer),
         "emergency_name": trainer.emergency_name,
@@ -216,10 +224,15 @@ def save_own_profile(
     session: Session, *, gym_id: UUID, user_id: UUID, version: int, changes: dict[str, Any]
 ) -> Trainer:
     """TRN-9: the trainer fills in their own details. Raises 409 stale when the record
-    changed since it was read, 422 invalid_mobile for the emergency number."""
+    changed since it was read, 422 invalid_mobile for the emergency number and
+    invalid_upi_id for a UPI ID that is not one (TRN-5)."""
     trainer = own_trainer(session, gym_id, user_id, lock=True)
     if version != trainer.version:
         raise conflict("stale_version", "These details changed since you opened them.", {"current": describe(trainer)})
+    if changes.get("upi_id"):
+        changes["upi_id"] = changes["upi_id"].strip()
+        if not rules.is_upi_id(changes["upi_id"]):
+            raise AppError("invalid_upi_id", "Enter a UPI ID such as name@bank.", 422, "upi_id")
     if changes.get("emergency_mobile"):
         changes["emergency_mobile"] = normalise_mobile(changes["emergency_mobile"], "emergency_mobile")
     for field in PROFILE_FIELDS:

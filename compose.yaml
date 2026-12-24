@@ -32,6 +32,9 @@ services:
       FEATURE_ONLINE_PAYMENTS: ${FEATURE_ONLINE_PAYMENTS:-true}
       FEATURE_AUTOPAY: ${FEATURE_AUTOPAY:-true}
       FEATURE_SMS_FALLBACK: ${FEATURE_SMS_FALLBACK:-true}
+      FEATURE_TRAINER_FEES: ${FEATURE_TRAINER_FEES:-true}
+      FEATURE_DIET_PLANS: ${FEATURE_DIET_PLANS:-true}
+      FEATURE_RFID: ${FEATURE_RFID:-true}
     volumes: [api-data:/data]
     ports: ["8000:8000"]
     depends_on: { db: { condition: service_healthy } }

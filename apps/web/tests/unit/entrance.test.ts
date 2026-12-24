@@ -292,3 +292,20 @@ describe("outbox and upload", () => {
     expect(nextRetryDelayMs(0, () => 1)).toBe(6_000);
   });
 });
+
+describe("RFID cards (ATT-7)", () => {
+  it("hashes a tapped number the same way the server does, whatever the letter case", async () => {
+    // sha256("R1.04A1B2C3D4"), as apps/api/app/modules/attendance/codes.py computes it.
+    const serverHash = "5c7700a7d0d713fa8b1e7c61816a6250f124e9deac4b59efb2287793a0e0d600";
+    for (const typed of ["04a1b2c3d4", " 04A1B2C3D4 "]) {
+      const code = parseCode(typed);
+      if (code?.kind !== "card") throw new Error("not read as a card");
+      expect(await cardHash(code)).toBe(serverHash);
+    }
+  });
+
+  it("ignores numbers too short or too long to be a card", () => {
+    expect(parseCode("1234567")).toBeNull();
+    expect(parseCode("1".repeat(21))).toBeNull();
+  });
+});

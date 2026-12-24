@@ -11,6 +11,7 @@ import { TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { progressText } from "./labels";
 import { missingText } from "./trainer-profile";
 import styles from "./trainers.module.css";
@@ -63,6 +64,12 @@ export function TrainerHome() {
                             <Link href={`/trainer/trainees/${row.id}`}>{row.member_name}</Link>
                             {row.progress && (
                               <span className="muted small">{progressText(row.progress)}</span>
+                            )}
+                            {/* TRN-4: the training fee only; the gym fee is never shown here. */}
+                            {row.fee_status && (
+                              <span>
+                                <StatusBadge status={row.fee_status} />
+                              </span>
                             )}
                           </span>
                           <ButtonLink href={`/trainer/trainees/${row.id}`}>

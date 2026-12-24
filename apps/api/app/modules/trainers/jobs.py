@@ -13,7 +13,8 @@ def notify(gym_id: UUID | None, payload: dict[str, Any]) -> None:
     delivery = messages.Delivery(
         member_id=UUID(payload["member_id"]),
         message=OutgoingMessage(payload["to_mobile"], payload["template"], dict(payload["params"])),
-        purpose="account",
+        # Receipts are payment messages (Part A); older queued notices have no purpose.
+        purpose=payload.get("purpose", "account"),
         dedupe_key=payload["dedupe_key"],
     )
     if messages.deliver(gym_id, delivery) == "failed":

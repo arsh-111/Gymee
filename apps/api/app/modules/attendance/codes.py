@@ -3,7 +3,9 @@
 A phone code is `G1.<credential id>.<unix seconds>.<signature>`: the member's phone
 signs `G1.<credential id>.<unix seconds>` with an ECDSA P-256 key that never leaves it,
 and Web Crypto gives the signature as raw r||s (64 bytes). A printed card is
-`C1.<128 random bits>`, and only its hash is kept anywhere.
+`C1.<128 random bits>`, and only its hash is kept anywhere. An RFID card (ATT-7) is the
+number a USB reader types, 8 to 20 hex digits; it is kept as the hash of
+`R1.<NUMBER>`, so the device checks it exactly like a printed card.
 """
 
 import base64
@@ -22,6 +24,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 _QR = re.compile(r"^G1\.([0-9a-f]{32})\.(\d{1,12})\.([A-Za-z0-9_-]{86})$")
 _CARD = re.compile(r"^C1\.[A-Za-z0-9_-]{22}$")
+_RFID = re.compile(r"^[0-9A-Fa-f]{8,20}$")
 
 
 @dataclass(frozen=True)
@@ -46,6 +49,8 @@ def parse_code(text: str) -> QrCode | CardCode | None:
     text = text.strip()
     if _CARD.match(text):
         return CardCode(text)
+    if _RFID.match(text):
+        return rfid_code(text)
     match = _QR.match(text)
     if not match:
         return None
@@ -93,3 +98,12 @@ def new_card_code() -> str:
 
 def card_hash(code: CardCode) -> str:
     return hashlib.sha256(code.text.encode()).hexdigest()
+
+
+def is_rfid(text: str) -> bool:
+    return bool(_RFID.match(text.strip()))
+
+
+def rfid_code(number: str) -> CardCode:
+    """ATT-7: readers differ in letter case, so the number is kept in capitals."""
+    return CardCode("R1." + number.strip().upper())

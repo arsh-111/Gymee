@@ -6,10 +6,12 @@
  * `G1.<credential id>.<unix seconds>` with an ECDSA P-256 key that cannot be exported,
  * so the device can check it offline with the public key alone and can forge nothing.
  * Printed card: `C1.<128 random bits>`; the device keeps only its SHA-256 hash.
+ * RFID card (ATT-7): the reader types 8–20 hex digits; it is hashed as `R1.<UPPER>`.
  */
 
 const QR_PATTERN = /^G1\.([0-9a-f]{32})\.(\d{1,12})\.([A-Za-z0-9_-]{86})$/;
 const CARD_PATTERN = /^C1\.[A-Za-z0-9_-]{22}$/;
+const RFID_PATTERN = /^[0-9A-Fa-f]{8,20}$/;
 const ALGORITHM = { name: "ECDSA", namedCurve: "P-256" } as const;
 const SIGNING = { name: "ECDSA", hash: "SHA-256" } as const;
 
@@ -39,6 +41,7 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
 export function parseCode(raw: string): PhoneCode | CardCode | null {
   const text = raw.trim();
   if (CARD_PATTERN.test(text)) return { kind: "card", text };
+  if (RFID_PATTERN.test(text)) return { kind: "card", text: `R1.${text.toUpperCase()}` };
   const match = QR_PATTERN.exec(text);
   if (!match) return null;
   const signature = fromBase64Url(match[3]!);

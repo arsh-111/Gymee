@@ -6,9 +6,9 @@ import { gramsToKg } from "@/lib/weights";
 export type Assignment = components["schemas"]["AssignmentOut"];
 export type Progress = components["schemas"]["Progress"];
 export type TrainerPublic = components["schemas"]["TrainerPublic"];
-export type Share = "training" | "measurements" | "health";
+export type Share = "training" | "measurements" | "health" | "diet";
 
-export const SHARES: Share[] = ["training", "measurements", "health"];
+export const SHARES: Share[] = ["training", "measurements", "health", "diet"];
 // USR-14: health stays private unless the person ticks it.
 export const DEFAULT_SHARES: Share[] = ["training", "measurements"];
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
@@ -33,3 +33,10 @@ export function targetsText(item: {
 export const progressText = (progress: Progress) => t("trainer.progress", progress);
 
 export const weekdayLabel = (weekday: number) => t(`settings.weekday_${weekday}`);
+
+/** TRN-4: "Monthly" or "Every 3 months". */
+export function periodText(months: number): string {
+  return months === 1
+    ? t("trainer_fees.monthly")
+    : t("trainer_fees.every_months", { count: months });
+}

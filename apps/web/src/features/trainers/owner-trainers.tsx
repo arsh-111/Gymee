@@ -13,6 +13,8 @@ import { SelectField, TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
+import { useSession } from "@/features/session/use-session";
+import { ArrangementDialog, TrainerCollections } from "./trainer-pay";
 
 type Trainer = components["schemas"]["TrainerOut"];
 
@@ -25,6 +27,10 @@ export function OwnerTrainers() {
   const [form, setForm] = useState(EMPTY);
   const [notice, setNotice] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<Trainer | null>(null);
+  const [paying, setPaying] = useState<Trainer | null>(null);
+  // Bumped after a pay change, so the month's figures are fetched again.
+  const [payChanges, setPayChanges] = useState(0);
+  const hasFees = useSession().activeGym?.features.trainer_fees ?? false;
   const { isBusy, error, run } = useFormAction();
 
   async function add(event: React.FormEvent) {
@@ -96,6 +102,11 @@ export function OwnerTrainers() {
                             {t("trainers.resend")}
                           </Button>
                         )}
+                        {hasFees && trainer.status !== "left" && (
+                          <Button variant="ghost" onClick={() => setPaying(trainer)}>
+                            {t("trainer_pay.open")}
+                          </Button>
+                        )}
                         {trainer.status !== "left" && (
                           <Button variant="danger" onClick={() => setLeaving(trainer)}>
                             {t("trainers.leave")}
@@ -109,6 +120,7 @@ export function OwnerTrainers() {
             </Card>
           )}
         </StateView>
+        {hasFees && <TrainerCollections key={payChanges} />}
         <Card>
           <h2>{t("trainers.add_title")}</h2>
           <form className="grid-2" onSubmit={add} noValidate>
@@ -133,6 +145,18 @@ export function OwnerTrainers() {
           </form>
         </Card>
       </div>
+      {paying && (
+        <ArrangementDialog
+          trainer={paying}
+          onClose={() => setPaying(null)}
+          onSaved={() => {
+            setNotice(t("trainer_pay.saved", { name: paying.name }));
+            setPaying(null);
+            setPayChanges((n) => n + 1);
+            trainers.reload();
+          }}
+        />
+      )}
       {leaving && (
         <LeaveDialog
           trainer={leaving}

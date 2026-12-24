@@ -197,6 +197,51 @@
         "title": "Approved",
         "type": "object"
       },
+      "ArrangementIn": {
+        "properties": {
+          "arrangement": {
+            "enum": [
+              "none",
+              "fixed",
+              "share",
+              "both"
+            ],
+            "title": "Arrangement",
+            "type": "string"
+          },
+          "fixed_monthly_paise": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Monthly Paise"
+          },
+          "share_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Percent"
+          }
+        },
+        "required": [
+          "arrangement"
+        ],
+        "title": "ArrangementIn",
+        "type": "object"
+      },
       "AssignIn": {
         "properties": {
           "items": {
@@ -1411,6 +1456,38 @@
         "title": "CodedGymOut",
         "type": "object"
       },
+      "Collections": {
+        "properties": {
+          "collected_paise": {
+            "title": "Collected Paise",
+            "type": "integer"
+          },
+          "gym_pays_paise": {
+            "title": "Gym Pays Paise",
+            "type": "integer"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "trainers": {
+            "items": {
+              "$ref": "#/components/schemas/TrainerCollection"
+            },
+            "title": "Trainers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "trainers",
+          "collected_paise",
+          "gym_pays_paise"
+        ],
+        "title": "Collections",
+        "type": "object"
+      },
       "ConsentIn": {
         "properties": {
           "is_given": {
@@ -1936,6 +2013,142 @@
         "title": "DeviceScanIn",
         "type": "object"
       },
+      "Diet": {
+        "properties": {
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DietPlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DietPreferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "preferences"
+        ],
+        "title": "Diet",
+        "type": "object"
+      },
+      "DietPlanIn": {
+        "properties": {
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/Meal"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Meals",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "meals"
+        ],
+        "title": "DietPlanIn",
+        "type": "object"
+      },
+      "DietPlanOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/Meal"
+            },
+            "title": "Meals",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "trainer_name": {
+            "title": "Trainer Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "trainer_name",
+          "meals",
+          "note",
+          "created_at"
+        ],
+        "title": "DietPlanOut",
+        "type": "object"
+      },
+      "DietPreferences": {
+        "properties": {
+          "allergies": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Allergies",
+            "type": "string"
+          },
+          "food_preference": {
+            "enum": [
+              "vegetarian",
+              "eggetarian",
+              "non_vegetarian",
+              "vegan"
+            ],
+            "title": "Food Preference",
+            "type": "string"
+          },
+          "foods_avoided": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Foods Avoided",
+            "type": "string"
+          }
+        },
+        "required": [
+          "food_preference"
+        ],
+        "title": "DietPreferences",
+        "type": "object"
+      },
       "Done": {
         "properties": {
           "ok": {
@@ -2017,7 +2230,8 @@
               "enum": [
                 "training",
                 "measurements",
-                "health"
+                "health",
+                "diet"
               ],
               "type": "string"
             },
@@ -4462,6 +4676,47 @@
         "title": "Me",
         "type": "object"
       },
+      "Meal": {
+        "properties": {
+          "foods": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Foods",
+            "type": "string"
+          },
+          "meal": {
+            "enum": [
+              "early_morning",
+              "breakfast",
+              "mid_morning",
+              "lunch",
+              "evening",
+              "dinner",
+              "before_bed"
+            ],
+            "title": "Meal",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "meal",
+          "foods"
+        ],
+        "title": "Meal",
+        "type": "object"
+      },
       "MeasurementIn": {
         "properties": {
           "arm_mm": {
@@ -5629,7 +5884,8 @@
               "enum": [
                 "training",
                 "measurements",
-                "health"
+                "health",
+                "diet"
               ],
               "type": "string"
             },
@@ -7232,6 +7488,32 @@
             ],
             "title": "Experience Years"
           },
+          "fee_months": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Months"
+          },
+          "fee_paise": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Paise"
+          },
           "gender": {
             "anyOf": [
               {
@@ -7274,6 +7556,18 @@
               }
             ],
             "title": "Languages"
+          },
+          "upi_id": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upi Id"
           },
           "version": {
             "title": "Version",
@@ -7606,6 +7900,47 @@
           "templates"
         ],
         "title": "ReviewList",
+        "type": "object"
+      },
+      "RfidCardOut": {
+        "properties": {
+          "is_linked": {
+            "title": "Is Linked",
+            "type": "boolean"
+          },
+          "linked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked At"
+          }
+        },
+        "required": [
+          "is_linked",
+          "linked_at"
+        ],
+        "title": "RfidCardOut",
+        "type": "object"
+      },
+      "RfidIn": {
+        "properties": {
+          "number": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number"
+        ],
+        "title": "RfidIn",
         "type": "object"
       },
       "Root": {
@@ -8334,11 +8669,12 @@
               "enum": [
                 "training",
                 "measurements",
-                "health"
+                "health",
+                "diet"
               ],
               "type": "string"
             },
-            "maxItems": 3,
+            "maxItems": 4,
             "title": "Shares",
             "type": "array"
           }
@@ -8954,6 +9290,40 @@
         "title": "TraineeAttendance",
         "type": "object"
       },
+      "TraineeFeeIn": {
+        "properties": {
+          "fee_months": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Fee Months",
+            "type": "integer"
+          },
+          "fee_paise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Fee Paise",
+            "type": "integer"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          }
+        },
+        "required": [
+          "fee_paise",
+          "fee_months"
+        ],
+        "title": "TraineeFeeIn",
+        "type": "object"
+      },
       "TraineeProductivity": {
         "properties": {
           "group": {
@@ -9033,6 +9403,23 @@
             ],
             "title": "Ended At"
           },
+          "fee_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_fee",
+                  "paid_up",
+                  "due_soon",
+                  "overdue"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Status"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -9067,7 +9454,8 @@
               "enum": [
                 "training",
                 "measurements",
-                "health"
+                "health",
+                "diet"
               ],
               "type": "string"
             },
@@ -9100,7 +9488,8 @@
           "version",
           "member_id",
           "member_name",
-          "progress"
+          "progress",
+          "fee_status"
         ],
         "title": "TraineeRow",
         "type": "object"
@@ -9127,8 +9516,28 @@
               }
             ]
           },
+          "diet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Diet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "engagement": {
             "$ref": "#/components/schemas/EngagementOut"
+          },
+          "fees": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrainingFee"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "member_name": {
             "title": "Member Name",
@@ -9150,7 +9559,9 @@
           "member_name",
           "attendance",
           "shared",
-          "assignments"
+          "assignments",
+          "fees",
+          "diet"
         ],
         "title": "TraineeView",
         "type": "object"
@@ -9215,6 +9626,60 @@
           "link"
         ],
         "title": "TrainerAdded",
+        "type": "object"
+      },
+      "TrainerCollection": {
+        "properties": {
+          "arrangement": {
+            "enum": [
+              "none",
+              "fixed",
+              "share",
+              "both"
+            ],
+            "title": "Arrangement",
+            "type": "string"
+          },
+          "collected_paise": {
+            "title": "Collected Paise",
+            "type": "integer"
+          },
+          "gym_pays_paise": {
+            "title": "Gym Pays Paise",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          },
+          "receiver": {
+            "enum": [
+              "trainer",
+              "gym"
+            ],
+            "title": "Receiver",
+            "type": "string"
+          },
+          "trainer_id": {
+            "format": "uuid",
+            "title": "Trainer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trainer_id",
+          "name",
+          "arrangement",
+          "receiver",
+          "collected_paise",
+          "payments",
+          "gym_pays_paise"
+        ],
+        "title": "TrainerCollection",
         "type": "object"
       },
       "TrainerIn": {
@@ -9318,6 +9783,39 @@
             ],
             "title": "Experience Years"
           },
+          "fee_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Months"
+          },
+          "fee_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Paise"
+          },
+          "fixed_monthly_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Monthly Paise"
+          },
           "gender": {
             "anyOf": [
               {
@@ -9373,6 +9871,12 @@
             "type": "string"
           },
           "pay_arrangement": {
+            "enum": [
+              "none",
+              "fixed",
+              "share",
+              "both"
+            ],
             "title": "Pay Arrangement",
             "type": "string"
           },
@@ -9386,6 +9890,17 @@
               }
             ],
             "title": "Photo Url"
+          },
+          "share_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Percent"
           },
           "speciality": {
             "title": "Speciality",
@@ -9404,6 +9919,17 @@
           "trainees": {
             "title": "Trainees",
             "type": "integer"
+          },
+          "upi_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upi Id"
           },
           "version": {
             "title": "Version",
@@ -9424,6 +9950,11 @@
           "mobile",
           "joined_on",
           "pay_arrangement",
+          "fixed_monthly_paise",
+          "share_percent",
+          "fee_paise",
+          "fee_months",
+          "upi_id",
           "status",
           "missing",
           "emergency_name",
@@ -9432,6 +9963,135 @@
           "version"
         ],
         "title": "TrainerOut",
+        "type": "object"
+      },
+      "TrainerPaymentIn": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "cash",
+              "upi"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "periods": {
+            "default": 1,
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Periods",
+            "type": "integer"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "required": [
+          "method",
+          "paid_on",
+          "idempotency_key"
+        ],
+        "title": "TrainerPaymentIn",
+        "type": "object"
+      },
+      "TrainerPaymentOut": {
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_voided": {
+            "title": "Is Voided",
+            "type": "boolean"
+          },
+          "method": {
+            "enum": [
+              "cash",
+              "upi"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "paid_on": {
+            "format": "date",
+            "title": "Paid On",
+            "type": "string"
+          },
+          "period_ends_on": {
+            "format": "date",
+            "title": "Period Ends On",
+            "type": "string"
+          },
+          "period_starts_on": {
+            "format": "date",
+            "title": "Period Starts On",
+            "type": "string"
+          },
+          "receipt_number": {
+            "title": "Receipt Number",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "void_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Void Reason"
+          }
+        },
+        "required": [
+          "id",
+          "amount_paise",
+          "method",
+          "reference",
+          "paid_on",
+          "period_starts_on",
+          "period_ends_on",
+          "receipt_number",
+          "is_voided",
+          "void_reason"
+        ],
+        "title": "TrainerPaymentOut",
         "type": "object"
       },
       "TrainerPublic": {
@@ -9532,6 +10192,115 @@
           "certificates"
         ],
         "title": "TrainerPublic",
+        "type": "object"
+      },
+      "TrainingFee": {
+        "properties": {
+          "engagement_id": {
+            "format": "uuid",
+            "title": "Engagement Id",
+            "type": "string"
+          },
+          "fee_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Months"
+          },
+          "fee_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Paise"
+          },
+          "fee_starts_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Starts On"
+          },
+          "next_due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due On"
+          },
+          "payments": {
+            "items": {
+              "$ref": "#/components/schemas/TrainerPaymentOut"
+            },
+            "title": "Payments",
+            "type": "array"
+          },
+          "receiver": {
+            "enum": [
+              "trainer",
+              "gym"
+            ],
+            "title": "Receiver",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "no_fee",
+              "paid_up",
+              "due_soon",
+              "overdue"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "trainer_name": {
+            "title": "Trainer Name",
+            "type": "string"
+          },
+          "upi_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upi Link"
+          }
+        },
+        "required": [
+          "engagement_id",
+          "trainer_name",
+          "fee_paise",
+          "fee_months",
+          "fee_starts_on",
+          "next_due_on",
+          "status",
+          "receiver",
+          "upi_link",
+          "payments"
+        ],
+        "title": "TrainingFee",
         "type": "object"
       },
       "ValidationError": {
@@ -9770,21 +10539,6 @@
         "title": "VisitSummary",
         "type": "object"
       },
-      "VoidIn": {
-        "properties": {
-          "reason": {
-            "maxLength": 300,
-            "minLength": 1,
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "title": "VoidIn",
-        "type": "object"
-      },
       "WeightPoint": {
         "properties": {
           "measured_on": {
@@ -9868,6 +10622,21 @@
         "title": "LocationIn",
         "type": "object"
       },
+      "app__modules__billing__schemas__VoidIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "VoidIn",
+        "type": "object"
+      },
       "app__modules__gyms__schemas__LocationIn": {
         "properties": {
           "checkin_radius_m": {
@@ -9908,6 +10677,21 @@
           "longitude"
         ],
         "title": "LocationIn",
+        "type": "object"
+      },
+      "app__modules__trainers__schemas__VoidIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "VoidIn",
         "type": "object"
       },
       "app__modules__training__schemas__CorrectionIn": {
@@ -11067,6 +11851,59 @@
         ]
       }
     },
+    "/api/v1/engagements/{engagement_id}/diet-plans": {
+      "post": {
+        "operationId": "save_diet_plan_api_v1_engagements__engagement_id__diet_plans_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Diet Plan",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
     "/api/v1/engagements/{engagement_id}/end": {
       "post": {
         "operationId": "end_engagement_api_v1_engagements__engagement_id__end_post",
@@ -11105,6 +11942,114 @@
           }
         },
         "summary": "End Engagement",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}/fee": {
+      "put": {
+        "description": "TRN-4: this trainee's fee and period.",
+        "operationId": "set_trainee_fee_api_v1_engagements__engagement_id__fee_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraineeFeeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingFee"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Trainee Fee",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}/payments": {
+      "post": {
+        "description": "TRN-5: the trainer records a training fee; the amount and period come from the fee.",
+        "operationId": "record_trainer_payment_api_v1_engagements__engagement_id__payments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainerPaymentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerPaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Trainer Payment",
         "tags": [
           "trainers"
         ]
@@ -12538,6 +13483,69 @@
         ]
       }
     },
+    "/api/v1/me/diet": {
+      "get": {
+        "description": "APP-6: the newest diet plan from a trainer, and the person's own food answers.",
+        "operationId": "own_diet_api_v1_me_diet_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Diet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Diet",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/me/diet-preferences": {
+      "put": {
+        "operationId": "save_diet_preferences_api_v1_me_diet_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DietPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DietPreferences"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Diet Preferences",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
     "/api/v1/me/engagements": {
       "get": {
         "description": "USR-14: requests waiting for an answer and the current trainer.",
@@ -12987,7 +13995,7 @@
     },
     "/api/v1/me/training-data/delete": {
       "post": {
-        "description": "USR-15: erase the person's training data, trainer items included, and keep the account.",
+        "description": "USR-15: erase the person's training data, trainer items and diet included, and keep the account.",
         "operationId": "delete_training_data_api_v1_me_training_data_delete_post",
         "responses": {
           "204": {
@@ -12997,6 +14005,32 @@
         "summary": "Delete Training Data",
         "tags": [
           "training"
+        ]
+      }
+    },
+    "/api/v1/me/training-fees": {
+      "get": {
+        "description": "TRN-8: the member's training fee, apart from the gym fee.",
+        "operationId": "own_training_fees_api_v1_me_training_fees_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainingFee"
+                  },
+                  "title": "Response Own Training Fees Api V1 Me Training Fees Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Training Fees",
+        "tags": [
+          "trainers"
         ]
       }
     },
@@ -13994,6 +15028,145 @@
         ]
       }
     },
+    "/api/v1/members/{member_id}/rfid-card": {
+      "get": {
+        "operationId": "rfid_card_api_v1_members__member_id__rfid_card_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RfidCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Rfid Card",
+        "tags": [
+          "entrance"
+        ]
+      },
+      "put": {
+        "description": "ATT-7: give a member an RFID card by tapping it on the reader.",
+        "operationId": "link_rfid_card_api_v1_members__member_id__rfid_card_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RfidIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RfidCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Rfid Card",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
+    "/api/v1/members/{member_id}/rfid-card/cancel": {
+      "post": {
+        "description": "ATT-7: a lost RFID card stops working at once.",
+        "operationId": "unlink_rfid_card_api_v1_members__member_id__rfid_card_cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RfidCardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unlink Rfid Card",
+        "tags": [
+          "entrance"
+        ]
+      }
+    },
     "/api/v1/members/{member_id}/visits": {
       "get": {
         "operationId": "member_visits_api_v1_members__member_id__visits_get",
@@ -14392,7 +15565,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VoidIn"
+                "$ref": "#/components/schemas/app__modules__billing__schemas__VoidIn"
               }
             }
           },
@@ -15182,6 +16355,103 @@
         ]
       }
     },
+    "/api/v1/trainer-collections": {
+      "get": {
+        "description": "DSH-4: training fees collected by each trainer in a month, and what the gym pays them.",
+        "operationId": "trainer_collections_api_v1_trainer_collections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Collections"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trainer Collections",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/trainer-payments/{payment_id}/void": {
+      "post": {
+        "operationId": "void_trainer_payment_api_v1_trainer_payments__payment_id__void_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__trainers__schemas__VoidIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerPaymentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Void Trainer Payment",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
     "/api/v1/trainer/members": {
       "get": {
         "description": "TRN-3: members a trainer can ask, by name only.",
@@ -15334,6 +16604,60 @@
           }
         },
         "summary": "Get Trainer",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/trainers/{trainer_id}/arrangement": {
+      "put": {
+        "description": "TRN-2: what the gym pays this trainer.",
+        "operationId": "set_arrangement_api_v1_trainers__trainer_id__arrangement_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArrangementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Arrangement",
         "tags": [
           "trainers"
         ]

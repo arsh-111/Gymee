@@ -478,6 +478,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/engagements/{engagement_id}/diet-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Diet Plan */
+        post: operations["save_diet_plan_api_v1_engagements__engagement_id__diet_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/engagements/{engagement_id}/end": {
         parameters: {
             query?: never;
@@ -489,6 +506,46 @@ export interface paths {
         put?: never;
         /** End Engagement */
         post: operations["end_engagement_api_v1_engagements__engagement_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}/fee": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Trainee Fee
+         * @description TRN-4: this trainee's fee and period.
+         */
+        put: operations["set_trainee_fee_api_v1_engagements__engagement_id__fee_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Trainer Payment
+         * @description TRN-5: the trainer records a training fee; the amount and period come from the fee.
+         */
+        post: operations["record_trainer_payment_api_v1_engagements__engagement_id__payments_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1092,6 +1149,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/diet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Diet
+         * @description APP-6: the newest diet plan from a trainer, and the person's own food answers.
+         */
+        get: operations["own_diet_api_v1_me_diet_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/diet-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Diet Preferences */
+        put: operations["save_diet_preferences_api_v1_me_diet_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/engagements": {
         parameters: {
             query?: never;
@@ -1312,9 +1406,29 @@ export interface paths {
         put?: never;
         /**
          * Delete Training Data
-         * @description USR-15: erase the person's training data, trainer items included, and keep the account.
+         * @description USR-15: erase the person's training data, trainer items and diet included, and keep the account.
          */
         post: operations["delete_training_data_api_v1_me_training_data_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/training-fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Training Fees
+         * @description TRN-8: the member's training fee, apart from the gym fee.
+         */
+        get: operations["own_training_fees_api_v1_me_training_fees_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1641,6 +1755,47 @@ export interface paths {
         put?: never;
         /** Restore Member */
         post: operations["restore_member_api_v1_members__member_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}/rfid-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rfid Card */
+        get: operations["rfid_card_api_v1_members__member_id__rfid_card_get"];
+        /**
+         * Link Rfid Card
+         * @description ATT-7: give a member an RFID card by tapping it on the reader.
+         */
+        put: operations["link_rfid_card_api_v1_members__member_id__rfid_card_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{member_id}/rfid-card/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlink Rfid Card
+         * @description ATT-7: a lost RFID card stops working at once.
+         */
+        post: operations["unlink_rfid_card_api_v1_members__member_id__rfid_card_cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2071,6 +2226,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trainer-collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trainer Collections
+         * @description DSH-4: training fees collected by each trainer in a month, and what the gym pays them.
+         */
+        get: operations["trainer_collections_api_v1_trainer_collections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer-payments/{payment_id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void Trainer Payment */
+        post: operations["void_trainer_payment_api_v1_trainer_payments__payment_id__void_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trainer/members": {
         parameters: {
             query?: never;
@@ -2122,6 +2314,26 @@ export interface paths {
         /** Get Trainer */
         get: operations["get_trainer_api_v1_trainers__trainer_id__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}/arrangement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Arrangement
+         * @description TRN-2: what the gym pays this trainer.
+         */
+        put: operations["set_arrangement_api_v1_trainers__trainer_id__arrangement_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2616,6 +2828,18 @@ export interface components {
              */
             member_id: string;
         };
+        /** ArrangementIn */
+        ArrangementIn: {
+            /**
+             * Arrangement
+             * @enum {string}
+             */
+            arrangement: "none" | "fixed" | "share" | "both";
+            /** Fixed Monthly Paise */
+            fixed_monthly_paise?: number | null;
+            /** Share Percent */
+            share_percent?: number | null;
+        };
         /** AssignIn */
         AssignIn: {
             /** Items */
@@ -2983,6 +3207,20 @@ export interface components {
             /** State */
             state: string;
         };
+        /** Collections */
+        Collections: {
+            /** Collected Paise */
+            collected_paise: number;
+            /** Gym Pays Paise */
+            gym_pays_paise: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Trainers */
+            trainers: components["schemas"]["TrainerCollection"][];
+        };
         /** ConsentIn */
         ConsentIn: {
             /** Is Given */
@@ -3157,6 +3395,55 @@ export interface components {
              */
             scanned_at: string;
         };
+        /** Diet */
+        Diet: {
+            plan: components["schemas"]["DietPlanOut"] | null;
+            preferences: components["schemas"]["DietPreferences"] | null;
+        };
+        /** DietPlanIn */
+        DietPlanIn: {
+            /** Meals */
+            meals: components["schemas"]["Meal"][];
+            /** Note */
+            note?: string | null;
+        };
+        /** DietPlanOut */
+        DietPlanOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Meals */
+            meals: components["schemas"]["Meal"][];
+            /** Note */
+            note: string | null;
+            /** Trainer Name */
+            trainer_name: string;
+        };
+        /** DietPreferences */
+        DietPreferences: {
+            /**
+             * Allergies
+             * @default
+             */
+            allergies: string;
+            /**
+             * Food Preference
+             * @enum {string}
+             */
+            food_preference: "vegetarian" | "eggetarian" | "non_vegetarian" | "vegan";
+            /**
+             * Foods Avoided
+             * @default
+             */
+            foods_avoided: string;
+        };
         /** Done */
         Done: {
             /**
@@ -3191,7 +3478,7 @@ export interface components {
              */
             proposed_at: string;
             /** Shares */
-            shares: ("training" | "measurements" | "health")[];
+            shares: ("training" | "measurements" | "health" | "diet")[];
             /**
              * Status
              * @enum {string}
@@ -3996,6 +4283,18 @@ export interface components {
              */
             user_id: string;
         };
+        /** Meal */
+        Meal: {
+            /** Foods */
+            foods: string;
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "early_morning" | "breakfast" | "mid_morning" | "lunch" | "evening" | "dinner" | "before_bed";
+            /** Note */
+            note?: string | null;
+        };
         /** MeasurementIn */
         MeasurementIn: {
             /** Arm Mm */
@@ -4332,7 +4631,7 @@ export interface components {
              */
             proposed_at: string;
             /** Shares */
-            shares: ("training" | "measurements" | "health")[];
+            shares: ("training" | "measurements" | "health" | "diet")[];
             /**
              * Status
              * @enum {string}
@@ -4900,12 +5199,18 @@ export interface components {
             emergency_name?: string | null;
             /** Experience Years */
             experience_years?: number | null;
+            /** Fee Months */
+            fee_months?: number | null;
+            /** Fee Paise */
+            fee_paise?: number | null;
             /** Gender */
             gender?: ("female" | "male" | "other") | null;
             /** Introduction */
             introduction?: string | null;
             /** Languages */
             languages?: string[] | null;
+            /** Upi Id */
+            upi_id?: string | null;
             /** Version */
             version: number;
         };
@@ -5023,6 +5328,18 @@ export interface components {
             exercises: components["schemas"]["ReviewExercise"][];
             /** Templates */
             templates: components["schemas"]["TemplateOut"][];
+        };
+        /** RfidCardOut */
+        RfidCardOut: {
+            /** Is Linked */
+            is_linked: boolean;
+            /** Linked At */
+            linked_at: string | null;
+        };
+        /** RfidIn */
+        RfidIn: {
+            /** Number */
+            number: string;
         };
         /** Root */
         Root: {
@@ -5255,7 +5572,7 @@ export interface components {
         /** SharesIn */
         SharesIn: {
             /** Shares */
-            shares: ("training" | "measurements" | "health")[];
+            shares: ("training" | "measurements" | "health" | "diet")[];
         };
         /** SignUp */
         SignUp: {
@@ -5475,6 +5792,15 @@ export interface components {
             /** Visits */
             visits: components["schemas"]["TraineeVisit"][];
         };
+        /** TraineeFeeIn */
+        TraineeFeeIn: {
+            /** Fee Months */
+            fee_months: number;
+            /** Fee Paise */
+            fee_paise: number;
+            /** Starts On */
+            starts_on?: string | null;
+        };
         /** TraineeProductivity */
         TraineeProductivity: {
             /** Group */
@@ -5494,6 +5820,8 @@ export interface components {
             end_reason: string | null;
             /** Ended At */
             ended_at: string | null;
+            /** Fee Status */
+            fee_status: ("no_fee" | "paid_up" | "due_soon" | "overdue") | null;
             /**
              * Id
              * Format: uuid
@@ -5513,7 +5841,7 @@ export interface components {
              */
             proposed_at: string;
             /** Shares */
-            shares: ("training" | "measurements" | "health")[];
+            shares: ("training" | "measurements" | "health" | "diet")[];
             /**
              * Status
              * @enum {string}
@@ -5526,7 +5854,9 @@ export interface components {
         TraineeView: {
             assignments: components["schemas"]["AssignmentList"] | null;
             attendance: components["schemas"]["TraineeAttendance"] | null;
+            diet: components["schemas"]["Diet"] | null;
             engagement: components["schemas"]["EngagementOut"];
+            fees: components["schemas"]["TrainingFee"] | null;
             /** Member Name */
             member_name: string;
             shared: components["schemas"]["SharedOverview"] | null;
@@ -5553,6 +5883,32 @@ export interface components {
             /** Link */
             link: string;
             trainer: components["schemas"]["TrainerOut"];
+        };
+        /** TrainerCollection */
+        TrainerCollection: {
+            /**
+             * Arrangement
+             * @enum {string}
+             */
+            arrangement: "none" | "fixed" | "share" | "both";
+            /** Collected Paise */
+            collected_paise: number;
+            /** Gym Pays Paise */
+            gym_pays_paise: number;
+            /** Name */
+            name: string;
+            /** Payments */
+            payments: number;
+            /**
+             * Receiver
+             * @enum {string}
+             */
+            receiver: "trainer" | "gym";
+            /**
+             * Trainer Id
+             * Format: uuid
+             */
+            trainer_id: string;
         };
         /** TrainerIn */
         TrainerIn: {
@@ -5585,6 +5941,12 @@ export interface components {
             emergency_name: string | null;
             /** Experience Years */
             experience_years: number | null;
+            /** Fee Months */
+            fee_months: number | null;
+            /** Fee Paise */
+            fee_paise: number | null;
+            /** Fixed Monthly Paise */
+            fixed_monthly_paise: number | null;
             /** Gender */
             gender: string | null;
             /**
@@ -5607,10 +5969,15 @@ export interface components {
             mobile: string;
             /** Name */
             name: string;
-            /** Pay Arrangement */
-            pay_arrangement: string;
+            /**
+             * Pay Arrangement
+             * @enum {string}
+             */
+            pay_arrangement: "none" | "fixed" | "share" | "both";
             /** Photo Url */
             photo_url: string | null;
+            /** Share Percent */
+            share_percent: number | null;
             /** Speciality */
             speciality: string;
             /**
@@ -5620,8 +5987,70 @@ export interface components {
             status: "invited" | "profile_incomplete" | "active" | "left";
             /** Trainees */
             trainees: number;
+            /** Upi Id */
+            upi_id: string | null;
             /** Version */
             version: number;
+        };
+        /** TrainerPaymentIn */
+        TrainerPaymentIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "upi";
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /**
+             * Periods
+             * @default 1
+             */
+            periods: number;
+            /** Reference */
+            reference?: string | null;
+        };
+        /** TrainerPaymentOut */
+        TrainerPaymentOut: {
+            /** Amount Paise */
+            amount_paise: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Voided */
+            is_voided: boolean;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "upi";
+            /**
+             * Paid On
+             * Format: date
+             */
+            paid_on: string;
+            /**
+             * Period Ends On
+             * Format: date
+             */
+            period_ends_on: string;
+            /**
+             * Period Starts On
+             * Format: date
+             */
+            period_starts_on: string;
+            /** Receipt Number */
+            receipt_number: string;
+            /** Reference */
+            reference: string | null;
+            /** Void Reason */
+            void_reason: string | null;
         };
         /** TrainerPublic */
         TrainerPublic: {
@@ -5648,6 +6077,38 @@ export interface components {
             photo_url: string | null;
             /** Speciality */
             speciality: string;
+        };
+        /** TrainingFee */
+        TrainingFee: {
+            /**
+             * Engagement Id
+             * Format: uuid
+             */
+            engagement_id: string;
+            /** Fee Months */
+            fee_months: number | null;
+            /** Fee Paise */
+            fee_paise: number | null;
+            /** Fee Starts On */
+            fee_starts_on: string | null;
+            /** Next Due On */
+            next_due_on: string | null;
+            /** Payments */
+            payments: components["schemas"]["TrainerPaymentOut"][];
+            /**
+             * Receiver
+             * @enum {string}
+             */
+            receiver: "trainer" | "gym";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "no_fee" | "paid_up" | "due_soon" | "overdue";
+            /** Trainer Name */
+            trainer_name: string;
+            /** Upi Link */
+            upi_link: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -5717,11 +6178,6 @@ export interface components {
             /** Visits */
             visits: number;
         };
-        /** VoidIn */
-        VoidIn: {
-            /** Reason */
-            reason: string;
-        };
         /** WeightPoint */
         WeightPoint: {
             /**
@@ -5753,6 +6209,11 @@ export interface components {
             /** Longitude */
             longitude: number;
         };
+        /** VoidIn */
+        app__modules__billing__schemas__VoidIn: {
+            /** Reason */
+            reason: string;
+        };
         /** LocationIn */
         app__modules__gyms__schemas__LocationIn: {
             /**
@@ -5769,6 +6230,11 @@ export interface components {
             latitude: number | null;
             /** Longitude */
             longitude: number | null;
+        };
+        /** VoidIn */
+        app__modules__trainers__schemas__VoidIn: {
+            /** Reason */
+            reason: string;
         };
         /** CorrectionIn */
         app__modules__training__schemas__CorrectionIn: {
@@ -6639,6 +7105,41 @@ export interface operations {
             };
         };
     };
+    save_diet_plan_api_v1_engagements__engagement_id__diet_plans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DietPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     end_engagement_api_v1_engagements__engagement_id__end_post: {
         parameters: {
             query?: never;
@@ -6657,6 +7158,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EngagementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_trainee_fee_api_v1_engagements__engagement_id__fee_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraineeFeeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingFee"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_trainer_payment_api_v1_engagements__engagement_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainerPaymentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerPaymentOut"];
                 };
             };
             /** @description Validation Error */
@@ -7706,6 +8277,59 @@ export interface operations {
             };
         };
     };
+    own_diet_api_v1_me_diet_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Diet"];
+                };
+            };
+        };
+    };
+    save_diet_preferences_api_v1_me_diet_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DietPreferences"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DietPreferences"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     own_engagements_api_v1_me_engagements_get: {
         parameters: {
             query?: never;
@@ -8093,6 +8717,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    own_training_fees_api_v1_me_training_fees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingFee"][];
+                };
             };
         };
     };
@@ -8745,6 +9389,103 @@ export interface operations {
             };
         };
     };
+    rfid_card_api_v1_members__member_id__rfid_card_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfidCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_rfid_card_api_v1_members__member_id__rfid_card_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfidCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlink_rfid_card_api_v1_members__member_id__rfid_card_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfidCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     member_visits_api_v1_members__member_id__visits_get: {
         parameters: {
             query?: never;
@@ -9001,7 +9742,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VoidIn"];
+                "application/json": components["schemas"]["app__modules__billing__schemas__VoidIn"];
             };
         };
         responses: {
@@ -9533,6 +10274,72 @@ export interface operations {
             };
         };
     };
+    trainer_collections_api_v1_trainer_collections_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Collections"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    void_trainer_payment_api_v1_trainer_payments__payment_id__void_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__trainers__schemas__VoidIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerPaymentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     pickable_members_api_v1_trainer_members_get: {
         parameters: {
             query?: {
@@ -9627,6 +10434,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_arrangement_api_v1_trainers__trainer_id__arrangement_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArrangementIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

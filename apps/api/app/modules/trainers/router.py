@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -209,4 +210,96 @@ def delete_template(template_id: UUID, ctx: TrainerOnly) -> None:
 def assign_template(template_id: UUID, body: schemas.AssignTemplateIn, ctx: TrainerOnly) -> dict[str, int]:
     return trainers.assign_template(
         ctx.session, gym_id=ctx.gym_id, user_id=ctx.user_id, template_id=template_id, engagement_ids=body.engagement_ids
+    )
+
+
+# --- Training fees (Release 2: TRN-2, TRN-4 to TRN-6, TRN-8, DSH-4) ---------------------
+
+
+@router.put("/trainers/{trainer_id}/arrangement", response_model=schemas.TrainerOut)
+def set_arrangement(trainer_id: UUID, body: schemas.ArrangementIn, ctx: OwnerOnly) -> dict[str, Any]:
+    """TRN-2: what the gym pays this trainer."""
+    trainer = trainers.set_arrangement(
+        ctx.session,
+        gym_id=ctx.gym_id,
+        actor_id=ctx.user_id,
+        trainer_id=trainer_id,
+        arrangement=body.arrangement,
+        fixed_monthly_paise=body.fixed_monthly_paise,
+        share_percent=body.share_percent,
+    )
+    return trainers.describe_trainer(trainer)
+
+
+@router.get("/trainer-collections", response_model=schemas.Collections)
+def trainer_collections(ctx: OwnerOnly, month: date) -> dict[str, Any]:
+    """DSH-4: training fees collected by each trainer in a month, and what the gym pays them."""
+    return trainers.collections(ctx.session, ctx.gym_id, month)
+
+
+@router.put("/engagements/{engagement_id}/fee", response_model=schemas.TrainingFee)
+def set_trainee_fee(engagement_id: UUID, body: schemas.TraineeFeeIn, ctx: TrainerOnly) -> dict[str, Any]:
+    """TRN-4: this trainee's fee and period."""
+    return trainers.set_trainee_fee(
+        ctx.session,
+        gym_id=ctx.gym_id,
+        user_id=ctx.user_id,
+        engagement_id=engagement_id,
+        fee_paise=body.fee_paise,
+        fee_months=body.fee_months,
+        starts_on=body.starts_on,
+    )
+
+
+@router.post("/engagements/{engagement_id}/payments", response_model=schemas.TrainerPaymentOut, status_code=201)
+def record_trainer_payment(engagement_id: UUID, body: schemas.TrainerPaymentIn, ctx: TrainerOnly) -> dict[str, Any]:
+    """TRN-5: the trainer records a training fee; the amount and period come from the fee."""
+    payment = trainers.PaymentIn(body.periods, body.method, body.reference, body.paid_on, body.idempotency_key)
+    return trainers.record_payment(
+        ctx.session, gym_id=ctx.gym_id, user_id=ctx.user_id, engagement_id=engagement_id, payment=payment
+    )
+
+
+@router.post("/trainer-payments/{payment_id}/void", response_model=schemas.TrainerPaymentOut)
+def void_trainer_payment(payment_id: UUID, body: schemas.VoidIn, ctx: TrainerOnly) -> dict[str, Any]:
+    return trainers.void_payment(
+        ctx.session, gym_id=ctx.gym_id, user_id=ctx.user_id, payment_id=payment_id, reason=body.reason
+    )
+
+
+@router.get("/me/training-fees", response_model=list[schemas.TrainingFee])
+def own_training_fees(ctx: MemberOnly) -> list[dict[str, Any]]:
+    """TRN-8: the member's training fee, apart from the gym fee."""
+    return trainers.own_training_fees(ctx.session, ctx.gym_id, ctx.user_id)
+
+
+# --- Diet plans (Release 2: APP-6) -------------------------------------------------------
+
+
+@router.post("/engagements/{engagement_id}/diet-plans", response_model=schemas.DietPlanOut, status_code=201)
+def save_diet_plan(engagement_id: UUID, body: schemas.DietPlanIn, ctx: TrainerOnly) -> dict[str, Any] | None:
+    return trainers.save_plan(
+        ctx.session,
+        gym_id=ctx.gym_id,
+        user_id=ctx.user_id,
+        engagement_id=engagement_id,
+        meals=[meal.model_dump() for meal in body.meals],
+        note=body.note,
+    )
+
+
+@router.get("/me/diet", response_model=schemas.Diet)
+def own_diet(user: CurrentUser) -> dict[str, Any]:
+    """APP-6: the newest diet plan from a trainer, and the person's own food answers."""
+    return trainers.own_diet(user.session, user.user_id)
+
+
+@router.put("/me/diet-preferences", response_model=schemas.DietPreferences)
+def save_diet_preferences(body: schemas.DietPreferences, user: CurrentUser) -> dict[str, Any] | None:
+    return trainers.save_preferences(
+        user.session,
+        user.user_id,
+        food_preference=body.food_preference,
+        allergies=body.allergies,
+        foods_avoided=body.foods_avoided,
     )
