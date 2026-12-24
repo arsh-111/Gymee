@@ -10,7 +10,7 @@ CRUNCH = exercise(
     level="beginner",
     equipment=["mat"],
     main=["abs"],
-    helpers=["obliques"],
+    helpers=[],
     steps=[
         "Lie on your back with knees bent, feet flat and arms reaching toward your knees.",
         "Breathe out and curl your head and shoulders off the floor, sliding your hands up your thighs.",
@@ -18,7 +18,7 @@ CRUNCH = exercise(
     ],
     feel="The front of your stomach.",
     avoid=["Pulling on your neck.", "Swinging up with momentum.", "Lifting your lower back off the floor."],
-    watch=("neck", "Gap the size of a fist between chin and chest."),
+    watch=("neck", "Neck: relaxed, don't pull it."),
     movement=on_floor(
         key(0, merge(LYING_BENT, shoulder=(25, 12, 0), elbow=(8, 0))),
         key(
@@ -69,7 +69,7 @@ PLANK = exercise(
     equipment=["mat"],
     unit="seconds",
     main=["abs"],
-    helpers=["obliques", "front_delts", "glutes"],
+    helpers=["lower_back", "glutes"],
     steps=[
         "Rest on your forearms with elbows under your shoulders.",
         "Step your feet back and lift your body into a straight line.",
@@ -77,7 +77,7 @@ PLANK = exercise(
     ],
     feel="Your stomach, working to keep you straight.",
     avoid=["Hips sagging.", "Holding your breath.", "Looking up and straining your neck."],
-    watch=("lower_back", "No sag in the lower back."),
+    watch=("lower_back", "Lower back: flat, don't let it sag."),
     movement=move(
         key(0, pose(shoulder=(77, 8, 0), elbow=(90, 90), spine=(0, 0, 0))),
         key(0.5, pose(shoulder=(77, 8, 0), elbow=(90, 90), spine=(2, 0, 0))),
@@ -138,7 +138,7 @@ DEAD_BUG = exercise(
     level="beginner",
     equipment=["mat"],
     main=["abs"],
-    helpers=["hip_flexors", "obliques"],
+    helpers=["hip_flexors"],
     steps=[
         "Lie on your back with arms pointing at the ceiling and knees bent above your hips.",
         "Press your lower back into the floor.",
@@ -147,7 +147,7 @@ DEAD_BUG = exercise(
     ],
     feel="Deep in your stomach, holding your back flat.",
     avoid=["Lower back arching off the floor.", "Moving fast.", "Holding your breath."],
-    watch=("lower_back", "Lower back stays pressed into the floor."),
+    watch=("lower_back", "Lower back: pressed into the floor."),
     movement=on_floor(
         key(0, DEAD_BUG_START),
         key(0.25, merge(DEAD_BUG_START, l_shoulder=(170, 10, 0), r_hip=(12, 6, 0), r_knee=5)),
@@ -168,8 +168,8 @@ BIRD_DOG = exercise(
     pattern="core_stability",
     level="beginner",
     equipment=["mat"],
-    main=["lower_back", "glutes"],
-    helpers=["abs", "upper_back"],
+    main=["lower_back"],
+    helpers=["glutes", "abs"],
     steps=[
         "Kneel on all fours, hands under your shoulders and knees under your hips.",
         "Stretch one arm forward and the opposite leg back until both are level with your body.",
@@ -178,7 +178,7 @@ BIRD_DOG = exercise(
     ],
     feel="Your lower back, glutes and stomach working together.",
     avoid=["Lifting your leg higher than your hip.", "Twisting your hips open.", "Rushing."],
-    watch=("hips", "Hips level, as if a cup sits on your back."),
+    watch=("core", "Stomach: tight, hips stay level."),
     movement=move(
         key(0, ON_ALL_FOURS),
         key(0.25, merge(ON_ALL_FOURS, r_shoulder=(163, 8, 0), l_hip=(-17, 6, 0), l_knee=0, l_ankle=20)),
@@ -213,7 +213,7 @@ LEG_RAISE = exercise(
     ],
     feel="The lower part of your stomach.",
     avoid=["Lower back arching as your legs come down.", "Swinging your legs.", "Resting them on the floor."],
-    watch=("lower_back", "Lower back flat; stop lower only if it stays down."),
+    watch=("lower_back", "Lower back: pressed into the floor."),
     movement=on_floor(
         key(0, pose(hip=(5, 4, 0), ankle=20, shoulder=(5, 15, 0))),
         key(0.5, pose(hip=(85, 4, 0), knee=5, ankle=20, shoulder=(5, 15, 0))),
@@ -241,7 +241,7 @@ HANGING_KNEE_RAISE = exercise(
     ],
     feel="Your lower stomach.",
     avoid=["Swinging to get your knees up.", "Dropping your legs fast.", "Leaning back as you lift."],
-    watch=("hips", "Curl your hips up, not just your knees."),
+    watch=("upper_back", "Lats: tight, so you don't swing."),
     movement=move(
         key(0, merge(HANG, hip=(5, 0, 0), knee=10, ankle=20)),
         key(0.5, merge(HANG, hip=(100, 0, 0), knee=100, ankle=20, spine=(15, 0, 0))),

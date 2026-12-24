@@ -100,6 +100,9 @@ export type Movement = {
   /** Feet stay where the first pose puts them on the floor, the legs reaching for them
    * (lying on a bench with the feet down). */
   plant_feet?: boolean | null;
+  /** One hand rests on a bench or box: it stays where the first pose puts it, at height
+   * `y` (metres), the arm reaching for it (the free hand in a one-arm row). */
+  plant_hand?: { side: "l" | "r"; y: number } | null;
   /** "rep": lift and lower with pauses (the default); "cycle": a repeating movement at an
    * even pace (treadmill, jumping jack); "hold": a still position that breathes (plank). */
   rhythm?: "rep" | "cycle" | "hold" | null;

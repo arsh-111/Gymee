@@ -160,16 +160,24 @@ export function buildMachine(model: MachineModel, at: THREE.Vector3, turn: THREE
       break;
     }
     case "back_extension": {
-      // A 45-degree Roman chair: hip pad at the front, a heel roller and foot plate behind.
-      // Origin: the front of the hips at the pad.
+      // A 45-degree Roman chair: hip pad at the origin (the front of the hips), and the
+      // foot plate and heel roller where the first pose puts the feet, so they meet exactly.
       block([0.42, 0.08, 0.3], 0, -0.04, 0.02, padding, -Math.PI / 4);
-      block([0.4, 0.04, 0.3], 0, floorY + 0.25, -0.75, frame, -Math.PI / 4);
+      const sole = toLocal(worldOf(r.heel)).add(toLocal(worldOf(l.heel))).multiplyScalar(0.5);
+      const ball = toLocal(worldOf(r.ball)).add(toLocal(worldOf(l.ball))).multiplyScalar(0.5);
+      const ankle = toLocal(worldOf(r.ankle)).add(toLocal(worldOf(l.ankle))).multiplyScalar(0.5);
+      const plateAt = sole.clone().add(ball).multiplyScalar(0.5);
+      const slope = Math.atan2(ball.y - sole.y, ball.z - sole.z);
+      const plate = block([0.4, 0.03, 0.3], 0, 0, 0, frame);
+      plate.rotation.x = -slope;
+      plate.position.copy(plateAt).add(v(0, -0.02, 0));
       const roller = kit.mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 16), padding, object);
       roller.rotation.z = Math.PI / 2;
-      roller.position.set(0, floorY + 0.42, -0.66);
-      block([0.07, 0.07, 1.2], 0, -0.35, -0.4, frame, -0.78);
-      block([0.6, 0.05, 1.3], 0, floorY + 0.025, -0.35);
-      for (const z of [0.15, -0.9]) block([0.06, 0.4, 0.06], 0, floorY + 0.2, z);
+      roller.position.copy(ankle).add(v(0, 0.02, -0.09));
+      tube(0.035)(v(0, -0.2, -0.05), plateAt.clone().add(v(0, -0.06, -0.05)));
+      tube(0.035)(plateAt.clone().add(v(0, -0.06, -0.05)), v(0, floorY + 0.03, plateAt.z - 0.1));
+      tube(0.035)(v(0, -0.2, -0.05), v(0, floorY + 0.03, 0.2));
+      block([0.6, 0.05, Math.abs(plateAt.z) + 0.6], 0, floorY + 0.025, plateAt.z / 2 + 0.05);
       break;
     }
     case "treadmill": {

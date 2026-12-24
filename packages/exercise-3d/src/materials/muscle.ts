@@ -30,6 +30,8 @@ export type MuscleLook = {
   swell: number;
   /** 0 normal, 1 dimmed (not used in this exercise). */
   dim: number;
+  /** 1 solid; below 1 see-through, for a muscle lying over the working one. */
+  opacity: number;
 };
 
 export type MuscleMaterial = THREE.MeshPhysicalMaterial & { look: (look: Partial<MuscleLook>) => void };
@@ -147,6 +149,13 @@ export function createMuscleMaterial(): MuscleMaterial {
     if (look.glow !== undefined) uniforms.uGlow.value = look.glow;
     if (look.swell !== undefined) uniforms.uSwell.value = look.swell;
     if (look.dim !== undefined) uniforms.uDim.value = look.dim;
+    if (look.opacity !== undefined) {
+      // See-through when it covers the working muscle; depth writes off so what lies
+      // under it still draws.
+      material.transparent = look.opacity < 1;
+      material.opacity = look.opacity;
+      material.depthWrite = look.opacity >= 1;
+    }
   };
   return material;
 }

@@ -20,7 +20,7 @@ BARBELL_CURL = exercise(
     ],
     feel="The front of your upper arms.",
     avoid=["Leaning back to swing the bar up.", "Letting your elbows drift forward.", "Dropping the bar fast."],
-    watch=("elbows", "Elbows stay pinned to your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, shoulder=(4, 10, 0), elbow=(4, 90))),
         key(0.5, merge(STAND, shoulder=(14, 10, 0), elbow=(140, 90))),
@@ -46,7 +46,7 @@ DUMBBELL_CURL = exercise(
     ],
     feel="The front of your upper arms.",
     avoid=["Swinging your body to lift the weight.", "Moving your elbows forward.", "Dropping the weights quickly."],
-    watch=("elbows", "Elbows stay pinned to your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, shoulder=(4, 6, 0), elbow=(4, 85))),
         key(0.5, merge(STAND, shoulder=(14, 6, 0), elbow=(140, 85))),
@@ -63,7 +63,8 @@ HAMMER_CURL = exercise(
     pattern="biceps",
     level="beginner",
     equipment=["dumbbell"],
-    main=["biceps", "forearms"],
+    main=["biceps"],
+    helpers=["forearms"],
     steps=[
         "Stand tall with a dumbbell in each hand, palms facing your thighs.",
         "Keep your palms facing in and curl the weights up toward your shoulders.",
@@ -71,7 +72,7 @@ HAMMER_CURL = exercise(
     ],
     feel="The front and outside of your upper arms and your forearms.",
     avoid=["Swinging the weights.", "Turning your wrists.", "Letting your elbows move forward."],
-    watch=("wrists", "Wrists straight, thumbs pointing up."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, shoulder=(4, 6, 0), elbow=(4, 0))),
         key(0.5, merge(STAND, shoulder=(14, 6, 0), elbow=(135, 0))),
@@ -98,7 +99,7 @@ CABLE_CURL = exercise(
     ],
     feel="The front of your upper arms, all the way through the movement.",
     avoid=["Leaning back.", "Letting the weight pull your elbows forward.", "Rushing the way down."],
-    watch=("elbows", "Elbows stay by your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, shoulder=(8, 10, 0), elbow=(6, 90))),
         key(0.5, merge(STAND, shoulder=(16, 10, 0), elbow=(138, 90))),
@@ -116,6 +117,7 @@ TRICEPS_PUSHDOWN = exercise(
     level="beginner",
     equipment=["cable"],
     main=["triceps"],
+    helpers=["forearms"],
     steps=[
         "Face a high pulley holding a bar or rope, elbows bent at your sides.",
         "Lean forward slightly and keep your elbows still.",
@@ -124,7 +126,7 @@ TRICEPS_PUSHDOWN = exercise(
     ],
     feel="The back of your upper arms.",
     avoid=["Letting your elbows move forward and back.", "Leaning your body over the bar.", "Shrugging."],
-    watch=("elbows", "Elbows fixed at your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, spine=(8, 0, 0), shoulder=(-5, 8, 0), elbow=(100, -90))),
         key(0.5, merge(STAND, spine=(8, 0, 0), shoulder=(-5, 8, 0), elbow=(6, -90))),
@@ -142,6 +144,7 @@ OVERHEAD_TRICEPS_EXTENSION = exercise(
     level="beginner",
     equipment=["dumbbell"],
     main=["triceps"],
+    helpers=[],
     stresses=["shoulder"],
     steps=[
         "Hold one dumbbell with both hands above your head, arms straight.",
@@ -150,7 +153,7 @@ OVERHEAD_TRICEPS_EXTENSION = exercise(
     ],
     feel="The back of your upper arms, with a stretch at the bottom.",
     avoid=["Letting your elbows flare out wide.", "Arching your lower back.", "Lowering too fast."],
-    watch=("elbows", "Elbows point up and stay close to your head."),
+    watch=("elbows", "Elbows: pointing forward, not wide."),
     movement=move(
         key(0, merge(STAND, shoulder=(170, 12, 0), elbow=(10, 0))),
         key(0.5, merge(STAND, shoulder=(170, 12, 0), elbow=(130, 0))),
@@ -169,6 +172,7 @@ SKULL_CRUSHER = exercise(
     level="intermediate",
     equipment=["barbell", "bench"],
     main=["triceps"],
+    helpers=[],
     stresses=["shoulder"],
     steps=[
         "Lie on a bench holding a short bar above your chest with straight arms.",
@@ -178,7 +182,7 @@ SKULL_CRUSHER = exercise(
     ],
     feel="The back of your upper arms.",
     avoid=["Moving your upper arms as you lower.", "Letting your elbows flare out.", "Using too heavy a bar."],
-    watch=("elbows", "Upper arms still; only the elbows bend."),
+    watch=("elbows", "Elbows: still, don't let them open."),
     movement=on_flat_bench(
         key(0, merge(BENCH_LIE, shoulder=(100, 10, 0), elbow=(6, -90))),
         key(0.5, merge(BENCH_LIE, shoulder=(100, 10, 0), elbow=(115, -90))),
@@ -205,7 +209,7 @@ BENCH_DIP = exercise(
     ],
     feel="The back of your upper arms.",
     avoid=["Dropping too low.", "Letting your hips drift away from the bench.", "Shrugging your shoulders."],
-    watch=("shoulders", "Shoulders down; stop before they ache."),
+    watch=("shoulders", "Front shoulders: stop if they pinch."),
     movement=move(
         key(0, pose(shoulder=(-35, 12, 0), elbow=(4, 0), hip=(80, 8, 0), knee=80)),
         key(0.5, pose(shoulder=(-75, 15, 0), elbow=(90, 0), hip=(95, 8, 0), knee=95)),

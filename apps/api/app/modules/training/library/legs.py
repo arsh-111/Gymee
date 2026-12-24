@@ -38,7 +38,7 @@ BACK_SQUAT = exercise(
     ],
     feel="The front of your thighs and your glutes.",
     avoid=["Knees falling inward.", "Heels lifting off the floor.", "Rounding your lower back at the bottom."],
-    watch=("knees", "Knees follow your toes, never cave in."),
+    watch=("knees", "Knees: in line with your toes."),
     movement=move(
         key(0, merge(STAND, BAR_ON_BACK, hip=(0, 10, 15))),
         key(
@@ -71,7 +71,7 @@ FRONT_SQUAT = exercise(
     ],
     feel="The front of your thighs, and your upper back holding the bar.",
     avoid=["Letting your elbows drop.", "Rounding forward at the bottom.", "Heels coming up."],
-    watch=("elbows", "Elbows up so the bar stays on your shoulders."),
+    watch=("knees", "Knees: in line with your toes."),
     movement=move(
         key(0, merge(STAND, FRONT_RACK, hip=(0, 10, 15))),
         key(0.5, merge(FRONT_RACK, spine=(15, 0, 0), hip=(110, 16, 15), knee=130, ankle=-28), rot=(8, 0, 0)),
@@ -92,8 +92,8 @@ GOBLET_SQUAT = exercise(
     pattern="squat",
     level="beginner",
     equipment=["dumbbell"],
-    main=["quads", "glutes"],
-    helpers=["adductors", "abs"],
+    main=["quads"],
+    helpers=["glutes", "abs"],
     stresses=["knee"],
     steps=[
         "Hold one dumbbell upright against your chest with both hands.",
@@ -103,7 +103,7 @@ GOBLET_SQUAT = exercise(
     ],
     feel="The front of your thighs and your glutes.",
     avoid=["Letting the weight pull you forward.", "Knees caving in.", "Heels lifting."],
-    watch=("knees", "Knees push out over your toes."),
+    watch=("knees", "Knees: in line with your toes."),
     movement=move(
         key(0, merge(STAND, GOBLET_HOLD, hip=(0, 12, 18))),
         key(0.5, merge(GOBLET_HOLD, spine=(18, 0, 0), hip=(115, 22, 20), knee=130, ankle=-25), rot=(10, 0, 0)),
@@ -121,8 +121,8 @@ BODYWEIGHT_SQUAT = exercise(
     pattern="squat",
     level="beginner",
     equipment=["bodyweight"],
-    main=["quads", "glutes"],
-    helpers=["adductors", "hamstrings"],
+    main=["quads"],
+    helpers=["glutes"],
     stresses=["knee"],
     steps=[
         "Stand with feet shoulder-width apart, toes slightly out.",
@@ -132,7 +132,7 @@ BODYWEIGHT_SQUAT = exercise(
     ],
     feel="The front of your thighs and your glutes.",
     avoid=["Knees caving in.", "Heels lifting.", "Rounding your back."],
-    watch=("knees", "Knees follow your toes."),
+    watch=("knees", "Knees: in line with your toes."),
     movement=move(
         key(0, merge(STAND, shoulder=(10, 6, 0))),
         key(
@@ -189,7 +189,7 @@ LEG_PRESS = exercise(
     level="beginner",
     equipment=["machine"],
     main=["quads"],
-    helpers=["glutes", "adductors"],
+    helpers=["glutes", "hamstrings"],
     stresses=["knee"],
     steps=[
         "Sit with your back flat on the pad and feet hip-width apart on the plate.",
@@ -198,7 +198,7 @@ LEG_PRESS = exercise(
     ],
     feel="The front of your thighs.",
     avoid=["Lowering so far that your hips lift off the seat.", "Locking your knees straight.", "Knees caving in."],
-    watch=("knees", "Knees soft at the top, never snapped straight."),
+    watch=("knees", "Knees: don't lock them hard."),
     movement=move(
         key(0, pose(hip=(70, 10, 10), knee=18, ankle=-10, shoulder=(10, 20, 0), elbow=(40, 0))),
         key(0.5, pose(hip=(122, 14, 10), knee=100, ankle=-25, shoulder=(10, 20, 0), elbow=(40, 0))),
@@ -227,8 +227,8 @@ ROMANIAN_DEADLIFT = exercise(
     pattern="hinge",
     level="intermediate",
     equipment=["barbell"],
-    main=["hamstrings", "glutes"],
-    helpers=["lower_back", "forearms"],
+    main=["hamstrings"],
+    helpers=["glutes", "lower_back"],
     stresses=["lower_back"],
     steps=[
         "Stand holding the bar in front of your thighs, feet hip-width apart.",
@@ -238,7 +238,7 @@ ROMANIAN_DEADLIFT = exercise(
     ],
     feel="A stretch in the backs of your thighs, then your glutes as you stand.",
     avoid=["Rounding your back to reach lower.", "Bending your knees into a squat.", "Letting the bar drift forward."],
-    watch=("lower_back", "Flat back; the hips move, not the spine."),
+    watch=("lower_back", "Lower back: keep it flat."),
     movement=move(
         key(0, RDL_TOP),
         key(0.5, RDL_BOTTOM, rot=(55, 0, 0)),
@@ -355,8 +355,8 @@ DUMBBELL_LUNGE = exercise(
     pattern="lunge",
     level="intermediate",
     equipment=["dumbbell"],
-    main=["quads", "glutes"],
-    helpers=["hamstrings", "adductors", "forearms"],
+    main=["quads"],
+    helpers=["glutes", "hamstrings"],
     stresses=["knee"],
     steps=[
         "Stand tall holding a dumbbell in each hand at your sides.",
@@ -366,7 +366,7 @@ DUMBBELL_LUNGE = exercise(
     ],
     feel="The front of your thighs and your glutes.",
     avoid=["Front knee pushing far past your toes.", "Leaning forward.", "Wobbling side to side."],
-    watch=("knees", "Front knee tracks over your foot."),
+    watch=("knees", "Knees: front knee over your foot."),
     movement=move(
         key(0, STAND),
         key(0.2, STEP_FORWARD),
@@ -393,8 +393,8 @@ BULGARIAN_SPLIT_SQUAT = exercise(
     pattern="lunge",
     level="intermediate",
     equipment=["dumbbell", "bench"],
-    main=["quads", "glutes"],
-    helpers=["adductors", "hamstrings"],
+    main=["quads"],
+    helpers=["glutes", "hamstrings"],
     stresses=["knee"],
     steps=[
         "Stand a long stride in front of a bench and rest the top of your back foot on it.",
@@ -404,7 +404,7 @@ BULGARIAN_SPLIT_SQUAT = exercise(
     ],
     feel="The front of your thigh and the glute of your front leg.",
     avoid=["Standing too close to the bench.", "Front heel lifting.", "Pushing off the back foot."],
-    watch=("knees", "Front knee in line with your foot."),
+    watch=("knees", "Knees: front knee over your foot."),
     movement=move(
         key(0, BULGARIAN_TOP),
         key(0.5, BULGARIAN_BOTTOM),
@@ -429,8 +429,8 @@ STEP_UP = exercise(
     pattern="lunge",
     level="beginner",
     equipment=["box"],
-    main=["quads", "glutes"],
-    helpers=["hamstrings", "calves"],
+    main=["quads"],
+    helpers=["glutes", "hamstrings"],
     stresses=["knee"],
     steps=[
         "Stand facing a sturdy box or step and put one whole foot on it.",
@@ -440,7 +440,7 @@ STEP_UP = exercise(
     ],
     feel="The front of your thigh and the glute of the leg on the box.",
     avoid=["Pushing off the bottom foot.", "Using a box so high your hip rises above your knee.", "Dropping down."],
-    watch=("knees", "Knee on the box stays over your foot."),
+    watch=("knees", "Knees: in line with your toes."),
     movement=move(
         key(0, STEP_UP_START),
         key(0.25, STEP_UP_MIDDLE),
@@ -462,6 +462,7 @@ LEG_EXTENSION = exercise(
     level="beginner",
     equipment=["machine"],
     main=["quads"],
+    helpers=[],
     stresses=["knee"],
     steps=[
         "Sit with your back against the pad and the roller in front of your lower shins.",
@@ -471,7 +472,7 @@ LEG_EXTENSION = exercise(
     ],
     feel="The front of your thighs.",
     avoid=["Kicking the weight up.", "Lifting your hips off the seat.", "Letting the weight drop."],
-    watch=("knees", "Smooth and slow; no snapping straight."),
+    watch=("knees", "Knees: lower slowly to protect them."),
     movement=move(
         key(0, pose(spine=(-8, 0, 0), hip=(90, 6, 0), knee=90, ankle=-5, shoulder=(10, 22, 0), elbow=(35, 0))),
         key(0.5, pose(spine=(-8, 0, 0), hip=(90, 6, 0), knee=5, ankle=-5, shoulder=(10, 22, 0), elbow=(35, 0))),
@@ -505,7 +506,7 @@ LEG_CURL = exercise(
     ],
     feel="The backs of your thighs.",
     avoid=["Lifting your hips off the pad.", "Swinging the weight.", "Letting it drop at the end."],
-    watch=("hips", "Hips stay down on the pad."),
+    watch=("hips", "Glutes: hips stay down on the pad."),
     movement=move(
         key(0, pose(knee=5, ankle=10, shoulder=(160, 25, 0), elbow=(90, 0))),
         key(0.5, pose(knee=110, ankle=10, shoulder=(160, 25, 0), elbow=(90, 0))),
@@ -530,6 +531,7 @@ STANDING_CALF_RAISE = exercise(
     level="beginner",
     equipment=["bodyweight", "box"],
     main=["calves"],
+    helpers=[],
     steps=[
         "Stand with the balls of your feet on the edge of a step, heels hanging off.",
         "Hold something for balance and let your heels drop below the step.",
@@ -538,7 +540,7 @@ STANDING_CALF_RAISE = exercise(
     ],
     feel="Your calves.",
     avoid=["Bouncing at the bottom.", "Bending your knees to push up.", "Rushing the reps."],
-    watch=("ankles", "Rise straight up over your big toes."),
+    watch=("ankles", "Ankles: straight up, don't roll out."),
     movement=move(
         key(0, merge(STAND, ankle=-15)),
         key(0.5, merge(STAND, ankle=35)),
@@ -557,6 +559,7 @@ SEATED_CALF_RAISE = exercise(
     level="beginner",
     equipment=["machine"],
     main=["calves"],
+    helpers=[],
     steps=[
         "Sit with the balls of your feet on the foot block and the pad on your thighs.",
         "Release the safety and let your heels drop.",
@@ -565,7 +568,7 @@ SEATED_CALF_RAISE = exercise(
     ],
     feel="The lower part of your calves.",
     avoid=["Bouncing.", "Doing short, quick reps.", "Pushing with your hands."],
-    watch=("ankles", "Full range: deep stretch, high squeeze."),
+    watch=("ankles", "Ankles: don't roll outwards."),
     movement=move(
         key(0, pose(hip=(90, 6, 0), knee=90, ankle=-10, shoulder=(10, 10, 0), elbow=(70, 0))),
         key(0.5, pose(hip=(98.5, 6, 0), knee=91.2, ankle=30, shoulder=(10, 10, 0), elbow=(70, 0))),
@@ -590,7 +593,7 @@ GLUTE_BRIDGE = exercise(
     level="beginner",
     equipment=["mat"],
     main=["glutes"],
-    helpers=["hamstrings", "lower_back"],
+    helpers=["hamstrings"],
     steps=[
         "Lie on your back with knees bent and feet flat, hip-width apart.",
         "Press your arms into the floor and squeeze your glutes.",
@@ -599,7 +602,7 @@ GLUTE_BRIDGE = exercise(
     ],
     feel="Your glutes.",
     avoid=["Arching your lower back at the top.", "Pushing through your toes.", "Letting your knees fall in."],
-    watch=("hips", "Lift with your glutes, not your lower back."),
+    watch=("lower_back", "Lower back: don't over-arch at the top."),
     movement=move(
         key(0, merge(LYING_BENT, shoulder=(10, 15, 0))),
         key(0.5, pose(hip=(5, 8, 0), knee=91, ankle=25, shoulder=(-11, 15, 0)), rot=(-111, 0, 0)),
@@ -628,7 +631,7 @@ HIP_THRUST = exercise(
     ],
     feel="Your glutes.",
     avoid=["Arching your back to get higher.", "Feet too far away.", "Letting your knees fall in."],
-    watch=("hips", "Ribs down; finish with your glutes."),
+    watch=("lower_back", "Lower back: don't over-arch at the top."),
     movement=move(
         key(0, pose(hip=(70, 10, 8), knee=113.5, ankle=14, shoulder=(5, 25, 0), elbow=(20, -90)), rot=(-57.4, 0, 0)),
         key(0.5, pose(hip=(0, 10, 8), knee=90, ankle=0, shoulder=(5, 25, 0), elbow=(20, -90)), rot=(-90, 0, 0)),

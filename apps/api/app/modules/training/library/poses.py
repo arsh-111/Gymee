@@ -42,6 +42,7 @@ def move(
     close_view: Sequence[float] | None = None,
     plant_feet: bool | None = None,
     rhythm: str | None = None,
+    plant_hand: tuple[str, float] | None = None,
 ) -> dict[str, Any]:
     extra: dict[str, Any] = {}
     if close_view is not None:
@@ -50,6 +51,8 @@ def move(
         extra["plant_feet"] = True
     if rhythm is not None:
         extra["rhythm"] = rhythm
+    if plant_hand is not None:
+        extra["plant_hand"] = {"side": plant_hand[0], "y": plant_hand[1]}
     return {
         **extra,
         "lock": lock,

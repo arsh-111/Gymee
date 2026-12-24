@@ -223,6 +223,11 @@ class Floor(Strict):
     y: float = Field(default=0.0, ge=0, le=1.5)
 
 
+class PlantedHand(Strict):
+    side: Literal["l", "r"]
+    y: float = Field(ge=0, le=1.5)
+
+
 class Movement(Strict):
     lock: Literal["feet", "l_foot", "hands", "pelvis", "none"] = "feet"
     ground: float | None = 0.0
@@ -238,6 +243,8 @@ class Movement(Strict):
     close_view: Annotated[list[float], Field(min_length=2, max_length=2)] | None = None
     # Feet stay where the first pose puts them, the legs reaching for them (lying on a bench).
     plant_feet: bool | None = None
+    # One hand rests on a bench or box at height y: it stays where the first pose puts it.
+    plant_hand: PlantedHand | None = None
     # "rep" lifts and lowers with pauses; "cycle" repeats at an even pace; "hold" breathes.
     rhythm: Literal["rep", "cycle", "hold"] | None = None
 

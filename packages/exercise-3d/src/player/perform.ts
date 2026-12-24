@@ -13,6 +13,13 @@ import { frameAt, squeezeAmount, type Movement } from "../movement/movement";
  */
 
 /** Muscle names in the exercise data, and the body's muscle groups they colour. */
+/** Surface muscles lying over a deeper one: the erectors under the lats' sheet, the
+ * rotator cuff under the deltoids and traps. */
+const COVERED_BY: Partial<Record<MuscleGroup, MuscleGroup[]>> = {
+  lowback: ["lats", "serratus"],
+  cuff: ["delts", "reardelts", "traps"],
+};
+
 export const MUSCLE_GROUP_OF: Record<string, MuscleGroup> = {
   chest: "chest",
   front_delts: "frontdelts",
@@ -74,6 +81,9 @@ export function perform(
         r: rig.sides.r.ankle.getWorldQuaternion(new THREE.Quaternion()),
       }
     : null;
+  const handPlant = movement.plant_hand
+    ? rig.sides[movement.plant_hand.side].grip.getWorldPosition(new THREE.Vector3()).setY(movement.plant_hand.y)
+    : null;
   const verticalBar = movement.props.find((p) => p.kind === "barbell" && p.hold === "hands" && p.path === "vertical");
   const barLine = verticalBar
     ? rig.sides.l.grip.getWorldPosition(new THREE.Vector3()).add(rig.sides.r.grip.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5)
@@ -102,6 +112,7 @@ export function perform(
       reachWithArm(rig, "r", right.add(shift));
     }
     if (plants && footTurns) for (const side of sides) reachWithLeg(rig, side, plants[side], footTurns[side]);
+    if (handPlant && movement.plant_hand) reachWithArm(rig, movement.plant_hand.side, handPlant);
     const pedals = equipment.pedalTargets?.(phase);
     if (pedals) {
       // The ball of each foot rides its pedal; aim the ankle where that puts the ball.
@@ -118,16 +129,19 @@ export function perform(
     paint(squeezeAmount(movement, phase));
   }
 
+  // Muscles that lie over a deeper working muscle turn see-through so it can be seen.
+  const covering = new Set(mainGroups.flatMap((g) => COVERED_BY[g] ?? []).filter((g) => !mainGroups.includes(g)));
+
   function paint(squeeze: number): void {
     const effort = movement.squeeze_at === null ? 0.75 : squeeze;
     const tint = LOOK_COLOURS.stretch.clone().lerp(LOOK_COLOURS.squeeze, effort);
     for (const [group, { material }] of body.muscles) {
       if (mainGroups.includes(group as MuscleGroup)) {
-        material.look({ tint, tintAmount: 0.82, glow: 0.12 + 0.33 * effort, swell: 2 * effort - 1, dim: 0 });
+        material.look({ tint, tintAmount: 0.82, glow: 0.12 + 0.33 * effort, swell: 2 * effort - 1, dim: 0, opacity: 1 });
       } else if (helperGroups.includes(group as MuscleGroup)) {
-        material.look({ tint: LOOK_COLOURS.helper, tintAmount: 0.7, glow: 0.08 + 0.12 * effort, swell: 0.3 * effort, dim: 0 });
+        material.look({ tint: LOOK_COLOURS.helper, tintAmount: 0.7, glow: 0.08 + 0.12 * effort, swell: 0.3 * effort, dim: 0, opacity: covering.has(group as MuscleGroup) ? 0.45 : 1 });
       } else {
-        material.look({ tintAmount: 0, glow: 0, swell: 0, dim: 0.7 });
+        material.look({ tintAmount: 0, glow: 0, swell: 0, dim: 0.7, opacity: covering.has(group as MuscleGroup) ? 0.25 : 1 });
       }
     }
   }

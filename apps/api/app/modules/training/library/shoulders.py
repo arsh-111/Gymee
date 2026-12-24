@@ -19,7 +19,7 @@ OVERHEAD_PRESS = exercise(
     level="intermediate",
     equipment=["barbell"],
     main=["front_delts", "side_delts"],
-    helpers=["triceps", "upper_back", "abs"],
+    helpers=["triceps", "traps", "abs"],
     stresses=["shoulder", "lower_back"],
     steps=[
         "Stand with the bar resting on the front of your shoulders, hands just wider than shoulder-width.",
@@ -29,7 +29,7 @@ OVERHEAD_PRESS = exercise(
     ],
     feel="The front and sides of your shoulders, and the back of your arms.",
     avoid=["Leaning back to push the bar up.", "Pressing the bar forward instead of up.", "Flaring your ribs."],
-    watch=("lower_back", "Ribs down; no leaning back."),
+    watch=("lower_back", "Lower back: don't lean back."),
     movement=move(
         key(0, PRESS_RACK),
         key(0.15, PRESS_FOREHEAD),
@@ -61,7 +61,7 @@ SEATED_DUMBBELL_PRESS = exercise(
     ],
     feel="The front and sides of your shoulders.",
     avoid=["Arching your back off the pad.", "Banging the weights together at the top.", "Lowering too fast."],
-    watch=("lower_back", "Back stays against the pad."),
+    watch=("core", "Stomach: tight, so you don't lean back."),
     movement=move(
         key(0, merge(SEATED, shoulder=(0, 85, -90), elbow=(90, 0))),
         key(0.5, merge(SEATED, shoulder=(0, 160, -90), elbow=(10, 0))),
@@ -82,7 +82,7 @@ LATERAL_RAISE = exercise(
     level="beginner",
     equipment=["dumbbell"],
     main=["side_delts"],
-    helpers=["traps", "front_delts"],
+    helpers=["traps"],
     stresses=["shoulder"],
     steps=[
         "Stand with a light dumbbell in each hand at your sides.",
@@ -91,7 +91,7 @@ LATERAL_RAISE = exercise(
     ],
     feel="The outside of your shoulders.",
     avoid=["Lifting above shoulder height.", "Shrugging your shoulders.", "Swinging the weights up."],
-    watch=("neck", "Neck long, shoulders down."),
+    watch=("neck", "Neck and traps: don't shrug up."),
     movement=move(
         key(0, merge(STAND, shoulder=(8, 12, 0), elbow=(14, 0))),
         key(0.5, merge(STAND, shoulder=(14, 86, 0), elbow=(14, 0))),
@@ -109,7 +109,7 @@ FRONT_RAISE = exercise(
     level="beginner",
     equipment=["dumbbell"],
     main=["front_delts"],
-    helpers=["side_delts", "upper_back"],
+    helpers=["chest"],
     stresses=["shoulder"],
     steps=[
         "Stand with a light dumbbell in each hand in front of your thighs, palms facing you.",
@@ -118,7 +118,7 @@ FRONT_RAISE = exercise(
     ],
     feel="The front of your shoulders.",
     avoid=["Swinging your body.", "Lifting above shoulder height.", "Locking your elbows."],
-    watch=("lower_back", "Stand tall; no rocking back."),
+    watch=("core", "Stomach: tight, so you don't swing."),
     movement=move(
         key(0, merge(STAND, shoulder=(5, 8, 0), elbow=(8, -90))),
         key(0.5, merge(STAND, shoulder=(90, 8, 0), elbow=(8, -90))),
@@ -166,7 +166,7 @@ FACE_PULL = exercise(
     level="intermediate",
     equipment=["cable"],
     main=["rear_delts"],
-    helpers=["upper_back", "traps"],
+    helpers=["upper_back"],
     steps=[
         "Set a rope on a pulley at face height and hold an end in each hand.",
         "Step back until your arms are straight in front of you.",
@@ -175,7 +175,7 @@ FACE_PULL = exercise(
     ],
     feel="The back of your shoulders and your upper back.",
     avoid=["Pulling down to your chest.", "Leaning back.", "Letting the rope pull your arms forward fast."],
-    watch=("elbows", "Elbows stay at shoulder height."),
+    watch=("elbows", "Elbows: high and wide."),
     movement=move(
         key(0, merge(STAND, shoulder=(88, 10, 0), elbow=(6, -90))),
         key(0.5, merge(STAND, shoulder=(15, 75, -50), elbow=(110, 0))),
@@ -193,7 +193,7 @@ DUMBBELL_SHRUG = exercise(
     level="beginner",
     equipment=["dumbbell"],
     main=["traps"],
-    helpers=["forearms", "upper_back"],
+    helpers=["forearms"],
     steps=[
         "Stand tall with a heavy dumbbell in each hand at your sides.",
         "Lift your shoulders straight up toward your ears.",
@@ -201,7 +201,7 @@ DUMBBELL_SHRUG = exercise(
     ],
     feel="The top of your shoulders and the sides of your neck.",
     avoid=["Rolling your shoulders in circles.", "Bending your elbows.", "Pushing your head forward."],
-    watch=("neck", "Chin level; lift straight up."),
+    watch=("elbows", "Elbows: straight, don't pull with your arms."),
     movement=move(
         key(0, merge(STAND, shoulder=(0, 8, 0), elbow=(2, 0))),
         key(0.5, merge(STAND, shoulder=(0, 8, 0), elbow=(2, 0), shrug=1)),

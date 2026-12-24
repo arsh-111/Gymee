@@ -301,13 +301,23 @@ export function buildEquipment(props: Prop[], rig: Rig, anchors: Anchors): Equip
         if (prop.to === "hands") grips.l = grips.r = true;
         else grips[prop.to === "r_hand" ? "r" : "l"] = true;
         const pulley = placeOf(prop.from, anchors);
-        // A cable tower standing on the floor, its pulley on the inner face at any height.
+        // A cable tower on the floor just beyond its pulley, seen from the user. A pulley
+        // right above the user (a pulldown) hangs from a top beam off a tower in front.
+        const away = pulley.clone().sub(anchors.pelvis).setY(0);
+        const isAbove = away.length() < 0.35;
+        if (isAbove) away.copy(worldAxis(rig.root, new THREE.Vector3(0, 0, 1)).setY(0));
+        away.normalize();
+        const towerAt = pulley.clone().addScaledVector(away, isAbove ? 0.6 : 0.1);
         const columnHeight = Math.max(pulley.y + 0.15, 2.1);
-        const outward = Math.sign(pulley.x) || 1;
         const column = mesh(new THREE.BoxGeometry(0.14, columnHeight, 0.14), frame, group);
-        column.position.set(pulley.x + outward * 0.09, columnHeight / 2, pulley.z - 0.09);
+        column.position.set(towerAt.x, columnHeight / 2, towerAt.z);
         const base = mesh(new THREE.BoxGeometry(0.5, 0.04, 0.6), frame, group);
-        base.position.set(pulley.x + outward * 0.09, 0.02, pulley.z - 0.09);
+        base.position.set(towerAt.x, 0.02, towerAt.z);
+        if (isAbove) {
+          const beam = mesh(new THREE.BoxGeometry(0.1, 0.1, 0.7), frame, group);
+          beam.position.copy(pulley.clone().addScaledVector(away, 0.3)).setY(pulley.y + 0.1);
+          beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), away);
+        }
         const wheel = mesh(new THREE.TorusGeometry(0.05, 0.015, 10, 24), steel, group);
         wheel.position.copy(pulley);
         const line = new THREE.BufferGeometry().setFromPoints([pulley, pulley.clone()]);

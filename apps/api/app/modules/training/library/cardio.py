@@ -15,8 +15,8 @@ JUMPING_JACK = exercise(
     level="beginner",
     equipment=["bodyweight"],
     unit="seconds",
-    main=["glutes"],
-    helpers=["calves", "side_delts", "adductors"],
+    main=["side_delts"],
+    helpers=["calves", "abductors"],
     stresses=["knee"],
     steps=[
         "Stand with feet together and arms by your sides.",
@@ -25,7 +25,7 @@ JUMPING_JACK = exercise(
     ],
     feel="Your legs and shoulders, and your heart rate rising.",
     avoid=["Landing on your heels.", "Locking your knees when you land."],
-    watch=("knees", "Land softly with knees slightly bent."),
+    watch=("knees", "Knees: soft landing, slightly bent."),
     movement=move(
         key(0, pose(hip=(0, 2, 6), shoulder=(0, 8, 0), knee=6)),
         key(0.5, pose(hip=(0, 20, 12), shoulder=(0, 165, 0), elbow=(10, 0), knee=8)),
@@ -54,7 +54,7 @@ MOUNTAIN_CLIMBER = exercise(
     ],
     feel="Your stomach and shoulders, and your heart rate rising.",
     avoid=["Hips bouncing up high.", "Hands creeping forward.", "Holding your breath."],
-    watch=("hips", "Hips level with your shoulders."),
+    watch=("shoulders", "Front shoulders: shoulders over your hands."),
     movement=move(
         key(0, merge(PUSH_UP_TOP, l_hip=(95, 6, 0), l_knee=110, l_ankle=20)),
         key(0.25, PUSH_UP_TOP),
@@ -83,8 +83,8 @@ BURPEE = exercise(
     pattern="cardio",
     level="intermediate",
     equipment=["bodyweight"],
-    main=["quads", "chest"],
-    helpers=["glutes", "abs", "triceps"],
+    main=["quads"],
+    helpers=["chest", "abs", "glutes"],
     stresses=["knee", "shoulder"],
     steps=[
         "Stand with feet shoulder-width apart.",
@@ -95,7 +95,7 @@ BURPEE = exercise(
     ],
     feel="Your whole body, and your heart rate climbing fast.",
     avoid=["Letting your hips sag in the plank.", "Landing stiff-legged.", "Rounding your back as you squat."],
-    watch=("lower_back", "Flat back in the plank; soft knees on landing."),
+    watch=("lower_back", "Lower back: don't let your hips sag."),
     movement=move(
         key(0, BURPEE_STAND, pos=(0.0, 0.993, 0.0), rot=(0, 0, 0)),
         key(0.18, BURPEE_SQUAT, pos=(0.0, 0.346, -0.074), rot=(40, 0, 0)),
@@ -173,8 +173,8 @@ KETTLEBELL_SWING = exercise(
     pattern="hinge",
     level="intermediate",
     equipment=["kettlebell"],
-    main=["glutes", "hamstrings"],
-    helpers=["lower_back", "front_delts", "abs"],
+    main=["glutes"],
+    helpers=["hamstrings", "lower_back"],
     stresses=["lower_back"],
     steps=[
         "Stand with feet a little wider than your hips, holding the kettlebell with both hands.",
@@ -184,7 +184,7 @@ KETTLEBELL_SWING = exercise(
     ],
     feel="Your glutes and the backs of your thighs, and your heart rate rising.",
     avoid=["Lifting the bell with your arms.", "Squatting instead of hinging.", "Rounding your back."],
-    watch=("lower_back", "Flat back at the bottom of every swing."),
+    watch=("lower_back", "Lower back: keep it flat."),
     movement=move(
         key(
             0,
