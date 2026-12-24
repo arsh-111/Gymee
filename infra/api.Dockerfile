@@ -15,4 +15,6 @@ COPY apps/api/ ./
 RUN useradd --system app && mkdir -p /data && chown app /data
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Idle connections stay open longer than the web proxy keeps them (Node: about 5 s, the same
+# as uvicorn's default), so the proxy never reuses a socket the API is closing (ECONNRESET, 500).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "65"]
