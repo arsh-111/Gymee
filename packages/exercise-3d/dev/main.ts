@@ -94,5 +94,6 @@ async function showExercise(slug: string, phase: number, zoom: number, angle?: [
 
 const hooks = window as unknown as { __ready: boolean; __set: typeof showExercise };
 hooks.__set = showExercise;
+(window as unknown as { __body: typeof body }).__body = body;
 if (params.get("view")) standStill(params.get("view")!);
 hooks.__ready = true;

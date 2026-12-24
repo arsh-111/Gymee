@@ -81,7 +81,7 @@ export type MachineModel =
 export type Movement = {
   /** What stays put while the body moves: the feet on the floor, hands on a bar, or the
    * pelvis on a bench. "none" moves the whole body by the keys' root (jumps). */
-  lock: "feet" | "l_foot" | "hands" | "pelvis" | "none";
+  lock: "feet" | "l_foot" | "hands" | "pelvis" | "knees" | "none";
   /** Height the locked feet or hands are put at in the first pose; null leaves the root as given. */
   ground: number | null;
   /** Points kept on a surface every frame by tipping the body about the locked point:

@@ -231,7 +231,7 @@ class PlantedHand(Strict):
 
 
 class Movement(Strict):
-    lock: Literal["feet", "l_foot", "hands", "pelvis", "none"] = "feet"
+    lock: Literal["feet", "l_foot", "hands", "pelvis", "knees", "none"] = "feet"
     ground: float | None = 0.0
     floor: Floor | None = None
     tempo_s: float = Field(default=3.0, ge=0.5, le=12)

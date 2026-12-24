@@ -17,6 +17,8 @@ import { frameAt, squeezeAmount, type Movement } from "../movement/movement";
  * rotator cuff under the deltoids and traps. */
 const COVERED_BY: Partial<Record<MuscleGroup, MuscleGroup[]>> = {
   lowback: ["lats", "serratus"],
+  // The external oblique's tendon sheet lies over the rectus abdominis.
+  abs: ["obliques"],
   cuff: ["delts", "reardelts", "traps"],
 };
 
@@ -131,7 +133,9 @@ export function perform(
   }
 
   // Muscles that lie over a deeper working muscle turn see-through so it can be seen.
-  const covering = new Set(mainGroups.flatMap((g) => COVERED_BY[g] ?? []).filter((g) => !mainGroups.includes(g)));
+  const covering = new Set(
+    [...mainGroups, ...helperGroups].flatMap((g) => COVERED_BY[g] ?? []).filter((g) => !mainGroups.includes(g)),
+  );
 
   function paint(squeeze: number): void {
     const effort = movement.squeeze_at === null ? 0.75 : squeeze;

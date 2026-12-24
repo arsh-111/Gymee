@@ -21,17 +21,33 @@ export function lockPoint(rig: Rig, lock: Movement["lock"]): THREE.Vector3 | nul
   if (lock === "feet") return world(l.ball).add(world(r.ball)).multiplyScalar(0.5);
   if (lock === "l_foot") return world(l.ball);
   if (lock === "hands") return world(l.grip).add(world(r.grip)).multiplyScalar(0.5);
+  // Kneeling: the front of the knees stays on the floor.
+  if (lock === "knees") return world(l.knee, KNEE_FRONT).add(world(r.knee, KNEE_FRONT)).multiplyScalar(0.5);
   return null;
 }
 
-/** The lowest of the points that rest on a surface. */
-function lowestPoint(rig: Rig, points: NonNullable<Movement["floor"]>["points"] | "l_foot"): THREE.Vector3 {
+/** The foot that carries the body when it pivots on `pivot` (hands down in a plank): the
+ * one farther away, so a knee driven forward (mountain climber) never props the body up. */
+function supportingFoot(rig: Rig, pivot: THREE.Vector3): Side {
   const { l, r } = rig.sides;
+  return world(l.ankle).distanceTo(pivot) >= world(r.ankle).distanceTo(pivot) ? "l" : "r";
+}
+
+/** The lowest of the points that rest on a surface. */
+function lowestPoint(
+  rig: Rig,
+  points: NonNullable<Movement["floor"]>["points"] | "l_foot",
+  pivot: THREE.Vector3 | null = null,
+): THREE.Vector3 {
+  const { l, r } = rig.sides;
+  const footPoints = (side: Side) => [rig.sides[side].ball, rig.sides[side].heel, rig.sides[side].toe].map((p) => world(p));
   const candidates =
     points === "l_foot"
-      ? [l.ball, l.heel, l.toe].map((p) => world(p))
+      ? footPoints("l")
       : points === "feet"
-        ? [l.ball, l.heel, l.toe, r.ball, r.heel, r.toe].map((p) => world(p))
+        ? pivot
+          ? footPoints(supportingFoot(rig, pivot))
+          : [...footPoints("l"), ...footPoints("r")]
         : points === "knees"
           ? [world(l.knee, KNEE_FRONT), world(r.knee, KNEE_FRONT)]
           : points === "hands"
@@ -60,7 +76,7 @@ function tipOntoSurface(rig: Rig, floor: NonNullable<Movement["floor"]>, pivot: 
   const centre = pivot ?? world(rig.root);
   // A few passes, because the lowest point can change (toes, then heels) as the body tips.
   for (let pass = 0; pass < 3; pass++) {
-    const resting = lowestPoint(rig, floor.points);
+    const resting = lowestPoint(rig, floor.points, pivot);
     if (Math.abs(resting.y - floor.y) < 0.002) return;
     const dy = resting.y - centre.y;
     const dz = resting.z - centre.z;

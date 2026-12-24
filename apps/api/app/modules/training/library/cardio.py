@@ -31,6 +31,7 @@ JUMPING_JACK = exercise(
         key(0.5, pose(hip=(0, 20, 12), shoulder=(0, 165, 0), elbow=(10, 0), knee=8)),
         tempo=1.2,
         view=(20, 6),
+        rhythm="cycle",
     ),
 )
 
@@ -56,9 +57,9 @@ MOUNTAIN_CLIMBER = exercise(
     avoid=["Hips bouncing up high.", "Hands creeping forward.", "Holding your breath."],
     watch=("shoulders", "Front shoulders: shoulders over your hands."),
     movement=move(
-        key(0, merge(PUSH_UP_TOP, l_hip=(95, 6, 0), l_knee=110, l_ankle=20)),
+        key(0, merge(PUSH_UP_TOP, l_hip=(120, 6, 0), l_knee=145, l_ankle=40)),
         key(0.25, PUSH_UP_TOP),
-        key(0.5, merge(PUSH_UP_TOP, r_hip=(95, 6, 0), r_knee=110, r_ankle=20)),
+        key(0.5, merge(PUSH_UP_TOP, r_hip=(120, 6, 0), r_knee=145, r_ankle=40)),
         key(0.75, PUSH_UP_TOP),
         lock="hands",
         ground=0.02,
@@ -68,6 +69,7 @@ MOUNTAIN_CLIMBER = exercise(
         pos=(0.0, 0.45, 0.0),
         rot=(62, 0, 0),
         view=(80, 18),
+        rhythm="cycle",
     ),
 )
 
@@ -107,6 +109,7 @@ BURPEE = exercise(
         tempo=3.2,
         squeeze=None,
         view=(80, 12),
+        rhythm="cycle",
     ),
 )
 
@@ -163,6 +166,7 @@ HIGH_KNEES = exercise(
         tempo=0.9,
         squeeze=None,
         view=(70, 8),
+        rhythm="cycle",
     ),
 )
 
