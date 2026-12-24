@@ -211,8 +211,9 @@ export function buildMachine(model: MachineModel, at: THREE.Vector3, turn: THREE
       break;
     }
     case "bike": {
-      // Origin at the saddle. Crank 0.55 m ahead of and 0.62 m below the saddle.
-      const crank = v(0, -0.62, 0.48);
+      // Origin at the saddle. The crank sits a little ahead of and well below it, as on a
+      // road bike, so the leg is nearly straight with the pedal at the bottom.
+      const crank = v(0, -0.58, 0.2);
       const crankLength = 0.17;
       block([0.24, 0.06, 0.28], 0, -0.03, -0.02, padding);
       tube(0.03)(v(0, -0.06, 0), crank);
@@ -258,7 +259,13 @@ export function buildMachine(model: MachineModel, at: THREE.Vector3, turn: THREE
       const fan = kit.mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.16, 32), frame, object);
       fan.rotation.z = Math.PI / 2;
       fan.position.set(0, floorY + 0.4, 1.25);
-      block([0.42, 0.04, 0.26], 0, floorY + 0.25, 0.72, frame, -1.0);
+      // The foot stretcher goes under the first-pose (catch) feet, so they meet exactly.
+      const heels = toLocal(worldOf(l.heel)).add(toLocal(worldOf(r.heel))).multiplyScalar(0.5);
+      const balls = toLocal(worldOf(l.ball)).add(toLocal(worldOf(r.ball))).multiplyScalar(0.5);
+      const stretcher = block([0.42, 0.03, 0.26], 0, 0, 0, frame);
+      stretcher.rotation.x = -Math.atan2(balls.y - heels.y, balls.z - heels.z);
+      stretcher.position.copy(heels.clone().add(balls).multiplyScalar(0.5)).add(v(0, -0.03, 0));
+      tube(0.03)(stretcher.position.clone().add(v(0, -0.08, 0)), v(0, floorY + 0.28, stretcher.position.z));
       const seat = block([0.3, 0.06, 0.28], 0, -0.03, 0, padding);
       const chain = tube(0.005, steel);
       const handle = tube(0.016, rubber);
