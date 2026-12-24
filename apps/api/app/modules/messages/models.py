@@ -8,7 +8,8 @@ from app.core.db import Base
 
 
 class Message(Base):
-    """One outgoing message and its delivery status (MSG-5). The wording is not kept."""
+    """One outgoing message and its delivery status (MSG-5). The wording is not kept,
+    except encrypted and briefly for an SMS copy (MSG-6)."""
 
     __tablename__ = "messages"
 
@@ -29,4 +30,6 @@ class Message(Base):
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     failed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # MSG-6: encrypted message details, kept briefly so a failed message can go by SMS.
+    fallback_params: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

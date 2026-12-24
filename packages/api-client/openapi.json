@@ -606,6 +606,60 @@
         "title": "AssignmentTemplateOut",
         "type": "object"
       },
+      "AutopayOut": {
+        "description": "PAY-7: the member's latest AutoPay. approval_url while it waits for approval.",
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "approval_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Url"
+          },
+          "fee_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Paise"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "needs_new_approval": {
+            "title": "Needs New Approval",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "amount_paise",
+          "fee_paise",
+          "approval_url",
+          "needs_new_approval"
+        ],
+        "title": "AutopayOut",
+        "type": "object"
+      },
       "Bar": {
         "additionalProperties": false,
         "properties": {
@@ -1518,6 +1572,105 @@
           "code"
         ],
         "title": "DeleteAccount",
+        "type": "object"
+      },
+      "DevCompleted": {
+        "properties": {
+          "next_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Url"
+          }
+        },
+        "required": [
+          "next_url"
+        ],
+        "title": "DevCompleted",
+        "type": "object"
+      },
+      "DevGatewayRecord": {
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "link",
+              "mandate",
+              "order"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_amount_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Amount Paise"
+          },
+          "outcomes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "amount_paise",
+          "max_amount_paise",
+          "description",
+          "status",
+          "outcomes"
+        ],
+        "title": "DevGatewayRecord",
+        "type": "object"
+      },
+      "DevOutcome": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "pay",
+              "expire",
+              "approve",
+              "reject",
+              "cancel",
+              "fail"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "DevOutcome",
         "type": "object"
       },
       "DeviceAdded": {
@@ -2832,6 +2985,13 @@
             "title": "Code",
             "type": "string"
           },
+          "features": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Features",
+            "type": "object"
+          },
           "gym_id": {
             "format": "uuid",
             "title": "Gym Id",
@@ -2859,7 +3019,8 @@
           "code",
           "city",
           "status",
-          "roles"
+          "roles",
+          "features"
         ],
         "title": "GymMembership",
         "type": "object"
@@ -4258,13 +4419,6 @@
             ],
             "title": "Email"
           },
-          "features": {
-            "additionalProperties": {
-              "type": "boolean"
-            },
-            "title": "Features",
-            "type": "object"
-          },
           "gyms": {
             "items": {
               "$ref": "#/components/schemas/GymMembership"
@@ -4303,8 +4457,7 @@
           "is_platform_admin",
           "is_exercise_reviewer",
           "consents",
-          "gyms",
-          "features"
+          "gyms"
         ],
         "title": "Me",
         "type": "object"
@@ -5517,6 +5670,24 @@
       },
       "OwnFees": {
         "properties": {
+          "autopay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutopayOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_pay_online": {
+            "title": "Can Pay Online",
+            "type": "boolean"
+          },
+          "can_use_autopay": {
+            "title": "Can Use Autopay",
+            "type": "boolean"
+          },
           "current_period": {
             "anyOf": [
               {
@@ -5553,7 +5724,10 @@
           "status",
           "current_period",
           "next_payment",
-          "payments"
+          "payments",
+          "can_pay_online",
+          "can_use_autopay",
+          "autopay"
         ],
         "title": "OwnFees",
         "type": "object"
@@ -6205,6 +6379,42 @@
           "paid_on"
         ],
         "title": "PaymentIn",
+        "type": "object"
+      },
+      "PaymentLinkOut": {
+        "description": "PAY-6: where to pay. The amount was decided by the server.",
+        "properties": {
+          "amount_paise": {
+            "title": "Amount Paise",
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "amount_paise",
+          "expires_at",
+          "status"
+        ],
+        "title": "PaymentLinkOut",
         "type": "object"
       },
       "PaymentList": {
@@ -10475,6 +10685,102 @@
         ]
       }
     },
+    "/api/v1/dev/gateway/{record_id}": {
+      "get": {
+        "description": "A link, AutoPay approval or debit at the fake gateway, for /dev/pay/{id}.",
+        "operationId": "dev_gateway_record_api_v1_dev_gateway__record_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevGatewayRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dev Gateway Record",
+        "tags": [
+          "development"
+        ]
+      }
+    },
+    "/api/v1/dev/gateway/{record_id}/complete": {
+      "post": {
+        "description": "Act as the member or their bank. The fake's signed webhooks then take the same\nway in as Razorpay's.",
+        "operationId": "dev_gateway_complete_api_v1_dev_gateway__record_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "title": "Record Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevOutcome"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevCompleted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dev Gateway Complete",
+        "tags": [
+          "development"
+        ]
+      }
+    },
     "/api/v1/dev/inbox": {
       "get": {
         "operationId": "dev_inbox_api_v1_dev_inbox_get",
@@ -12004,6 +12310,72 @@
         ]
       }
     },
+    "/api/v1/mandates": {
+      "post": {
+        "description": "PAY-7: the member turns UPI AutoPay on, then approves it in their UPI app.",
+        "operationId": "start_autopay_api_v1_mandates_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutopayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start Autopay",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/mandates/{mandate_id}/cancel": {
+      "post": {
+        "description": "PAY-7: the member turns AutoPay off.",
+        "operationId": "stop_autopay_api_v1_mandates__mandate_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mandate_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Mandate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutopayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Autopay",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "me_api_v1_me_get",
@@ -12194,7 +12566,7 @@
     },
     "/api/v1/me/fees": {
       "get": {
-        "description": "APP-2: the member's plan, days left, next payment, and payments with receipts.",
+        "description": "APP-2: the member's plan, days left, next payment, payments with receipts, and\nwhether they can pay online or use AutoPay here (PAY-6, PAY-7).",
         "operationId": "own_fees_api_v1_me_fees_get",
         "responses": {
           "200": {
@@ -12996,6 +13368,57 @@
         ]
       }
     },
+    "/api/v1/members/{member_id}/autopay": {
+      "get": {
+        "operationId": "member_autopay_api_v1_members__member_id__autopay_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AutopayOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Member Autopay Api V1 Members  Member Id  Autopay Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Member Autopay",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/api/v1/members/{member_id}/calls": {
       "post": {
         "operationId": "record_call_api_v1_members__member_id__calls_post",
@@ -13268,6 +13691,50 @@
         "summary": "Mark Left",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/api/v1/members/{member_id}/payment-links": {
+      "post": {
+        "description": "PAY-6: staff send the member a link to pay by WhatsApp.",
+        "operationId": "send_payment_link_api_v1_members__member_id__payment_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send Payment Link",
+        "tags": [
+          "billing"
         ]
       }
     },
@@ -13618,6 +14085,28 @@
         "summary": "List Messages",
         "tags": [
           "messages"
+        ]
+      }
+    },
+    "/api/v1/payment-links": {
+      "post": {
+        "description": "PAY-6: the member pays what they owe online. The amount is decided here.",
+        "operationId": "create_own_payment_link_api_v1_payment_links_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Own Payment Link",
+        "tags": [
+          "billing"
         ]
       }
     },
@@ -15641,6 +16130,21 @@
         "summary": "Undo Visit",
         "tags": [
           "attendance"
+        ]
+      }
+    },
+    "/api/v1/webhooks/razorpay": {
+      "post": {
+        "description": "B11: signed by Razorpay over the raw body; saved, then processed once by a job.",
+        "operationId": "razorpay_webhook_api_v1_webhooks_razorpay_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Razorpay Webhook",
+        "tags": [
+          "billing"
         ]
       }
     },

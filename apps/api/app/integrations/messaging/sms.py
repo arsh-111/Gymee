@@ -11,13 +11,18 @@ MSG91_URL = "https://control.msg91.com/api/v5/flow/"
 class Msg91Sms:
     channel = "sms"
 
-    def __init__(self, api_key: str, sender_id: str) -> None:
+    def __init__(self, api_key: str, sender_id: str, template_ids: dict[str, str]) -> None:
         self.api_key = api_key
         self.sender_id = sender_id
+        # SMS_TEMPLATE_IDS: the DLT template registered for each message template.
+        self.template_ids = template_ids
 
     def send(self, message: OutgoingMessage) -> SendResult:
+        template_id = self.template_ids.get(message.template)
+        if template_id is None:
+            return SendResult(status="failed", error=f"no DLT template registered for {message.template}")
         payload = {
-            "template_id": message.template,
+            "template_id": template_id,
             "sender": self.sender_id,
             "recipients": [{"mobiles": message.to_mobile.lstrip("+"), **message.params}],
         }

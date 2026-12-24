@@ -20,7 +20,55 @@ import { openReceipt } from "./open-receipt";
 
 type Payment = components["schemas"]["PaymentOut"];
 
-/** A member's gym fee payments and the "Record payment" action (PAY-1 to PAY-4, PAY-8). */
+/** PAY-6: staff send the member a WhatsApp link to pay what they owe online. */
+function SendPaymentLink({
+  memberId,
+  onSent,
+}: {
+  memberId: string;
+  onSent: (message: string) => void;
+}) {
+  const { isBusy, error, run } = useFormAction();
+  async function send() {
+    const link = await run(async () =>
+      unwrap(
+        await api.POST("/api/v1/members/{member_id}/payment-links", {
+          params: { path: { member_id: memberId } },
+        }),
+      ),
+    );
+    if (link) onSent(t("billing.link_sent", { amount: formatRupees(link.amount_paise) }));
+  }
+  return (
+    <>
+      <Button disabled={isBusy} onClick={() => void send()}>
+        {t("billing.send_link")}
+      </Button>
+      <FormError error={error} />
+    </>
+  );
+}
+
+/** PAY-7: whether the member's UPI AutoPay will pay their renewals. */
+function AutopayLine({ memberId }: { memberId: string }) {
+  const autopay = useApi(
+    async () =>
+      unwrap(
+        await api.GET("/api/v1/members/{member_id}/autopay", {
+          params: { path: { member_id: memberId } },
+        }),
+      ),
+    [memberId],
+  );
+  useMemberChanged(memberId, autopay.reload);
+  const view = autopay.data;
+  if (!view || !["active", "pending", "paused"].includes(view.status)) return null;
+  const key = view.needs_new_approval ? "autopay.staff_new_fee" : `autopay.staff_${view.status}`;
+  return <p className="muted small">{t(key, { amount: formatRupees(view.amount_paise) })}</p>;
+}
+
+/** A member's gym fee payments and the "Record payment" action (PAY-1 to PAY-4, PAY-8),
+ * with online links and the AutoPay state where the gym takes them (PAY-6, PAY-7). */
 export function MemberBilling({ memberId }: { memberId: string }) {
   const { activeGym } = useSession();
   const isOwner = activeGym?.roles.includes("owner") ?? false;
@@ -48,10 +96,16 @@ export function MemberBilling({ memberId }: { memberId: string }) {
     <Card aria-labelledby="payments-title">
       <div className="spread">
         <h2 id="payments-title">{t("billing.payments")}</h2>
-        <Button variant="primary" onClick={() => setIsRecording(true)}>
-          {t("billing.record")}
-        </Button>
+        <div className="row">
+          {activeGym?.features.online_payments && (
+            <SendPaymentLink memberId={memberId} onSent={setNotice} />
+          )}
+          <Button variant="primary" onClick={() => setIsRecording(true)}>
+            {t("billing.record")}
+          </Button>
+        </div>
       </div>
+      {activeGym?.features.autopay && <AutopayLine memberId={memberId} />}
       {notice && <Banner tone="ok">{notice}</Banner>}
       <StateView
         loadable={payments}

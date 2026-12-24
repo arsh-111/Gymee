@@ -1,20 +1,22 @@
 """Outgoing messages with a record each (MSG-5), sent once per dedupe key (rule 4)."""
 
+import json
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Any, Literal
+from datetime import datetime, timedelta
+from typing import Any, Literal, cast
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.clock import clock
+from app.core.crypto import decrypt, encrypt
 from app.core.db import scoped_session
 from app.core.ids import new_id
 from app.core.monitoring import alert
 from app.core.settings import get_settings
-from app.integrations.messaging import OutgoingMessage, get_whatsapp
+from app.integrations.messaging import MessagingProvider, OutgoingMessage, get_sms, get_whatsapp
 from app.integrations.messaging.templates import PAYMENT_TEMPLATES
 from app.modules.messages import rules
 from app.modules.messages.models import Message
@@ -39,7 +41,10 @@ def sending_hours_open(timezone: str) -> bool:
     return rules.next_send_time(now, timezone, settings.MESSAGE_SEND_FROM_HOUR, settings.MESSAGE_SEND_UNTIL_HOUR) == now
 
 
-def _claim(gym_id: UUID, delivery: Delivery) -> UUID | None:
+Channel = Literal["whatsapp", "sms"]
+
+
+def _claim(gym_id: UUID, delivery: Delivery, channel: Channel) -> UUID | None:
     """Take the right to send this message, in its own committed transaction, so a crash
     after sending can never send it twice. Returns None if it was sent already or has
     failed too often. A crash between claim and send leaves it queued, unsent: for
@@ -57,6 +62,8 @@ def _claim(gym_id: UUID, delivery: Delivery) -> UUID | None:
                 template=delivery.message.template,
                 purpose=delivery.purpose,
                 dedupe_key=delivery.dedupe_key,
+                channel=channel,
+                fallback_params=_fallback_params(delivery, channel),
             )
             .on_conflict_do_nothing(index_elements=["gym_id", "dedupe_key"])
         )
@@ -72,13 +79,21 @@ def _claim(gym_id: UUID, delivery: Delivery) -> UUID | None:
         return row.id
 
 
-def deliver(gym_id: UUID, delivery: Delivery) -> str:
+def _fallback_params(delivery: Delivery, channel: Channel) -> str | None:
+    """MSG-6: the details an SMS copy needs, encrypted, kept only while it may be needed."""
+    if channel != "whatsapp" or not get_settings().FEATURE_SMS_FALLBACK:
+        return None
+    return encrypt(json.dumps(delivery.message.params))
+
+
+def deliver(gym_id: UUID, delivery: Delivery, *, channel: Channel = "whatsapp") -> str:
     """Send one message once and record the result. Returns the message status, or
     "duplicate" when it was already sent. Never raises for a provider refusal."""
-    message_id = _claim(gym_id, delivery)
+    message_id = _claim(gym_id, delivery, channel)
     if message_id is None:
         return "duplicate"
-    result = get_whatsapp().send(delivery.message)
+    provider: MessagingProvider = get_sms() if channel == "sms" else get_whatsapp()
+    result = provider.send(delivery.message)
     now = clock.now()
     with scoped_session(gym_id=gym_id) as session:
         row = session.get(Message, message_id)
@@ -97,6 +112,49 @@ def deliver(gym_id: UUID, delivery: Delivery) -> str:
             row.sent_at = now
             row.delivered_at = now if result.status == "delivered" else None
     return result.status
+
+
+def send_sms_fallbacks(gym_id: UUID) -> int:
+    """MSG-6: a WhatsApp message that failed, at sending or in a later delivery report,
+    goes once more by SMS. The job runs every minute, so the copy keeps the original's
+    sending hours. Details are cleared once delivered, copied, or SMS_FALLBACK_HOURS old.
+    Returns how many copies were sent."""
+    cutoff = clock.now() - timedelta(hours=get_settings().SMS_FALLBACK_HOURS)
+    with scoped_session(gym_id=gym_id) as session:
+        session.execute(
+            update(Message)
+            .where(
+                Message.gym_id == gym_id,
+                Message.fallback_params.is_not(None),
+                or_(Message.status.in_(("delivered", "read")), Message.created_at < cutoff),
+            )
+            .values(fallback_params=None)
+        )
+        failed = session.scalars(
+            select(Message.id).where(
+                Message.gym_id == gym_id, Message.fallback_params.is_not(None), Message.status == "failed"
+            )
+        ).all()
+    return sum(_send_sms_copy(gym_id, message_id) for message_id in failed)
+
+
+def _send_sms_copy(gym_id: UUID, message_id: UUID) -> bool:
+    with scoped_session(gym_id=gym_id) as session:
+        original = session.get(Message, message_id, with_for_update=True)
+        if original is None or original.fallback_params is None or original.status != "failed":
+            return False
+        params = json.loads(decrypt(original.fallback_params) or "{}")
+        original.fallback_params = None
+        # The SMS goes instead: WhatsApp is not tried again for this message.
+        original.attempts = MAX_ATTEMPTS
+        delivery = Delivery(
+            member_id=original.member_id,
+            message=OutgoingMessage(original.to_mobile, original.template, params),
+            # The table's check constraint holds purpose to the Purpose values.
+            purpose=cast(Purpose, original.purpose),
+            dedupe_key=f"sms:{original.id}",
+        )
+    return deliver(gym_id, delivery, channel="sms") not in ("duplicate", "failed")
 
 
 def record_delivery_report(

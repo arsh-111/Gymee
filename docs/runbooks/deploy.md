@@ -15,6 +15,8 @@ There are three services, built from two images:
 - Database connections: each API or worker process keeps up to 20 (a pool of 10, plus 10 more when busy). Keep processes × 20 under the database's connection limit, or put PgBouncer in front of the database.
 - Run more than one worker only if needed. Jobs are taken with `SKIP LOCKED`, so two workers never run the same job.
 - The API must be reachable only through the web app or the reverse proxy. It trusts `X-Forwarded-For` from private addresses only.
+- **Online payments and AutoPay** (`FEATURE_ONLINE_PAYMENTS`, `FEATURE_AUTOPAY`): set `PAYMENTS_PROVIDER=razorpay`, the gym's own `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, and `PAYMENTS_GYM_ID` (that gym's id). Online payments are offered only at that gym, so money always goes to the gym that earned it; each further gym needs its own account first. In the Razorpay dashboard, add a webhook to `https://<web host>/api/v1/webhooks/razorpay` (the web app passes `/api` through to the API unchanged) for the events `payment_link.paid`, `payment_link.expired`, `payment_link.cancelled`, `payment.authorized`, `payment.captured`, `payment.failed`, `token.confirmed`, `token.rejected`, `token.paused` and `token.cancelled`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`.
+- **SMS fallback** (`FEATURE_SMS_FALLBACK`): set `SMS_PROVIDER=msg91`, `SMS_API_KEY`, `SMS_SENDER_ID` and `SMS_TEMPLATE_IDS` (the DLT template id for each message template, as JSON). A template without an id is not sent by SMS.
 
 ## Steps
 

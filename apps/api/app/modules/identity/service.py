@@ -31,7 +31,7 @@ from app.core.security import (
     verify_password,
 )
 from app.core.settings import get_settings
-from app.integrations.messaging import OutgoingMessage, get_whatsapp
+from app.integrations.messaging import OutgoingMessage, get_sms, get_whatsapp
 
 # Re-exported: other modules register their part of the data download and deletion here.
 from app.modules.identity import privacy as privacy
@@ -127,9 +127,12 @@ def send_code_job(payload: dict[str, Any]) -> None:
     mobile, code = decrypt(payload["to"]), decrypt(payload["code"])
     if mobile is None or code is None:
         raise ValueError("queued code could not be decrypted")
-    result = get_whatsapp().send(
-        OutgoingMessage(mobile, "login_code", {"code": code, "app_name": get_settings().APP_NAME})
-    )
+    message = OutgoingMessage(mobile, "login_code", {"code": code, "app_name": get_settings().APP_NAME})
+    result = get_whatsapp().send(message)
+    if result.status == "failed" and get_settings().FEATURE_SMS_FALLBACK:
+        # MSG-6: at once, as the code lasts 5 minutes. A failure WhatsApp reports later
+        # gets no SMS (the code is not kept); the person asks for a new code.
+        result = get_sms().send(message)
     if result.status == "failed":
         raise RuntimeError(f"code not sent: {result.error}")
 

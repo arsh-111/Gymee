@@ -13,6 +13,7 @@ os.environ.setdefault(
     "postgresql+psycopg://gymee_owner:gymee_owner@localhost:5433/gymee_test",
 )
 os.environ.setdefault("DEV_INBOX_PATH", "/tmp/test-inbox.jsonl")
+os.environ.setdefault("DEV_GATEWAY_PATH", "/tmp/test-gateway.jsonl")
 os.environ.setdefault("STORAGE_LOCAL_DIR", "/tmp/test-storage")
 
 from collections.abc import Iterator
@@ -54,7 +55,7 @@ def empty_tables(migrated_database: None) -> Iterator[None]:
         if tables:
             conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
     engine.dispose()
-    inbox = Path(get_settings().DEV_INBOX_PATH)
-    inbox.unlink(missing_ok=True)
+    Path(get_settings().DEV_INBOX_PATH).unlink(missing_ok=True)
+    Path(get_settings().DEV_GATEWAY_PATH).unlink(missing_ok=True)
     yield
     clock.unfreeze()

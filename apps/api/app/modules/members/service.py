@@ -667,16 +667,17 @@ def current_period_view(session: Session, member_id: UUID) -> PeriodView | None:
     return _view(period) if period else None
 
 
-def suggest_renewal_start(session: Session, gym_id: UUID, member_id: UUID) -> date:
+def suggest_renewal_start(session: Session, gym_id: UUID, member_id: UUID, *, paid_on: date | None = None) -> date:
     """B1: early payment continues from the end date; after expiry, from the old end date
-    if they kept visiting, otherwise from today."""
+    if they kept visiting, otherwise from the payment date (today unless given: a gateway
+    payment confirmed late counts from when it was paid)."""
     member = get_member(session, gym_id, member_id)
-    today = gym_facts(session, gym_id).today
+    day = paid_on or gym_facts(session, gym_id).today
     period = current_period(session, member_id)
     if period is None:
-        return today
+        return day
     visited_after = member.last_visit_on is not None and member.last_visit_on > period.ends_on
-    return rules.renewal_start(today, period.ends_on, visited_after)
+    return rules.renewal_start(day, period.ends_on, visited_after)
 
 
 def start_renewal(

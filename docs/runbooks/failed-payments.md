@@ -2,7 +2,7 @@
 
 For the gym owner and whoever supports them. Payments are never edited or deleted. A mistake is put right by voiding or refunding, and both keep the original payment with a reason and the name of the person who did it. Only the owner can void or refund.
 
-This page covers payments taken at the desk (Release 1). Online payment links and AutoPay are added in phase 12.
+This page covers payments taken at the desk and, where the gym takes them, online payment links and UPI AutoPay. Online money counts only when the gateway's signed message arrives, never because a member says they paid.
 
 ## Entered for the wrong member, or with the wrong amount
 
@@ -41,3 +41,19 @@ Choose **Refund** on the payment, enter the amount (part or all), how it was ret
 2. The owner opens **Payments**, chooses the day and compares by method (cash, UPI, card, bank transfer). Voided payments are listed but not counted.
 3. For an accountant, **Download spreadsheet** gives any date range of up to a year.
 4. A missing payment is recorded with the day it was paid, which cannot be in the future. A payment entered twice is voided.
+
+## Online payments and AutoPay
+
+Online payments show as **Online** in the payment list. "Recorded by" says **Payment link** or **UPI AutoPay**, and the reference is the gateway's payment id (`pay_...`), which you can search for in the Razorpay dashboard.
+
+| What happened | What to do |
+| --- | --- |
+| The member paid by link, but the app still shows the fee as owed | Wait a minute and look again: the payment counts once the gateway's message is processed. The daily comparison also finds any payment whose message was lost and records it. If it is still missing the next day, find the `pay_...` id in the Razorpay dashboard and tell support. Do not record it again by hand: the comparison would then flag a duplicate. |
+| The member paid by link and also in cash | The second payment is flagged for the owner. Refund one of them: refund cash in cash, or refund the online one in the Razorpay dashboard and then record the refund on the payment in the app with the same amount. |
+| An AutoPay debit failed | Normal (Part A). The member gets a WhatsApp payment link at once, and the usual reminders start again. Nothing to do unless they ask. |
+| The member paid cash while AutoPay was on | If the debit had not been asked for yet, it is skipped. If the bank already had it, the debit is flagged as already renewed: refund it in the Razorpay dashboard and record the refund in the app. |
+| The fee changed and AutoPay stopped | AutoPay never takes a new amount without the member's approval. The member's Fees page asks them to approve the new amount; until they do, they get the usual reminders. |
+| A member wants AutoPay stopped | They turn it off on their Fees page, or cancel it in their UPI app; leaving the gym also stops it. Staff cannot turn it off for them. |
+| The alert `gateway payments for gym … are not in our records` | The gateway holds a payment this system does not know: someone used the Razorpay dashboard directly, or a link was made outside the app. Find the `pay_...` id in the alert, then record it at the desk with that id as the reference, or refund it. |
+
+Razorpay takes a ₹1 approval payment when a member approves AutoPay. It is not a fee payment and is not recorded in the app. Check with Razorpay whether it is refunded automatically; if not, refund it from the dashboard.

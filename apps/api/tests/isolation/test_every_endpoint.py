@@ -8,14 +8,15 @@ which must answer 404 (B5), in the module's own tests and in `cross_gym_resource
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
-from uuid import uuid4
+from datetime import UTC, date, datetime
+from uuid import UUID, uuid4
 
 import pytest
 
 from app.core.db import scoped_session
 from app.core.ids import new_id
 from app.main import app
+from app.modules.billing.models import Mandate
 from app.modules.trainers.models import Trainer
 from tests.factories import add_member, add_role, client, finish_setup, load_library, make_gym, make_user, next_mobile
 from tests.integration.test_attendance import member_account
@@ -39,6 +40,8 @@ Access = str | tuple[str, ...]
 ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/api/v1/health"): PUBLIC,
     ("GET", "/api/v1/dev/inbox"): PUBLIC,
+    ("GET", "/api/v1/dev/gateway/{record_id}"): PUBLIC,
+    ("POST", "/api/v1/dev/gateway/{record_id}/complete"): PUBLIC,
     ("POST", "/api/v1/auth/otp/request"): PUBLIC,
     ("POST", "/api/v1/auth/otp/verify"): PUBLIC,
     ("POST", "/api/v1/auth/login"): PUBLIC,
@@ -111,6 +114,11 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/api/v1/dashboard/busy-times"): ("owner",),
     ("GET", "/api/v1/analytics"): ("owner",),
     ("GET", "/api/v1/me/fees"): ("member",),
+    ("POST", "/api/v1/payment-links"): ("member",),
+    ("POST", "/api/v1/members/{member_id}/payment-links"): STAFF,
+    ("GET", "/api/v1/members/{member_id}/autopay"): STAFF,
+    ("POST", "/api/v1/mandates"): ("member",),
+    ("POST", "/api/v1/mandates/{mandate_id}/cancel"): ("member",),
     ("GET", "/api/v1/gym/devices"): ("owner",),
     ("POST", "/api/v1/gym/devices"): ("owner",),
     ("POST", "/api/v1/gym/devices/{device_id}/cancel"): ("owner",),
@@ -124,6 +132,7 @@ ACCESS: dict[tuple[str, str], Access] = {
     # Signed by Meta with the app secret; reports name provider ids, never a gym.
     ("GET", "/api/v1/webhooks/whatsapp"): WEBHOOK,
     ("POST", "/api/v1/webhooks/whatsapp"): WEBHOOK,
+    ("POST", "/api/v1/webhooks/razorpay"): WEBHOOK,
     # Signed link, checked by signature; a link names one gym's file and expires.
     ("GET", "/api/v1/files/{key}"): PUBLIC,
     # Joining (USR-3 to USR-8): a person without a gym uses these. Another person's
@@ -327,6 +336,41 @@ def _member_of_gym_a(world: World) -> tuple[str, str]:
     finish_setup(world.gym_a)  # type: ignore[arg-type]
     member = add_member(world.gym_a)  # type: ignore[arg-type]
     return "GET", f"/api/v1/members/{member['id']}"
+
+
+def _payment_link_for_member_of_gym_a(world: World) -> tuple[str, str]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    return "POST", f"/api/v1/members/{add_member(world.gym_a)['id']}/payment-links"  # type: ignore[arg-type]
+
+
+def _autopay_of_member_of_gym_a(world: World) -> tuple[str, str]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    return "GET", f"/api/v1/members/{add_member(world.gym_a)['id']}/autopay"  # type: ignore[arg-type]
+
+
+def _mandate_of_gym_a(world: World) -> tuple[str, str]:
+    finish_setup(world.gym_a)  # type: ignore[arg-type]
+    member = add_member(world.gym_a)  # type: ignore[arg-type]
+    gym_id = world.gym_a.gym_id  # type: ignore[attr-defined]
+    mandate_id = uuid4()
+    with scoped_session(gym_id=gym_id) as session:
+        session.add(
+            Mandate(
+                id=mandate_id,
+                gym_id=gym_id,
+                member_id=UUID(str(member["id"])),
+                amount_paise=250_000,
+                status="active",
+                approval_url="https://example.invalid",
+                provider_request_id="inv_test",
+                approval_expires_at=datetime.now(UTC),
+                created_by=world.gym_a.owner_id,  # type: ignore[attr-defined]
+            )
+        )
+    return "POST", f"/api/v1/mandates/{mandate_id}/cancel"
+
+
+cross_gym_resources += [_payment_link_for_member_of_gym_a, _autopay_of_member_of_gym_a, _mandate_of_gym_a]
 
 
 def _plan_of_gym_a(world: World) -> tuple[str, str]:

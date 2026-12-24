@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import type { components } from "@gymee/api-client";
 import { api, unwrap } from "@/lib/api";
 import { formatDate } from "@/lib/dates";
@@ -12,6 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FormError, StateView } from "@/components/ui/state-view";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useFormAction } from "@/features/auth/use-form-action";
+import { AutopayCard, ConfirmingBanner, PayOnlineButton } from "./online-payment";
 import { openReceipt } from "./open-receipt";
 
 type OwnFees = components["schemas"]["OwnFees"];
@@ -99,13 +101,15 @@ function PaymentRow({ payment }: { payment: OwnPayment }) {
 }
 
 /** `/fees` (APP-2): plan, status, days left, what is owed next, and every payment with
- * its receipt. Paying online comes with Razorpay (PAY-6, phase 12); until then the member
- * pays at the front desk. */
+ * its receipt. Where the gym takes them, paying online (PAY-6) and UPI AutoPay (PAY-7). */
 export function OwnFeesScreen() {
   const fees = useOwnFees();
+  // The gateway sends the member back here; the payment counts once the bank confirms.
+  const isBackFromGateway = useSearchParams().has("paid");
   return (
     <>
       <PageHeader title={t("fees.title")} />
+      {isBackFromGateway && <ConfirmingBanner onCheck={fees.reload} />}
       <StateView loadable={fees}>
         {(data) => (
           <div className="stack">
@@ -132,9 +136,17 @@ export function OwnFeesScreen() {
                   <span className="muted">· {data.next_payment.plan_name}</span>
                 </p>
                 <p className="muted small">{t(`billing.kind_${data.next_payment.kind}`)}</p>
-                <p className="small">{t("fees.pay_at_desk")}</p>
+                {data.can_pay_online ? (
+                  <>
+                    <PayOnlineButton amountPaise={data.next_payment.amount_paise} />
+                    <p className="muted small">{t("fees.or_at_desk")}</p>
+                  </>
+                ) : (
+                  <p className="small">{t("fees.pay_at_desk")}</p>
+                )}
               </Card>
             )}
+            {data.can_use_autopay && <AutopayCard autopay={data.autopay} onChanged={fees.reload} />}
             <Card className="stack">
               <h2>{t("fees.payments")}</h2>
               {data.payments.length === 0 ? (

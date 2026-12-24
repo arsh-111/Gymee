@@ -23,7 +23,7 @@ def get_sms() -> MessagingProvider:
     if settings.SMS_PROVIDER == "msg91":
         from app.integrations.messaging.sms import Msg91Sms
 
-        return Msg91Sms(settings.SMS_API_KEY, settings.SMS_SENDER_ID)
+        return Msg91Sms(settings.SMS_API_KEY, settings.SMS_SENDER_ID, settings.SMS_TEMPLATE_IDS)
     return FakeMessaging(settings.DEV_INBOX_PATH, channel="sms")
 
 

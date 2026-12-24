@@ -5,6 +5,7 @@ sends the receipt are saved in one transaction (B3), so a crash never loses a re
 Other modules import only this file from billing.
 """
 
+import hashlib
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -14,6 +15,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.clock import clock
+from app.core.crypto import encrypt
 from app.core.db import scoped_session
 from app.core.errors import AppError, conflict, not_found
 from app.core.ids import new_id
@@ -21,10 +23,12 @@ from app.core.money import format_rupees
 from app.core.outbox import enqueue
 from app.core.settings import get_settings
 from app.integrations.messaging.base import OutgoingMessage
+from app.integrations.payments import events as gateway_events
+from app.integrations.payments import webhook_secret
 from app.integrations.storage import get_storage
 from app.modules.audit import service as audit
 from app.modules.billing import documents, rules
-from app.modules.billing.models import Invoice, InvoiceFile, Payment, PaymentAdjustment
+from app.modules.billing.models import Invoice, InvoiceFile, Mandate, MandateDebit, Payment, PaymentAdjustment
 from app.modules.gyms import service as gyms
 from app.modules.members import service as members
 from app.modules.messages import service as messages
@@ -51,7 +55,8 @@ class PaymentRequest:
 
 @dataclass(frozen=True)
 class Actor:
-    user_id: UUID
+    # None for the system: a payment confirmed by the gateway (PAY-6, PAY-7).
+    user_id: UUID | None
     name: str
     is_owner: bool
 
@@ -248,6 +253,56 @@ def payment_quote(session: Session, gym_id: UUID, member_id: UUID, plan_id: UUID
     }
 
 
+def payment_quote_or_none(session: Session, gym_id: UUID, member_id: UUID) -> dict[str, Any] | None:
+    """payment_quote on the member's own plan, or None when there is no plan with a fee."""
+    try:
+        return payment_quote(session, gym_id, member_id, None)
+    except AppError:
+        return None
+
+
+def renewal_fee(session: Session, gym_id: UUID, member_id: UUID) -> int | None:
+    """Today's fee for the member's current plan: what AutoPay would take (PAY-7)."""
+    period = members.current_period_view(session, member_id)
+    if period is None:
+        return None
+    try:
+        return plans.choosable_plan(session, gym_id, period.plan_id).price_paise
+    except AppError:
+        return None
+
+
+def autopay_due_date(session: Session, gym_id: UUID, mandate: Mandate, timezone: str) -> date | None:
+    """The due date this active mandate will pay, or None. AutoPay pays a renewal at the
+    approved fee that falls due after it was turned on; never a first payment or balance,
+    a renewal already paid, or a new fee the member has not approved (Part A)."""
+    quote = payment_quote_or_none(session, gym_id, mandate.member_id)
+    period = members.current_period_view(session, mandate.member_id)
+    if quote is None or period is None or quote["kind"] != "renewal" or quote["amount_paise"] != mandate.amount_paise:
+        return None
+    activated_on = clock.local_date(mandate.activated_at or mandate.created_at, timezone)
+    return period.ends_on if period.ends_on >= activated_on else None
+
+
+def covered_by_autopay(session: Session, gym_id: UUID) -> set[UUID]:
+    """Members whose next renewal AutoPay is expected to pay. Reminders leave them out
+    until a debit fails (Part A: a failed debit moves the member to the usual reminders)."""
+    timezone = members.gym_facts(session, gym_id).timezone
+    covered = set()
+    for mandate in session.scalars(select(Mandate).where(Mandate.gym_id == gym_id, Mandate.status == "active")):
+        due_on = autopay_due_date(session, gym_id, mandate, timezone)
+        if due_on is None:
+            continue
+        failed = session.scalars(
+            select(MandateDebit.id).where(
+                MandateDebit.mandate_id == mandate.id, MandateDebit.due_on == due_on, MandateDebit.status == "failed"
+            )
+        ).first()
+        if failed is None:
+            covered.add(mandate.member_id)
+    return covered
+
+
 def amounts_owed(session: Session, gym_id: UUID, people: list[members.MemberSnapshot]) -> dict[UUID, int]:
     """What each member owes next, as payment_quote works it out, in two queries however
     many members: the first payment, a balance, or the renewal at today's fee (0 when the
@@ -296,8 +351,9 @@ def _quote(kind: str, period: members.PeriodView, owed: int, starts_on: date, en
 # --- Recording ------------------------------------------------------------------
 
 
-def _check_request(session: Session, gym_id: UUID, request: PaymentRequest, today: date) -> None:
-    if request.method not in METHODS:
+def _check_request(session: Session, gym_id: UUID, request: PaymentRequest, today: date, *, is_online: bool) -> None:
+    # "online" is the gateway's alone: staff record what they took in hand.
+    if request.method not in (("online",) if is_online else METHODS):
         raise AppError("invalid_method", "Choose cash, UPI, card or bank transfer.", 422, "method")
     if request.amount_paise <= 0:
         raise AppError("invalid_amount", "Enter an amount above zero.", 422, "amount_paise")
@@ -337,10 +393,13 @@ def _target_period(
     ), None
 
 
-def record_payment(session: Session, *, gym_id: UUID, actor: Actor, request: PaymentRequest) -> Payment:
-    """PAY-1 to PAY-4. Repeating a call with the same idempotency key returns the first
-    payment and changes nothing (rule 4). Raises 409 for a reused reference or a removed
-    member, 422 for invalid input or a part payment without a due date."""
+def record_payment(
+    session: Session, *, gym_id: UUID, actor: Actor, request: PaymentRequest, is_online: bool = False
+) -> Payment:
+    """PAY-1 to PAY-4, and money the gateway confirmed (is_online, PAY-6 and PAY-7).
+    Repeating a call with the same idempotency key returns the first payment and changes
+    nothing (rule 4). Raises 409 for a reused reference or a removed member, 422 for
+    invalid input or a part payment without a due date."""
     existing = session.scalars(
         select(Payment).where(Payment.gym_id == gym_id, Payment.idempotency_key == request.idempotency_key)
     ).first()
@@ -350,7 +409,7 @@ def record_payment(session: Session, *, gym_id: UUID, actor: Actor, request: Pay
     if member.is_removed:
         raise conflict("member_removed", "Restore this member before taking a payment.")
     today = members.gym_facts(session, gym_id).today
-    _check_request(session, gym_id, request, today)
+    _check_request(session, gym_id, request, today, is_online=is_online)
     period, flag = _target_period(session, gym_id, request, today)
     allocation = None
     if period is not None:
@@ -703,6 +762,15 @@ def _is_due(quote: dict[str, Any] | None, status: str) -> bool:
     return quote["kind"] != "renewal" or status in ("due_soon", "expired", "inactive")
 
 
+def amount_due_now(session: Session, gym_id: UUID, member_id: UUID) -> int:
+    """What the member owes now, as their fees page shows it (APP-2), or 0: a payment link
+    asks for this and nothing else (PAY-6)."""
+    member = members.get_member(session, gym_id, member_id)
+    quote = payment_quote_or_none(session, gym_id, member_id)
+    status = members.status_of(session, member, members.gym_facts(session, gym_id))
+    return int(quote["amount_paise"]) if quote is not None and _is_due(quote, status) else 0
+
+
 def own_fees(session: Session, gym_id: UUID, user_id: UUID) -> dict[str, Any]:
     """APP-2: the member's plan, status, days left, what they owe next and their payments
     with receipts. Never internal notes, flags or who recorded a void."""
@@ -710,10 +778,8 @@ def own_fees(session: Session, gym_id: UUID, user_id: UUID) -> dict[str, Any]:
     if member is None:
         raise not_found("member")
     detail = members.member_detail(session, gym_id, member.id)
-    try:
-        quote: dict[str, Any] | None = payment_quote(session, gym_id, member.id, None)
-    except AppError:
-        quote = None  # No plan with a fee to renew on; the front desk sorts it out.
+    # None: no plan with a fee to renew on; the front desk sorts it out.
+    quote = payment_quote_or_none(session, gym_id, member.id)
     payments = [
         {
             "id": p["id"],
@@ -733,3 +799,24 @@ def own_fees(session: Session, gym_id: UUID, user_id: UUID) -> dict[str, Any]:
         "next_payment": quote if _is_due(quote, detail["status"]) else None,
         "payments": payments,
     }
+
+
+# --- Gateway webhooks (B11) ----------------------------------------------------------
+
+
+def receive_webhook(body: bytes, signature: str, event_id: str | None) -> None:
+    """Accept only a signed body, save it before anything else, and process it once,
+    in a job keyed by the gateway's event id (B11, NFR-5). Raises 403 when unsigned."""
+    if not gateway_events.is_signed(body, signature, webhook_secret()):
+        raise AppError("forbidden", "Bad signature.", 403)
+    key = event_id or hashlib.sha256(body).hexdigest()
+    # Worker scope: a job with no gym can be de-duplicated only there (see outbox.py).
+    with scoped_session(scope="worker") as session:
+        enqueue(
+            session,
+            "billing.process_gateway_event",
+            # Encrypted: the body holds the member's name and number.
+            {"body": encrypt(body.decode())},
+            gym_id=None,
+            dedupe_key=f"gateway:{key}",
+        )

@@ -53,6 +53,8 @@ class GymMembership(BaseModel):
     city: str
     status: str
     roles: list[str]
+    # Release 2 switches at this gym (B12).
+    features: dict[str, bool]
 
 
 class Me(BaseModel):
@@ -65,7 +67,6 @@ class Me(BaseModel):
     is_exercise_reviewer: bool
     consents: list[str]
     gyms: list[GymMembership]
-    features: dict[str, bool]
 
 
 class DeleteAccount(BaseModel):

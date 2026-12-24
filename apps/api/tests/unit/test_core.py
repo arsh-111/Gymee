@@ -40,3 +40,21 @@ def test_production_refuses_sample_secrets() -> None:
             S3_ACCESS_KEY="real",
             S3_SECRET_KEY="real",
         )
+
+
+def test_production_refuses_online_payments_without_every_gateway_key() -> None:
+    real = {
+        "APP_ENV": "production",
+        "SESSION_SECRET": "s" * 40,
+        "FIELD_ENCRYPTION_KEY": "f" * 40,
+        "STORAGE_PROVIDER": "s3",
+        "S3_ACCESS_KEY": "real-access",
+        "S3_SECRET_KEY": "real-secret",
+        "MESSAGING_PROVIDER": "whatsapp",
+        "PAYMENTS_PROVIDER": "razorpay",
+        "FEATURE_ONLINE_PAYMENTS": True,
+    }
+    with pytest.raises(ValueError, match="RAZORPAY_WEBHOOK_SECRET, PAYMENTS_GYM_ID"):
+        Settings(**real, RAZORPAY_KEY_ID="rzp_live_x", RAZORPAY_KEY_SECRET="k")  # type: ignore[arg-type]
+    keys = {"RAZORPAY_KEY_ID": "rzp_live_x", "RAZORPAY_KEY_SECRET": "k", "RAZORPAY_WEBHOOK_SECRET": "w"}
+    assert Settings(**real, **keys, PAYMENTS_GYM_ID="g").PAYMENTS_GYM_ID == "g"  # type: ignore[arg-type]

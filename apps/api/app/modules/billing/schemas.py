@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Method = Literal["cash", "upi", "card", "bank_transfer"]
 
@@ -95,8 +95,34 @@ class OwnPayment(BaseModel):
     invoice_id: UUID | None
 
 
+class PaymentLinkOut(BaseModel):
+    """PAY-6: where to pay. The amount was decided by the server."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    url: str
+    amount_paise: int
+    expires_at: datetime
+    status: str
+
+
+class AutopayOut(BaseModel):
+    """PAY-7: the member's latest AutoPay. approval_url while it waits for approval."""
+
+    id: UUID
+    status: str
+    amount_paise: int
+    fee_paise: int | None
+    approval_url: str | None
+    needs_new_approval: bool
+
+
 class OwnFees(BaseModel):
     status: str
     current_period: OwnPeriod | None
     next_payment: PaymentQuote | None
     payments: list[OwnPayment]
+    can_pay_online: bool
+    can_use_autopay: bool
+    autopay: AutopayOut | None
