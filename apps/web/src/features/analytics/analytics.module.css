@@ -29,7 +29,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--space-3);
-  align-items: start;
+  align-items: stretch;
 }
 
 .pairs {
@@ -51,7 +51,10 @@
 }
 
 /* Horizontal bars: thin marks in one hue, rounded data ends, numbers in text ink. */
-.bars {
+/* Horizontal bars: name and number on one line, a thin bar in one hue under them,
+   so long names never squeeze the bar. Rounded data end, numbers in text ink. */
+.bars,
+.barsRanked {
   display: grid;
   gap: var(--space-3);
   margin: 0;
@@ -61,30 +64,53 @@
 
 .bars li {
   display: grid;
-  grid-template-columns: minmax(5rem, 9rem) 1fr auto;
-  align-items: center;
-  gap: var(--space-2);
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.barsRanked li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.barRank {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .barName {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .barTrack {
-  height: 12px;
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.barsRanked .barTrack {
+  grid-column: 2 / -1;
 }
 
 .barFill {
   display: block;
   height: 100%;
   min-width: 4px;
-  border-radius: 0 4px 4px 0;
+  border-radius: 4px;
   background: var(--primary);
 }
 
 .barValue {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Monthly columns, anchored to the baseline, with a 2px gap between them. */
@@ -160,27 +186,4 @@
 
 .table th:first-child {
   text-align: left;
-}
-
-.top {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding-left: var(--space-5);
-}
-
-.top li {
-  padding: var(--space-1) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.topRow {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.topValue {
-  font-weight: 700;
-  white-space: nowrap;
 }

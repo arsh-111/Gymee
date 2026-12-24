@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { api, unwrap } from "@/lib/api";
 import { formatDate, formatDuration, todayIso } from "@/lib/dates";
@@ -99,28 +99,36 @@ function RightNow({ data }: { data: Analytics }) {
   );
 }
 
-/** Horizontal bars in one hue for parts of a whole; the numbers are text beside them. */
-function Bars({
-  label,
-  rows,
-}: {
-  label: string;
-  rows: { key: string; name: string; value: number; text: string }[];
-}) {
-  const max = Math.max(1, ...rows.map((r) => r.value));
+type BarRow = { key: string; name: ReactNode; value: number; text: string; rank?: number };
+
+/**
+ * Horizontal bars in one hue; the numbers are text beside them. Bars are measured
+ * against `of` (the whole, for parts of a whole) or else against the largest row.
+ */
+function Bars({ label, rows, of }: { label: string; rows: BarRow[]; of?: number }) {
+  const scale = Math.max(1, of ?? Math.max(...rows.map((r) => r.value)));
+  const isRanked = rows.some((r) => r.rank !== undefined);
   return (
-    <ul className={styles.bars} aria-label={label}>
+    <ul className={isRanked ? styles.barsRanked : styles.bars} aria-label={label}>
       {rows.map((r) => (
         <li key={r.key}>
+          {isRanked && <span className={styles.barRank}>{r.rank}.</span>}
           <span className={styles.barName}>{r.name}</span>
-          <span className={styles.barTrack} aria-hidden="true">
-            <span className={styles.barFill} style={{ width: `${(r.value / max) * 100}%` }} />
-          </span>
           <span className={styles.barValue}>{r.text}</span>
+          <span className={styles.barTrack} aria-hidden="true">
+            <span className={styles.barFill} style={{ width: `${(r.value / scale) * 100}%` }} />
+          </span>
         </li>
       ))}
     </ul>
   );
+}
+
+/** Ranks in order, sharing a rank on a tie (1, 2, 2, 4) so equals never look ranked. */
+export function tiedRanks(values: number[]): number[] {
+  const ranks: number[] = [];
+  values.forEach((value, i) => ranks.push(i > 0 && value === values[i - 1] ? ranks[i - 1] : i + 1));
+  return ranks;
 }
 
 /** Money kept per month, one series in one hue; the table holds every number. */
@@ -194,26 +202,27 @@ function TopList({
   rows: Analytics["top_by_time"];
   show: "time" | "visits";
 }) {
+  const values = rows.map((p) => (show === "time" ? p.total_minutes : p.visits));
+  const ranks = tiedRanks(values);
   return (
     <Card className="stack">
       <h3>{title}</h3>
       {rows.length === 0 ? (
         <p className="muted">{show === "time" ? t("analytics.no_times") : t("analytics.none")}</p>
       ) : (
-        <ol className={styles.top}>
-          {rows.map((p) => (
-            <li key={p.member_id}>
-              <span className={styles.topRow}>
-                <Link href={`/staff/members/${p.member_id}`}>{p.name}</Link>
-                <span className={styles.topValue}>
-                  {show === "time"
-                    ? formatDuration(p.total_minutes)
-                    : t("analytics.visits_count", { count: p.visits })}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <Bars
+          label={title}
+          rows={rows.map((p, i) => ({
+            key: p.member_id,
+            rank: ranks[i],
+            name: <Link href={`/staff/members/${p.member_id}`}>{p.name}</Link>,
+            value: values[i],
+            text:
+              show === "time"
+                ? formatDuration(p.total_minutes)
+                : t("analytics.visits_count", { count: p.visits }),
+          }))}
+        />
       )}
     </Card>
   );
@@ -222,6 +231,7 @@ function TopList({
 /** The chosen month: people, money, visits and time. */
 function MonthFigures({ data }: { data: Analytics }) {
   const visits = data.visits;
+  const methodsTotal = data.methods.reduce((sum, m) => sum + m.amount_paise, 0);
   return (
     <section className="stack" aria-labelledby="analytics-month">
       <h2 id="analytics-month">
@@ -292,11 +302,15 @@ function MonthFigures({ data }: { data: Analytics }) {
           ) : (
             <Bars
               label={t("analytics.methods")}
+              of={methodsTotal}
               rows={data.methods.map((m) => ({
                 key: m.method,
                 name: t(`billing.method_${m.method}`),
                 value: m.amount_paise,
-                text: formatRupees(m.amount_paise),
+                text: t("analytics.share", {
+                  amount: formatRupees(m.amount_paise),
+                  percent: Math.round((m.amount_paise / methodsTotal) * 100),
+                }),
               }))}
             />
           )}

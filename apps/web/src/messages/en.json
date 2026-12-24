@@ -1256,7 +1256,8 @@
     "methods": "Collected by payment method",
     "top_time": "Most time in the gym",
     "top_visits": "Most visits",
-    "visits_count": "Visits: {count}"
+    "visits_count": "Visits: {count}",
+    "share": "{amount} · {percent}%"
   },
   "trainers": {
     "title": "Trainers",
