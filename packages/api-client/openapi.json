@@ -197,6 +197,415 @@
         "title": "Approved",
         "type": "object"
       },
+      "AssignIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ExerciseItemIn"
+                },
+                {
+                  "$ref": "#/components/schemas/TaskItemIn"
+                }
+              ]
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "save_as": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Save As"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AssignIn",
+        "type": "object"
+      },
+      "AssignTemplateIn": {
+        "properties": {
+          "engagement_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Engagement Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "engagement_ids"
+        ],
+        "title": "AssignTemplateIn",
+        "type": "object"
+      },
+      "AssignTemplateResult": {
+        "properties": {
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "trainees": {
+            "title": "Trainees",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "trainees",
+          "items"
+        ],
+        "title": "AssignTemplateResult",
+        "type": "object"
+      },
+      "AssignmentList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "required": [
+          "items",
+          "progress"
+        ],
+        "title": "AssignmentList",
+        "type": "object"
+      },
+      "AssignmentOut": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "engagement_id": {
+            "format": "uuid",
+            "title": "Engagement Id",
+            "type": "string"
+          },
+          "exercise": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise"
+          },
+          "exercise_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Name"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "exercise",
+              "task"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sets"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "missed",
+              "to_do"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "trainer_name": {
+            "title": "Trainer Name",
+            "type": "string"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "required": [
+          "id",
+          "engagement_id",
+          "trainer_name",
+          "kind",
+          "exercise",
+          "exercise_name",
+          "sets",
+          "reps",
+          "seconds",
+          "weight_g",
+          "title",
+          "note",
+          "due_on",
+          "state",
+          "done_at",
+          "comment"
+        ],
+        "title": "AssignmentOut",
+        "type": "object"
+      },
+      "AssignmentTemplateIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseTargets"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ],
+        "title": "AssignmentTemplateIn",
+        "type": "object"
+      },
+      "AssignmentTemplateItem": {
+        "properties": {
+          "exercise": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Exercise",
+            "type": "string"
+          },
+          "exercise_name": {
+            "default": "",
+            "title": "Exercise Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          },
+          "weekday": {
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "required": [
+          "exercise",
+          "sets",
+          "weekday"
+        ],
+        "title": "AssignmentTemplateItem",
+        "type": "object"
+      },
+      "AssignmentTemplateOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AssignmentTemplateItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "items",
+          "updated_at"
+        ],
+        "title": "AssignmentTemplateOut",
+        "type": "object"
+      },
       "Bar": {
         "additionalProperties": false,
         "properties": {
@@ -480,6 +889,21 @@
           "file"
         ],
         "title": "Body_run_import_api_v1_members_import_post",
+        "type": "object"
+      },
+      "Body_upload_own_photo_api_v1_me_trainer_profile_photo_post": {
+        "properties": {
+          "photo": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "Photo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photo"
+        ],
+        "title": "Body_upload_own_photo_api_v1_me_trainer_profile_photo_post",
         "type": "object"
       },
       "Body_upload_photo_api_v1_members__member_id__photo_post": {
@@ -772,6 +1196,65 @@
           "code"
         ],
         "title": "CardOut",
+        "type": "object"
+      },
+      "Certificate": {
+        "properties": {
+          "expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "issuer": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "issuer"
+        ],
+        "title": "Certificate",
+        "type": "object"
+      },
+      "CheckIn": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "is_done": {
+            "title": "Is Done",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_done"
+        ],
+        "title": "CheckIn",
         "type": "object"
       },
       "CodeLogin": {
@@ -1329,6 +1812,93 @@
         "title": "DoneOfPlanned",
         "type": "object"
       },
+      "EngagementOut": {
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "end_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Reason"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposed_at": {
+            "format": "date-time",
+            "title": "Proposed At",
+            "type": "string"
+          },
+          "shares": {
+            "items": {
+              "enum": [
+                "training",
+                "measurements",
+                "health"
+              ],
+              "type": "string"
+            },
+            "title": "Shares",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "active",
+              "declined",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "shares",
+          "proposed_at",
+          "accepted_at",
+          "ended_at",
+          "end_reason",
+          "version"
+        ],
+        "title": "EngagementOut",
+        "type": "object"
+      },
       "ExerciseContent": {
         "additionalProperties": false,
         "description": "Everything a person sees about one exercise (EXL-2 to EXL-4, EXL-11).",
@@ -1591,6 +2161,92 @@
         "title": "ExerciseDetail",
         "type": "object"
       },
+      "ExerciseItemIn": {
+        "properties": {
+          "exercise": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Exercise",
+            "type": "string"
+          },
+          "kind": {
+            "const": "exercise",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          },
+          "weekday": {
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "required": [
+          "exercise",
+          "sets",
+          "weekday",
+          "kind"
+        ],
+        "title": "ExerciseItemIn",
+        "type": "object"
+      },
       "ExerciseProgress": {
         "properties": {
           "best": {
@@ -1781,6 +2437,86 @@
           "muscles_helper"
         ],
         "title": "ExerciseSummary",
+        "type": "object"
+      },
+      "ExerciseTargets": {
+        "properties": {
+          "exercise": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Exercise",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 3600.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          },
+          "weekday": {
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "maximum": 500000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "required": [
+          "exercise",
+          "sets",
+          "weekday"
+        ],
+        "title": "ExerciseTargets",
         "type": "object"
       },
       "FitnessProfileIn": {
@@ -3168,6 +3904,42 @@
           "created_at"
         ],
         "title": "LastCall",
+        "type": "object"
+      },
+      "LeaveIn": {
+        "properties": {
+          "move_to": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Move To"
+          }
+        },
+        "title": "LeaveIn",
+        "type": "object"
+      },
+      "LeaveResult": {
+        "properties": {
+          "ended": {
+            "title": "Ended",
+            "type": "integer"
+          },
+          "moved": {
+            "title": "Moved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ended",
+          "moved"
+        ],
+        "title": "LeaveResult",
         "type": "object"
       },
       "LibraryChange": {
@@ -4652,6 +5424,97 @@
         "title": "OfferIn",
         "type": "object"
       },
+      "OwnEngagement": {
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "end_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Reason"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposed_at": {
+            "format": "date-time",
+            "title": "Proposed At",
+            "type": "string"
+          },
+          "shares": {
+            "items": {
+              "enum": [
+                "training",
+                "measurements",
+                "health"
+              ],
+              "type": "string"
+            },
+            "title": "Shares",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "active",
+              "declined",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "trainer": {
+            "$ref": "#/components/schemas/TrainerPublic"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "shares",
+          "proposed_at",
+          "accepted_at",
+          "ended_at",
+          "end_reason",
+          "version",
+          "trainer"
+        ],
+        "title": "OwnEngagement",
+        "type": "object"
+      },
       "OwnFees": {
         "properties": {
           "current_period": {
@@ -5660,6 +6523,46 @@
         "title": "PersonTime",
         "type": "object"
       },
+      "PickableMember": {
+        "properties": {
+          "has_account": {
+            "title": "Has Account",
+            "type": "boolean"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "proposed",
+                  "active"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "member_id",
+          "name",
+          "has_account",
+          "state"
+        ],
+        "title": "PickableMember",
+        "type": "object"
+      },
       "Place": {
         "additionalProperties": false,
         "properties": {
@@ -6053,6 +6956,149 @@
         "title": "Productivity",
         "type": "object"
       },
+      "ProfileIn": {
+        "properties": {
+          "available_hours": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Hours"
+          },
+          "certificates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Certificate"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificates"
+          },
+          "emergency_mobile": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Mobile"
+          },
+          "emergency_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Name"
+          },
+          "experience_years": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Years"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "enum": [
+                  "female",
+                  "male",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Languages"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "ProfileIn",
+        "type": "object"
+      },
+      "Progress": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "missed": {
+            "title": "Missed",
+            "type": "integer"
+          },
+          "to_do": {
+            "title": "To Do",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "missed",
+          "to_do"
+        ],
+        "title": "Progress",
+        "type": "object"
+      },
       "PromotionsIn": {
         "properties": {
           "allowed": {
@@ -6064,6 +7110,20 @@
           "allowed"
         ],
         "title": "PromotionsIn",
+        "type": "object"
+      },
+      "ProposeIn": {
+        "properties": {
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id"
+        ],
+        "title": "ProposeIn",
         "type": "object"
       },
       "QrKeyIn": {
@@ -6745,6 +7805,340 @@
         "title": "SetupChecklist",
         "type": "object"
       },
+      "SharedCount": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "planned"
+        ],
+        "title": "SharedCount",
+        "type": "object"
+      },
+      "SharedDay": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SharedItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ],
+        "title": "SharedDay",
+        "type": "object"
+      },
+      "SharedItem": {
+        "properties": {
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "title": "Sets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exercise",
+          "name",
+          "sets",
+          "reps",
+          "seconds"
+        ],
+        "title": "SharedItem",
+        "type": "object"
+      },
+      "SharedMeasurement": {
+        "properties": {
+          "arm_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm Mm"
+          },
+          "chest_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chest Mm"
+          },
+          "hips_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hips Mm"
+          },
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "thigh_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thigh Mm"
+          },
+          "waist_mm": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waist Mm"
+          },
+          "weight_g": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight G"
+          }
+        },
+        "required": [
+          "measured_on",
+          "weight_g",
+          "waist_mm",
+          "chest_mm",
+          "arm_mm",
+          "hips_mm",
+          "thigh_mm"
+        ],
+        "title": "SharedMeasurement",
+        "type": "object"
+      },
+      "SharedOverview": {
+        "description": "Only what the person shares (USR-14); None for what they keep to themselves.",
+        "properties": {
+          "measurements": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SharedMeasurement"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurements"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SharedProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SharedSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stats": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SharedStats"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schedule",
+          "stats",
+          "measurements",
+          "profile"
+        ],
+        "title": "SharedOverview",
+        "type": "object"
+      },
+      "SharedProfile": {
+        "properties": {
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "days_per_week": {
+            "title": "Days Per Week",
+            "type": "integer"
+          },
+          "equipment": {
+            "title": "Equipment",
+            "type": "string"
+          },
+          "experience": {
+            "title": "Experience",
+            "type": "string"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "needs_doctor": {
+            "title": "Needs Doctor",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal",
+          "experience",
+          "days_per_week",
+          "equipment",
+          "conditions",
+          "needs_doctor"
+        ],
+        "title": "SharedProfile",
+        "type": "object"
+      },
+      "SharedSchedule": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/SharedDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "days"
+        ],
+        "title": "SharedSchedule",
+        "type": "object"
+      },
+      "SharedStats": {
+        "properties": {
+          "month": {
+            "$ref": "#/components/schemas/SharedCount"
+          },
+          "streak_weeks": {
+            "title": "Streak Weeks",
+            "type": "integer"
+          },
+          "week": {
+            "$ref": "#/components/schemas/SharedCount"
+          }
+        },
+        "required": [
+          "week",
+          "month",
+          "streak_weeks"
+        ],
+        "title": "SharedStats",
+        "type": "object"
+      },
+      "SharesIn": {
+        "properties": {
+          "shares": {
+            "items": {
+              "enum": [
+                "training",
+                "measurements",
+                "health"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Shares",
+            "type": "array"
+          }
+        },
+        "required": [
+          "shares"
+        ],
+        "title": "SharesIn",
+        "type": "object"
+      },
       "SignUp": {
         "properties": {
           "accepted_notice": {
@@ -7151,6 +8545,45 @@
         "title": "SyncScansOut",
         "type": "object"
       },
+      "TaskItemIn": {
+        "properties": {
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "kind": {
+            "const": "task",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "due_on"
+        ],
+        "title": "TaskItemIn",
+        "type": "object"
+      },
       "TemplateDay": {
         "additionalProperties": false,
         "properties": {
@@ -7289,6 +8722,606 @@
           "average_minutes"
         ],
         "title": "TimeSummary",
+        "type": "object"
+      },
+      "TraineeAttendance": {
+        "properties": {
+          "productivity": {
+            "$ref": "#/components/schemas/TraineeProductivity"
+          },
+          "visits": {
+            "items": {
+              "$ref": "#/components/schemas/TraineeVisit"
+            },
+            "title": "Visits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "visits",
+          "productivity"
+        ],
+        "title": "TraineeAttendance",
+        "type": "object"
+      },
+      "TraineeProductivity": {
+        "properties": {
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "open_days": {
+            "title": "Open Days",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "visited_days": {
+            "title": "Visited Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "percent",
+          "visited_days",
+          "open_days",
+          "group"
+        ],
+        "title": "TraineeProductivity",
+        "type": "object"
+      },
+      "TraineeRow": {
+        "properties": {
+          "accepted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At"
+          },
+          "end_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Reason"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Progress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposed_at": {
+            "format": "date-time",
+            "title": "Proposed At",
+            "type": "string"
+          },
+          "shares": {
+            "items": {
+              "enum": [
+                "training",
+                "measurements",
+                "health"
+              ],
+              "type": "string"
+            },
+            "title": "Shares",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "active",
+              "declined",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "shares",
+          "proposed_at",
+          "accepted_at",
+          "ended_at",
+          "end_reason",
+          "version",
+          "member_id",
+          "member_name",
+          "progress"
+        ],
+        "title": "TraineeRow",
+        "type": "object"
+      },
+      "TraineeView": {
+        "properties": {
+          "assignments": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssignmentList"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TraineeAttendance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "engagement": {
+            "$ref": "#/components/schemas/EngagementOut"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          },
+          "shared": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SharedOverview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "engagement",
+          "member_name",
+          "attendance",
+          "shared",
+          "assignments"
+        ],
+        "title": "TraineeView",
+        "type": "object"
+      },
+      "TraineeVisit": {
+        "properties": {
+          "ended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "visit_on": {
+            "format": "date",
+            "title": "Visit On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "visit_on",
+          "started_at",
+          "ended_at",
+          "minutes"
+        ],
+        "title": "TraineeVisit",
+        "type": "object"
+      },
+      "TrainerAdded": {
+        "properties": {
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "trainer": {
+            "$ref": "#/components/schemas/TrainerOut"
+          }
+        },
+        "required": [
+          "trainer",
+          "link"
+        ],
+        "title": "TrainerAdded",
+        "type": "object"
+      },
+      "TrainerIn": {
+        "properties": {
+          "joined_on": {
+            "format": "date",
+            "title": "Joined On",
+            "type": "string"
+          },
+          "mobile": {
+            "maxLength": 20,
+            "minLength": 10,
+            "title": "Mobile",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "speciality": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Speciality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "mobile",
+          "speciality",
+          "joined_on"
+        ],
+        "title": "TrainerIn",
+        "type": "object"
+      },
+      "TrainerInvitation": {
+        "properties": {
+          "link": {
+            "title": "Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "link"
+        ],
+        "title": "TrainerInvitation",
+        "type": "object"
+      },
+      "TrainerOut": {
+        "properties": {
+          "available_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Hours"
+          },
+          "certificates": {
+            "items": {
+              "$ref": "#/components/schemas/Certificate"
+            },
+            "title": "Certificates",
+            "type": "array"
+          },
+          "emergency_mobile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Mobile"
+          },
+          "emergency_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Name"
+          },
+          "experience_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Years"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
+          "joined_on": {
+            "format": "date",
+            "title": "Joined On",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "mobile": {
+            "title": "Mobile",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pay_arrangement": {
+            "title": "Pay Arrangement",
+            "type": "string"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "speciality": {
+            "title": "Speciality",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "invited",
+              "profile_incomplete",
+              "active",
+              "left"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "trainees": {
+            "title": "Trainees",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "speciality",
+          "photo_url",
+          "introduction",
+          "experience_years",
+          "languages",
+          "available_hours",
+          "gender",
+          "certificates",
+          "mobile",
+          "joined_on",
+          "pay_arrangement",
+          "status",
+          "missing",
+          "emergency_name",
+          "emergency_mobile",
+          "trainees",
+          "version"
+        ],
+        "title": "TrainerOut",
+        "type": "object"
+      },
+      "TrainerPublic": {
+        "properties": {
+          "available_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Hours"
+          },
+          "certificates": {
+            "items": {
+              "$ref": "#/components/schemas/Certificate"
+            },
+            "title": "Certificates",
+            "type": "array"
+          },
+          "experience_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Years"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "introduction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Introduction"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "speciality": {
+            "title": "Speciality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "speciality",
+          "photo_url",
+          "introduction",
+          "experience_years",
+          "languages",
+          "available_hours",
+          "gender",
+          "certificates"
+        ],
+        "title": "TrainerPublic",
         "type": "object"
       },
       "ValidationError": {
@@ -7738,6 +9771,299 @@
         ]
       }
     },
+    "/api/v1/assignment-templates": {
+      "get": {
+        "operationId": "list_templates_api_v1_assignment_templates_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssignmentTemplateOut"
+                  },
+                  "title": "Response List Templates Api V1 Assignment Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Templates",
+        "tags": [
+          "trainers"
+        ]
+      },
+      "post": {
+        "operationId": "create_template_api_v1_assignment_templates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentTemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentTemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Template",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/assignment-templates/{template_id}": {
+      "delete": {
+        "operationId": "delete_template_api_v1_assignment_templates__template_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Template",
+        "tags": [
+          "trainers"
+        ]
+      },
+      "put": {
+        "operationId": "replace_template_api_v1_assignment_templates__template_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentTemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentTemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Template",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/assignment-templates/{template_id}/assign": {
+      "post": {
+        "operationId": "assign_template_api_v1_assignment_templates__template_id__assign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignTemplateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignTemplateResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assign Template",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/assignments/{assignment_id}": {
+      "delete": {
+        "operationId": "remove_assignment_api_v1_assignments__assignment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Assignment",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/assignments/{assignment_id}/check": {
+      "put": {
+        "operationId": "check_item_api_v1_assignments__assignment_id__check_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assignment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assignment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Item",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "description": "AUTH-2: owners and front desk. A new device also needs a one-time code.",
@@ -8172,6 +10498,362 @@
         "summary": "Dev Inbox",
         "tags": [
           "development"
+        ]
+      }
+    },
+    "/api/v1/engagements": {
+      "get": {
+        "operationId": "trainer_engagements_api_v1_engagements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TraineeRow"
+                  },
+                  "title": "Response Trainer Engagements Api V1 Engagements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Trainer Engagements",
+        "tags": [
+          "trainers"
+        ]
+      },
+      "post": {
+        "operationId": "propose_api_v1_engagements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}": {
+      "get": {
+        "operationId": "trainee_view_api_v1_engagements__engagement_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraineeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trainee View",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}/accept": {
+      "post": {
+        "operationId": "accept_api_v1_engagements__engagement_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}/assignments": {
+      "post": {
+        "operationId": "assign_api_v1_engagements__engagement_id__assignments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssignmentOut"
+                  },
+                  "title": "Response Assign Api V1 Engagements  Engagement Id  Assignments Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assign",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}/decline": {
+      "post": {
+        "operationId": "decline_api_v1_engagements__engagement_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decline",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}/end": {
+      "post": {
+        "operationId": "end_engagement_api_v1_engagements__engagement_id__end_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "End Engagement",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/engagements/{engagement_id}/shares": {
+      "put": {
+        "operationId": "set_shares_api_v1_engagements__engagement_id__shares_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "engagement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Engagement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Shares",
+        "tags": [
+          "trainers"
         ]
       }
     },
@@ -9343,6 +12025,28 @@
         ]
       }
     },
+    "/api/v1/me/assignments": {
+      "get": {
+        "description": "APP-5: items from trainers, kept after an engagement ends.",
+        "operationId": "own_assignments_api_v1_me_assignments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Assignments",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
     "/api/v1/me/consents/location": {
       "put": {
         "description": "ATT-16: give or withdraw consent to read location when the app opens.",
@@ -9459,6 +12163,32 @@
         "summary": "Send Deletion Code",
         "tags": [
           "sign-in"
+        ]
+      }
+    },
+    "/api/v1/me/engagements": {
+      "get": {
+        "description": "USR-14: requests waiting for an answer and the current trainer.",
+        "operationId": "own_engagements_api_v1_me_engagements_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OwnEngagement"
+                  },
+                  "title": "Response Own Engagements Api V1 Me Engagements Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Engagements",
+        "tags": [
+          "trainers"
         ]
       }
     },
@@ -9782,9 +12512,110 @@
         ]
       }
     },
+    "/api/v1/me/trainer-profile": {
+      "get": {
+        "operationId": "own_profile_api_v1_me_trainer_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Own Profile",
+        "tags": [
+          "trainers"
+        ]
+      },
+      "put": {
+        "operationId": "save_own_profile_api_v1_me_trainer_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Own Profile",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/me/trainer-profile/photo": {
+      "post": {
+        "operationId": "upload_own_photo_api_v1_me_trainer_profile_photo_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_own_photo_api_v1_me_trainer_profile_photo_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Own Photo",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
     "/api/v1/me/training-data/delete": {
       "post": {
-        "description": "USR-15: erase the person's training data and keep the account.",
+        "description": "USR-15: erase the person's training data, trainer items included, and keep the account.",
         "operationId": "delete_training_data_api_v1_me_training_data_delete_post",
         "responses": {
           "204": {
@@ -11859,6 +14690,260 @@
         "summary": "Sync Scans",
         "tags": [
           "entrance"
+        ]
+      }
+    },
+    "/api/v1/trainer/members": {
+      "get": {
+        "description": "TRN-3: members a trainer can ask, by name only.",
+        "operationId": "pickable_members_api_v1_trainer_members_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 60,
+              "title": "Query",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PickableMember"
+                  },
+                  "title": "Response Pickable Members Api V1 Trainer Members Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pickable Members",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/trainers": {
+      "get": {
+        "operationId": "list_trainers_api_v1_trainers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainerOut"
+                  },
+                  "title": "Response List Trainers Api V1 Trainers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Trainers",
+        "tags": [
+          "trainers"
+        ]
+      },
+      "post": {
+        "description": "TRN-1, TRN-9: add a trainer; the invitation goes out on WhatsApp.",
+        "operationId": "add_trainer_api_v1_trainers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Trainer",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/trainers/{trainer_id}": {
+      "get": {
+        "operationId": "get_trainer_api_v1_trainers__trainer_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Trainer",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/trainers/{trainer_id}/invite": {
+      "post": {
+        "operationId": "resend_invitation_api_v1_trainers__trainer_id__invite_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerInvitation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resend Invitation",
+        "tags": [
+          "trainers"
+        ]
+      }
+    },
+    "/api/v1/trainers/{trainer_id}/leave": {
+      "post": {
+        "description": "TRN-7: the trainer leaves; trainees can be asked to move to another trainer.",
+        "operationId": "trainer_left_api_v1_trainers__trainer_id__leave_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaveResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trainer Left",
+        "tags": [
+          "trainers"
         ]
       }
     },

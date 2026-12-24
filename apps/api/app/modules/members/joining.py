@@ -138,14 +138,17 @@ def leave_gym(session: Session, *, user_id: UUID, gym_id: UUID) -> None:
     set_scope(session, gym_id=gym_id, user_id=user_id)
     gyms.revoke_role(session, gym_id=gym_id, user_id=user_id, role="member")
     member = find_member_for_user(session, gym_id, user_id)
-    if member is None or member.left_at is not None:
+    if member is None:
         return
-    member.left_at = clock.now()
-    member.version += 1
-    audit.record(
-        session, gym_id=gym_id, actor_user_id=user_id, action="member.left", entity="member", entity_id=member.id
-    )
-    refresh_status(session, gym_id, member.id)
+    if member.left_at is None:
+        member.left_at = clock.now()
+        member.version += 1
+        audit.record(
+            session, gym_id=gym_id, actor_user_id=user_id, action="member.left", entity="member", entity_id=member.id
+        )
+        refresh_status(session, gym_id, member.id)
+    # Published even when staff had already marked them left: the role has only now
+    # ended, so QR codes, cards and trainer access must end now too.
     publish_member_left(session, MemberLeft(gym_id=gym_id, member_id=member.id, user_id=user_id))
     session.flush()
 

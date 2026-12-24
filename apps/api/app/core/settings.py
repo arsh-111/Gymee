@@ -82,6 +82,11 @@ class Settings(BaseSettings):
     # Personal training (USR-10 to USR-13). Weeks run Monday to Sunday in this timezone,
     # since a personal account belongs to no gym.
     PERSONAL_TIMEZONE: str = "Asia/Kolkata"
+    # Trainer assignments (TRN-12, APP-5): how many weeks back done and missed items show.
+    ASSIGNMENT_HISTORY_WEEKS: int = 4
+    # TRN-3: days before a trainer may ask the same member again after a "no", a stop or a
+    # withdrawn request, so a member is not sent the same WhatsApp request over and over.
+    TRAINER_REQUEST_COOLDOWN_DAYS: int = 7
     # Part A step 5: the small increase suggested after every set of an exercise hits its target.
     TRAINING_WEIGHT_STEP_G: int = 2500
     TRAINING_REPS_STEP: int = 2

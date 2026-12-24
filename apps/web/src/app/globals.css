@@ -155,6 +155,9 @@ ol.stack {
 
 /* Wide tables scroll inside their card instead of widening the page on phones. */
 .table-wrap {
+  /* Contains absolutely placed children (visually hidden headers), which would otherwise
+     widen the page on phones and make the browser zoom out. */
+  position: relative;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }

@@ -8,12 +8,19 @@ which must answer 404 (B5), in the module's own tests and in `cross_gym_resource
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from uuid import uuid4
 
 import pytest
 
+from app.core.db import scoped_session
+from app.core.ids import new_id
 from app.main import app
-from tests.factories import add_member, add_role, client, finish_setup, make_gym, make_user
+from app.modules.trainers.models import Trainer
+from tests.factories import add_member, add_role, client, finish_setup, load_library, make_gym, make_user, next_mobile
+from tests.integration.test_attendance import member_account
+from tests.integration.test_trainers import SQUAT, ask, ready_trainer
+from tests.integration.test_trainers import accept as accept_request
 
 ALL_ROLES = ("owner", "front_desk", "trainer", "member")
 PUBLIC = "public"
@@ -159,6 +166,35 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/api/v1/training/stats"): SIGNED_IN,
     ("PUT", "/api/v1/training/measurements/{measured_on}"): SIGNED_IN,
     ("GET", "/api/v1/training/measurements"): SIGNED_IN,
+    # Phase 10: trainers. Which trainee belongs to which trainer, and what a trainer sees
+    # before and after a member accepts, is tested in tests/integration/test_trainers.py.
+    ("GET", "/api/v1/trainers"): ("owner",),
+    ("POST", "/api/v1/trainers"): ("owner",),
+    ("GET", "/api/v1/trainers/{trainer_id}"): ("owner",),
+    ("POST", "/api/v1/trainers/{trainer_id}/invite"): ("owner",),
+    ("POST", "/api/v1/trainers/{trainer_id}/leave"): ("owner",),
+    ("GET", "/api/v1/me/trainer-profile"): ("trainer",),
+    ("PUT", "/api/v1/me/trainer-profile"): ("trainer",),
+    ("POST", "/api/v1/me/trainer-profile/photo"): ("trainer",),
+    ("GET", "/api/v1/trainer/members"): ("trainer",),
+    ("GET", "/api/v1/engagements"): ("trainer",),
+    ("POST", "/api/v1/engagements"): ("trainer",),
+    ("GET", "/api/v1/engagements/{engagement_id}"): ("trainer",),
+    ("GET", "/api/v1/me/engagements"): ("member",),
+    ("POST", "/api/v1/engagements/{engagement_id}/accept"): ("member",),
+    ("POST", "/api/v1/engagements/{engagement_id}/decline"): ("member",),
+    ("PUT", "/api/v1/engagements/{engagement_id}/shares"): ("member",),
+    ("POST", "/api/v1/engagements/{engagement_id}/end"): ("trainer", "member"),
+    ("POST", "/api/v1/engagements/{engagement_id}/assignments"): ("trainer",),
+    ("DELETE", "/api/v1/assignments/{assignment_id}"): ("trainer",),
+    ("GET", "/api/v1/assignment-templates"): ("trainer",),
+    ("POST", "/api/v1/assignment-templates"): ("trainer",),
+    ("PUT", "/api/v1/assignment-templates/{template_id}"): ("trainer",),
+    ("DELETE", "/api/v1/assignment-templates/{template_id}"): ("trainer",),
+    ("POST", "/api/v1/assignment-templates/{template_id}/assign"): ("trainer",),
+    # APP-5: a person's items from trainers are theirs, in every gym and after leaving.
+    ("GET", "/api/v1/me/assignments"): SIGNED_IN,
+    ("PUT", "/api/v1/assignments/{assignment_id}/check"): SIGNED_IN,
 }
 
 
@@ -379,3 +415,97 @@ def _join_request_of_gym_a(world: World, action: str) -> tuple[str, str, dict[st
 
 cross_gym_resources.append(lambda world: _join_request_of_gym_a(world, "approve"))
 cross_gym_resources.append(lambda world: _join_request_of_gym_a(world, "decline"))
+
+
+def _outsider_trains_in_gym_b(world: World) -> None:
+    """The outsider is a ready trainer in gym B, so a 404 comes from the gym check and
+    not from having no trainer record."""
+    gym_b = world.gym_b_id
+    with scoped_session(gym_id=gym_b) as session:  # type: ignore[arg-type]
+        session.add(
+            Trainer(
+                id=new_id(),
+                gym_id=gym_b,
+                user_id=world.outsider_all_roles,
+                name="Outsider",
+                mobile=next_mobile(),
+                speciality="Strength",
+                joined_on=date(2026, 12, 1),
+                photo_key="outsider.jpg",
+                experience_years=3,
+                languages=["Hindi"],
+                available_hours="mornings",
+                emergency_name="Someone",
+                emergency_mobile="+919811122233",
+                certificates=[],
+            )
+        )
+
+
+def _trainer_work_of_gym_a(world: World) -> dict[str, str]:
+    """In gym A: a ready trainer with an active trainee, one assignment and one template."""
+    gym = world.gym_a
+    finish_setup(gym)  # type: ignore[arg-type]
+    load_library()
+    trainer, trainer_id = ready_trainer(gym)
+    member_id, user_id = member_account(gym, consent=False)  # type: ignore[arg-type]
+    engagement_id = ask(trainer, member_id)
+    accept_request(gym, user_id, engagement_id, ["training"])
+    [item] = trainer.post(f"/api/v1/engagements/{engagement_id}/assignments", json={"items": [SQUAT]}).json()
+    targets = {k: v for k, v in SQUAT.items() if k != "kind"}
+    template = trainer.post("/api/v1/assignment-templates", json={"name": "Week", "items": [targets]}).json()
+    _outsider_trains_in_gym_b(world)
+    return {
+        "trainer": trainer_id,
+        "member": str(member_id),
+        "engagement": engagement_id,
+        "assignment": item["id"],
+        "template": template["id"],
+    }
+
+
+def _filled(value: object, ids: dict[str, str]) -> object:
+    """Puts gym A's real ids into "{name}" placeholders, in paths and in bodies."""
+    if isinstance(value, str):
+        for name, real in ids.items():
+            value = value.replace(f"{{{name}}}", real)
+        return value
+    if isinstance(value, list):
+        return [_filled(item, ids) for item in value]
+    if isinstance(value, dict):
+        return {key: _filled(item, ids) for key, item in value.items()}
+    return value
+
+
+def _trainer_case(method: str, path: str, body: dict[str, object] | None = None) -> CrossGymCase:
+    def case(world: World) -> tuple[str, str] | tuple[str, str, dict[str, object]]:
+        ids = _trainer_work_of_gym_a(world)
+        filled = str(_filled(path, ids))
+        if body is None:
+            return method, filled
+        filled_body = _filled(body, ids)
+        assert isinstance(filled_body, dict)
+        return method, filled, filled_body
+
+    return case
+
+
+cross_gym_resources.extend(
+    [
+        _trainer_case("GET", "/api/v1/trainers/{trainer}"),
+        _trainer_case("POST", "/api/v1/trainers/{trainer}/invite"),
+        _trainer_case("POST", "/api/v1/trainers/{trainer}/leave", {}),
+        _trainer_case("POST", "/api/v1/engagements", {"member_id": "{member}"}),
+        _trainer_case("GET", "/api/v1/engagements/{engagement}"),
+        _trainer_case("POST", "/api/v1/engagements/{engagement}/accept", {"shares": []}),
+        _trainer_case("POST", "/api/v1/engagements/{engagement}/decline"),
+        _trainer_case("PUT", "/api/v1/engagements/{engagement}/shares", {"shares": []}),
+        _trainer_case("POST", "/api/v1/engagements/{engagement}/end"),
+        _trainer_case("POST", "/api/v1/engagements/{engagement}/assignments", {"items": [SQUAT]}),
+        _trainer_case("DELETE", "/api/v1/assignments/{assignment}"),
+        _trainer_case("PUT", "/api/v1/assignments/{assignment}/check", {"is_done": True}),
+        _trainer_case("PUT", "/api/v1/assignment-templates/{template}", {"name": "Mine", "items": [{**SQUAT}]}),
+        _trainer_case("DELETE", "/api/v1/assignment-templates/{template}"),
+        _trainer_case("POST", "/api/v1/assignment-templates/{template}/assign", {"engagement_ids": ["{engagement}"]}),
+    ]
+)

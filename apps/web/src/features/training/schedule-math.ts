@@ -33,19 +33,6 @@ export function nextDayIndex(days: PlannedDay[], lastDayName: string | null | un
   return training.find((index) => index > last) ?? training[0];
 }
 
-/** Grams as kilograms for the screen: 42500 → "42.5". */
-export function gramsToKg(grams: number | null | undefined): string {
-  if (!grams) return "";
-  return String(Math.round(grams / 10) / 100);
-}
-
-/** Kilograms typed by the person as whole grams; empty or invalid input is no weight. */
-export function kgToGrams(kg: string): number | null {
-  const value = Number(kg.replace(",", "."));
-  if (!kg.trim() || !Number.isFinite(value) || value <= 0) return null;
-  return Math.round(value * 1000);
-}
-
 /** Move one entry of a list up or down, returning a new list. */
 export function moveItem<T>(list: T[], index: number, by: -1 | 1): T[] {
   const target = index + by;

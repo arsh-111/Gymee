@@ -4,10 +4,12 @@ Safe to run again: everything is looked up before it is created. Sign-in codes a
 in the development inbox at http://localhost:3000/dev/inbox.
 """
 
+import io
 from datetime import datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from PIL import Image
 from sqlalchemy import update
 
 from app.core.clock import clock
@@ -21,6 +23,7 @@ from app.modules.identity.models import User
 from app.modules.members import ledger_import
 from app.modules.members import service as members
 from app.modules.plans import service as plans
+from app.modules.trainers import service as trainers
 from app.modules.training import exercises
 
 log = get_logger("seed")
@@ -35,6 +38,16 @@ MEMBER = ("Rohan Mehta", "+919800000004")
 # Accounts use numbers no sample member has, so joining a gym never matches a stranger.
 DEMO_TRAINER = ("Demo Trainer (development only)", "+919800000011")
 PERSONAL_USER = ("Neha Joshi", "+919800000012")
+GYM_TRAINER = ("Arjun Patil", "+919800000013")
+TRAINER_DETAILS = {
+    "introduction": "Strength and mobility coach. I build plans around your week.",
+    "experience_years": 6,
+    "languages": ["Marathi", "Hindi", "English"],
+    "available_hours": "Mon to Sat, 6-10 am and 5-9 pm",
+    "gender": "male",
+    "emergency_name": "Sunita Patil",
+    "emergency_mobile": "+919800000098",
+}
 GYM_DETAILS = {
     "address": "14 FC Road, Shivajinagar",
     "contact_number": "+919800000099",
@@ -210,6 +223,56 @@ def ensure_library() -> None:
     log.info("library loaded %s, approved %d exercises", counts, len(waiting["exercises"]))
 
 
+def sample_photo() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (256, 256), (38, 92, 76)).save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+def ensure_trainer(gym_id: UUID, owner_id: UUID) -> None:
+    """A gym trainer with finished details who trains Rohan; Rohan shares his plan and
+    measurements and has this week's items (TRN-3, TRN-9 to TRN-12, USR-14). Runs once."""
+    trainer_user = ensure_user(*GYM_TRAINER)
+    ensure_role(gym_id, trainer_user, "trainer", GYM_TRAINER[0], GYM_TRAINER[1])
+    with scoped_session(gym_id=gym_id, user_id=owner_id) as session:
+        if trainers.find_own_trainer(session, gym_id, trainer_user) is not None:
+            return
+        today = clock.today_in(gyms.get_gym(session, gym_id).timezone)
+        trainer, _ = trainers.add_trainer(
+            session,
+            gym_id=gym_id,
+            actor_id=owner_id,
+            name=GYM_TRAINER[0],
+            mobile=GYM_TRAINER[1],
+            speciality="Strength and mobility",
+            joined_on=today - timedelta(days=90),
+        )
+        trainer.user_id = trainer_user  # In development the invitation counts as accepted.
+    with scoped_session(gym_id=gym_id, user_id=trainer_user) as session:
+        version = trainers.own_trainer(session, gym_id, trainer_user).version
+        trainers.save_own_profile(
+            session, gym_id=gym_id, user_id=trainer_user, version=version, changes=dict(TRAINER_DETAILS)
+        )
+        trainers.set_own_photo(session, gym_id=gym_id, user_id=trainer_user, data=sample_photo())
+        rohan = members.find_member_by_mobile(session, gym_id, MEMBER[1])
+        assert rohan is not None and rohan.user_id is not None
+        engagement = trainers.propose(session, gym_id=gym_id, user_id=trainer_user, member_id=rohan.id)
+        engagement_id, rohan_user = engagement.id, rohan.user_id
+    with scoped_session(gym_id=gym_id, user_id=rohan_user) as session:
+        trainers.accept(
+            session, gym_id=gym_id, user_id=rohan_user, engagement_id=engagement_id, shares=["training", "measurements"]
+        )
+    weekday = today.weekday()
+    items = [
+        {"kind": "exercise", "exercise": "goblet-squat", "sets": 3, "reps": 12, "weight_g": 12000, "weekday": weekday},
+        {"kind": "exercise", "exercise": "plank", "sets": 3, "seconds": 40, "weekday": (weekday + 1) % 7},
+        {"kind": "task", "title": "20-minute walk", "due_on": today + timedelta(days=2), "note": "Easy pace"},
+    ]
+    with scoped_session(gym_id=gym_id, user_id=trainer_user) as session:
+        trainers.assign(session, gym_id=gym_id, user_id=trainer_user, engagement_id=engagement_id, items=items)
+    log.info("trainer %s trains %s", GYM_TRAINER[0], MEMBER[0])
+
+
 def main() -> None:
     settings = get_settings()
     configure_logging(settings.LOG_LEVEL)
@@ -226,6 +289,7 @@ def main() -> None:
     # Left with its setup checklist unfinished, to show a new gym.
     ensure_default_plans(ensure_gym("strong-nashik", "Strong Gym", "Nashik", SECOND_OWNER))
     ensure_library()
+    ensure_trainer(gym_id, owner_id)
     # A personal account with no gym, to show training on its own (B4).
     ensure_user(*PERSONAL_USER)
     log.info("seed complete")

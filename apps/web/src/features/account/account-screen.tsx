@@ -15,7 +15,8 @@ import { useSession } from "@/features/session/use-session";
 
 /** The person's own account: gyms they can leave (USR-8), consents they can withdraw (B11),
  * and their data to download or delete (USR-15). */
-export function AccountScreen() {
+/** `children` (the member's trainer, USR-14) comes from the route so the features stay apart. */
+export function AccountScreen({ children }: { children?: React.ReactNode }) {
   const { me } = useSession();
   if (!me.data) return null;
   return (
@@ -23,6 +24,7 @@ export function AccountScreen() {
       <PageHeader title={t("account.title")} subtitle={me.data.name} />
       <div className="stack">
         <GymsCard />
+        {children}
         <ConsentsCard consents={me.data.consents} onChanged={me.reload} />
         <DataCard />
         <DeleteAccountCard />

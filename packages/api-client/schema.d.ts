@@ -25,6 +25,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assignment-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates_api_v1_assignment_templates_get"];
+        put?: never;
+        /** Create Template */
+        post: operations["create_template_api_v1_assignment_templates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace Template */
+        put: operations["replace_template_api_v1_assignment_templates__template_id__put"];
+        post?: never;
+        /** Delete Template */
+        delete: operations["delete_template_api_v1_assignment_templates__template_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-templates/{template_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign Template */
+        post: operations["assign_template_api_v1_assignment_templates__template_id__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Assignment */
+        delete: operations["remove_assignment_api_v1_assignments__assignment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignments/{assignment_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Check Item */
+        put: operations["check_item_api_v1_assignments__assignment_id__check_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -257,6 +344,126 @@ export interface paths {
         /** Dev Inbox */
         get: operations["dev_inbox_api_v1_dev_inbox_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trainer Engagements */
+        get: operations["trainer_engagements_api_v1_engagements_get"];
+        put?: never;
+        /** Propose */
+        post: operations["propose_api_v1_engagements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trainee View */
+        get: operations["trainee_view_api_v1_engagements__engagement_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept */
+        post: operations["accept_api_v1_engagements__engagement_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign */
+        post: operations["assign_api_v1_engagements__engagement_id__assignments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline */
+        post: operations["decline_api_v1_engagements__engagement_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End Engagement */
+        post: operations["end_engagement_api_v1_engagements__engagement_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/engagements/{engagement_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Shares */
+        put: operations["set_shares_api_v1_engagements__engagement_id__shares_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -704,6 +911,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Assignments
+         * @description APP-5: items from trainers, kept after an engagement ends.
+         */
+        get: operations["own_assignments_api_v1_me_assignments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/consents/location": {
         parameters: {
             query?: never;
@@ -778,6 +1005,26 @@ export interface paths {
          * @description A fresh code to the person's own number before the account is deleted.
          */
         post: operations["send_deletion_code_api_v1_me_delete_send_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/engagements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Engagements
+         * @description USR-14: requests waiting for an answer and the current trainer.
+         */
+        get: operations["own_engagements_api_v1_me_engagements_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -937,6 +1184,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/trainer-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Own Profile */
+        get: operations["own_profile_api_v1_me_trainer_profile_get"];
+        /** Save Own Profile */
+        put: operations["save_own_profile_api_v1_me_trainer_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/trainer-profile/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Own Photo */
+        post: operations["upload_own_photo_api_v1_me_trainer_profile_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/training-data/delete": {
         parameters: {
             query?: never;
@@ -948,7 +1230,7 @@ export interface paths {
         put?: never;
         /**
          * Delete Training Data
-         * @description USR-15: erase the person's training data and keep the account.
+         * @description USR-15: erase the person's training data, trainer items included, and keep the account.
          */
         post: operations["delete_training_data_api_v1_me_training_data_delete_post"];
         delete?: never;
@@ -1650,6 +1932,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trainer/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pickable Members
+         * @description TRN-3: members a trainer can ask, by name only.
+         */
+        get: operations["pickable_members_api_v1_trainer_members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Trainers */
+        get: operations["list_trainers_api_v1_trainers_get"];
+        put?: never;
+        /**
+         * Add Trainer
+         * @description TRN-1, TRN-9: add a trainer; the invitation goes out on WhatsApp.
+         */
+        post: operations["add_trainer_api_v1_trainers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trainer */
+        get: operations["get_trainer_api_v1_trainers__trainer_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend Invitation */
+        post: operations["resend_invitation_api_v1_trainers__trainer_id__invite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trainer Left
+         * @description TRN-7: the trainer leaves; trainees can be asked to move to another trainer.
+         */
+        post: operations["trainer_left_api_v1_trainers__trainer_id__leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/training/health-consent": {
         parameters: {
             query?: never;
@@ -2080,6 +2457,127 @@ export interface components {
              */
             member_id: string;
         };
+        /** AssignIn */
+        AssignIn: {
+            /** Items */
+            items: (components["schemas"]["ExerciseItemIn"] | components["schemas"]["TaskItemIn"])[];
+            /** Save As */
+            save_as?: string | null;
+        };
+        /** AssignTemplateIn */
+        AssignTemplateIn: {
+            /** Engagement Ids */
+            engagement_ids: string[];
+        };
+        /** AssignTemplateResult */
+        AssignTemplateResult: {
+            /** Items */
+            items: number;
+            /** Trainees */
+            trainees: number;
+        };
+        /** AssignmentList */
+        AssignmentList: {
+            /** Items */
+            items: components["schemas"]["AssignmentOut"][];
+            progress: components["schemas"]["Progress"];
+        };
+        /** AssignmentOut */
+        AssignmentOut: {
+            /** Comment */
+            comment: string | null;
+            /** Done At */
+            done_at: string | null;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Engagement Id
+             * Format: uuid
+             */
+            engagement_id: string;
+            /** Exercise */
+            exercise: string | null;
+            /** Exercise Name */
+            exercise_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exercise" | "task";
+            /** Note */
+            note: string | null;
+            /** Reps */
+            reps: number | null;
+            /** Seconds */
+            seconds: number | null;
+            /** Sets */
+            sets: number | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "missed" | "to_do";
+            /** Title */
+            title: string | null;
+            /** Trainer Name */
+            trainer_name: string;
+            /** Weight G */
+            weight_g: number | null;
+        };
+        /** AssignmentTemplateIn */
+        AssignmentTemplateIn: {
+            /** Items */
+            items: components["schemas"]["ExerciseTargets"][];
+            /** Name */
+            name: string;
+        };
+        /** AssignmentTemplateItem */
+        AssignmentTemplateItem: {
+            /** Exercise */
+            exercise: string;
+            /**
+             * Exercise Name
+             * @default
+             */
+            exercise_name: string;
+            /** Note */
+            note?: string | null;
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** Sets */
+            sets: number;
+            /** Weekday */
+            weekday: number;
+            /** Weight G */
+            weight_g?: number | null;
+        };
+        /** AssignmentTemplateOut */
+        AssignmentTemplateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["AssignmentTemplateItem"][];
+            /** Name */
+            name: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** Bar */
         Bar: {
             /** At */
@@ -2141,6 +2639,14 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** Body_upload_own_photo_api_v1_me_trainer_profile_photo_post */
+        Body_upload_own_photo_api_v1_me_trainer_profile_photo_post: {
+            /**
+             * Photo
+             * Format: binary
+             */
+            photo: string;
         };
         /** Body_upload_photo_api_v1_members__member_id__photo_post */
         Body_upload_photo_api_v1_members__member_id__photo_post: {
@@ -2232,6 +2738,22 @@ export interface components {
         CardOut: {
             /** Code */
             code: string;
+        };
+        /** Certificate */
+        Certificate: {
+            /** Expires On */
+            expires_on?: string | null;
+            /** Issuer */
+            issuer: string;
+            /** Name */
+            name: string;
+        };
+        /** CheckIn */
+        CheckIn: {
+            /** Comment */
+            comment?: string | null;
+            /** Is Done */
+            is_done: boolean;
         };
         /** CodeLogin */
         CodeLogin: {
@@ -2437,6 +2959,34 @@ export interface components {
             /** Planned */
             planned: number;
         };
+        /** EngagementOut */
+        EngagementOut: {
+            /** Accepted At */
+            accepted_at: string | null;
+            /** End Reason */
+            end_reason: string | null;
+            /** Ended At */
+            ended_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Proposed At
+             * Format: date-time
+             */
+            proposed_at: string;
+            /** Shares */
+            shares: ("training" | "measurements" | "health")[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "active" | "declined" | "ended";
+            /** Version */
+            version: number;
+        };
         /**
          * ExerciseContent
          * @description Everything a person sees about one exercise (EXL-2 to EXL-4, EXL-11).
@@ -2498,6 +3048,28 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** ExerciseItemIn */
+        ExerciseItemIn: {
+            /** Exercise */
+            exercise: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "exercise";
+            /** Note */
+            note?: string | null;
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** Sets */
+            sets: number;
+            /** Weekday */
+            weekday: number;
+            /** Weight G */
+            weight_g?: number | null;
+        };
         /** ExerciseProgress */
         ExerciseProgress: {
             best: components["schemas"]["SetNumbers"];
@@ -2546,6 +3118,23 @@ export interface components {
              * @enum {string}
              */
             unit: "reps" | "seconds";
+        };
+        /** ExerciseTargets */
+        ExerciseTargets: {
+            /** Exercise */
+            exercise: string;
+            /** Note */
+            note?: string | null;
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** Sets */
+            sets: number;
+            /** Weekday */
+            weekday: number;
+            /** Weight G */
+            weight_g?: number | null;
         };
         /** FitnessProfileIn */
         FitnessProfileIn: {
@@ -3055,6 +3644,18 @@ export interface components {
             /** Outcome */
             outcome: string;
         };
+        /** LeaveIn */
+        LeaveIn: {
+            /** Move To */
+            move_to?: string | null;
+        };
+        /** LeaveResult */
+        LeaveResult: {
+            /** Ended */
+            ended: number;
+            /** Moved */
+            moved: number;
+        };
         /** LibraryChange */
         LibraryChange: {
             /** Is Correction */
@@ -3499,6 +4100,35 @@ export interface components {
             /** Is Offered */
             is_offered: boolean;
         };
+        /** OwnEngagement */
+        OwnEngagement: {
+            /** Accepted At */
+            accepted_at: string | null;
+            /** End Reason */
+            end_reason: string | null;
+            /** Ended At */
+            ended_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Proposed At
+             * Format: date-time
+             */
+            proposed_at: string;
+            /** Shares */
+            shares: ("training" | "measurements" | "health")[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "active" | "declined" | "ended";
+            trainer: components["schemas"]["TrainerPublic"];
+            /** Version */
+            version: number;
+        };
         /** OwnFees */
         OwnFees: {
             current_period: components["schemas"]["OwnPeriod"] | null;
@@ -3872,6 +4502,20 @@ export interface components {
             /** Visits */
             visits: number;
         };
+        /** PickableMember */
+        PickableMember: {
+            /** Has Account */
+            has_account: boolean;
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /** Name */
+            name: string;
+            /** State */
+            state: ("proposed" | "active") | null;
+        };
         /** Place */
         Place: {
             /** At */
@@ -4004,10 +4648,48 @@ export interface components {
             /** Visited Days */
             visited_days: number;
         };
+        /** ProfileIn */
+        ProfileIn: {
+            /** Available Hours */
+            available_hours?: string | null;
+            /** Certificates */
+            certificates?: components["schemas"]["Certificate"][] | null;
+            /** Emergency Mobile */
+            emergency_mobile?: string | null;
+            /** Emergency Name */
+            emergency_name?: string | null;
+            /** Experience Years */
+            experience_years?: number | null;
+            /** Gender */
+            gender?: ("female" | "male" | "other") | null;
+            /** Introduction */
+            introduction?: string | null;
+            /** Languages */
+            languages?: string[] | null;
+            /** Version */
+            version: number;
+        };
+        /** Progress */
+        Progress: {
+            /** Done */
+            done: number;
+            /** Missed */
+            missed: number;
+            /** To Do */
+            to_do: number;
+        };
         /** PromotionsIn */
         PromotionsIn: {
             /** Allowed */
             allowed: boolean;
+        };
+        /** ProposeIn */
+        ProposeIn: {
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
         };
         /** QrKeyIn */
         QrKeyIn: {
@@ -4243,6 +4925,98 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        /** SharedCount */
+        SharedCount: {
+            /** Done */
+            done: number;
+            /** Planned */
+            planned: number;
+        };
+        /** SharedDay */
+        SharedDay: {
+            /** Items */
+            items: components["schemas"]["SharedItem"][];
+            /** Name */
+            name: string;
+        };
+        /** SharedItem */
+        SharedItem: {
+            /** Exercise */
+            exercise: string;
+            /** Name */
+            name: string;
+            /** Reps */
+            reps: number | null;
+            /** Seconds */
+            seconds: number | null;
+            /** Sets */
+            sets: number;
+        };
+        /** SharedMeasurement */
+        SharedMeasurement: {
+            /** Arm Mm */
+            arm_mm: number | null;
+            /** Chest Mm */
+            chest_mm: number | null;
+            /** Hips Mm */
+            hips_mm: number | null;
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /** Thigh Mm */
+            thigh_mm: number | null;
+            /** Waist Mm */
+            waist_mm: number | null;
+            /** Weight G */
+            weight_g: number | null;
+        };
+        /**
+         * SharedOverview
+         * @description Only what the person shares (USR-14); None for what they keep to themselves.
+         */
+        SharedOverview: {
+            /** Measurements */
+            measurements: components["schemas"]["SharedMeasurement"][] | null;
+            profile: components["schemas"]["SharedProfile"] | null;
+            schedule: components["schemas"]["SharedSchedule"] | null;
+            stats: components["schemas"]["SharedStats"] | null;
+        };
+        /** SharedProfile */
+        SharedProfile: {
+            /** Conditions */
+            conditions: string[];
+            /** Days Per Week */
+            days_per_week: number;
+            /** Equipment */
+            equipment: string;
+            /** Experience */
+            experience: string;
+            /** Goal */
+            goal: string;
+            /** Needs Doctor */
+            needs_doctor: boolean;
+        };
+        /** SharedSchedule */
+        SharedSchedule: {
+            /** Days */
+            days: components["schemas"]["SharedDay"][];
+            /** Name */
+            name: string;
+        };
+        /** SharedStats */
+        SharedStats: {
+            month: components["schemas"]["SharedCount"];
+            /** Streak Weeks */
+            streak_weeks: number;
+            week: components["schemas"]["SharedCount"];
+        };
+        /** SharesIn */
+        SharesIn: {
+            /** Shares */
+            shares: ("training" | "measurements" | "health")[];
+        };
         /** SignUp */
         SignUp: {
             /** Accepted Notice */
@@ -4400,6 +5174,23 @@ export interface components {
              */
             server_time: string;
         };
+        /** TaskItemIn */
+        TaskItemIn: {
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "task";
+            /** Note */
+            note?: string | null;
+            /** Title */
+            title: string;
+        };
         /** TemplateDay */
         TemplateDay: {
             /** Name */
@@ -4437,6 +5228,186 @@ export interface components {
             total_minutes: number;
             /** Untimed Visits */
             untimed_visits: number;
+        };
+        /** TraineeAttendance */
+        TraineeAttendance: {
+            productivity: components["schemas"]["TraineeProductivity"];
+            /** Visits */
+            visits: components["schemas"]["TraineeVisit"][];
+        };
+        /** TraineeProductivity */
+        TraineeProductivity: {
+            /** Group */
+            group: string | null;
+            /** Open Days */
+            open_days: number;
+            /** Percent */
+            percent: number | null;
+            /** Visited Days */
+            visited_days: number;
+        };
+        /** TraineeRow */
+        TraineeRow: {
+            /** Accepted At */
+            accepted_at: string | null;
+            /** End Reason */
+            end_reason: string | null;
+            /** Ended At */
+            ended_at: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /** Member Name */
+            member_name: string;
+            progress: components["schemas"]["Progress"] | null;
+            /**
+             * Proposed At
+             * Format: date-time
+             */
+            proposed_at: string;
+            /** Shares */
+            shares: ("training" | "measurements" | "health")[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "active" | "declined" | "ended";
+            /** Version */
+            version: number;
+        };
+        /** TraineeView */
+        TraineeView: {
+            assignments: components["schemas"]["AssignmentList"] | null;
+            attendance: components["schemas"]["TraineeAttendance"] | null;
+            engagement: components["schemas"]["EngagementOut"];
+            /** Member Name */
+            member_name: string;
+            shared: components["schemas"]["SharedOverview"] | null;
+        };
+        /** TraineeVisit */
+        TraineeVisit: {
+            /** Ended At */
+            ended_at: string | null;
+            /** Minutes */
+            minutes: number | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Visit On
+             * Format: date
+             */
+            visit_on: string;
+        };
+        /** TrainerAdded */
+        TrainerAdded: {
+            /** Link */
+            link: string;
+            trainer: components["schemas"]["TrainerOut"];
+        };
+        /** TrainerIn */
+        TrainerIn: {
+            /**
+             * Joined On
+             * Format: date
+             */
+            joined_on: string;
+            /** Mobile */
+            mobile: string;
+            /** Name */
+            name: string;
+            /** Speciality */
+            speciality: string;
+        };
+        /** TrainerInvitation */
+        TrainerInvitation: {
+            /** Link */
+            link: string;
+        };
+        /** TrainerOut */
+        TrainerOut: {
+            /** Available Hours */
+            available_hours: string | null;
+            /** Certificates */
+            certificates: components["schemas"]["Certificate"][];
+            /** Emergency Mobile */
+            emergency_mobile: string | null;
+            /** Emergency Name */
+            emergency_name: string | null;
+            /** Experience Years */
+            experience_years: number | null;
+            /** Gender */
+            gender: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Introduction */
+            introduction: string | null;
+            /**
+             * Joined On
+             * Format: date
+             */
+            joined_on: string;
+            /** Languages */
+            languages: string[];
+            /** Missing */
+            missing: string[];
+            /** Mobile */
+            mobile: string;
+            /** Name */
+            name: string;
+            /** Pay Arrangement */
+            pay_arrangement: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Speciality */
+            speciality: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "invited" | "profile_incomplete" | "active" | "left";
+            /** Trainees */
+            trainees: number;
+            /** Version */
+            version: number;
+        };
+        /** TrainerPublic */
+        TrainerPublic: {
+            /** Available Hours */
+            available_hours: string | null;
+            /** Certificates */
+            certificates: components["schemas"]["Certificate"][];
+            /** Experience Years */
+            experience_years: number | null;
+            /** Gender */
+            gender: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Introduction */
+            introduction: string | null;
+            /** Languages */
+            languages: string[];
+            /** Name */
+            name: string;
+            /** Photo Url */
+            photo_url: string | null;
+            /** Speciality */
+            speciality: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -4590,6 +5561,222 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Analytics"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates_api_v1_assignment_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentTemplateOut"][];
+                };
+            };
+        };
+    };
+    create_template_api_v1_assignment_templates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_template_api_v1_assignment_templates__template_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentTemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_template_api_v1_assignment_templates__template_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_template_api_v1_assignment_templates__template_id__assign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTemplateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignTemplateResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_assignment_api_v1_assignments__assignment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_item_api_v1_assignments__assignment_id__check_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"];
                 };
             };
             /** @description Validation Error */
@@ -4957,6 +6144,257 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     }[];
+                };
+            };
+        };
+    };
+    trainer_engagements_api_v1_engagements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraineeRow"][];
+                };
+            };
+        };
+    };
+    propose_api_v1_engagements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trainee_view_api_v1_engagements__engagement_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraineeView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_api_v1_engagements__engagement_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_api_v1_engagements__engagement_id__assignments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_api_v1_engagements__engagement_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_engagement_api_v1_engagements__engagement_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_shares_api_v1_engagements__engagement_id__shares_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engagement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SharesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EngagementOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5787,6 +7225,26 @@ export interface operations {
             };
         };
     };
+    own_assignments_api_v1_me_assignments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentList"];
+                };
+            };
+        };
+    };
     set_location_consent_api_v1_me_consents_location_put: {
         parameters: {
             query?: never;
@@ -5887,6 +7345,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CodeSent"];
+                };
+            };
+        };
+    };
+    own_engagements_api_v1_me_engagements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnEngagement"][];
                 };
             };
         };
@@ -6144,6 +7622,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QrKeyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_profile_api_v1_me_trainer_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerOut"];
+                };
+            };
+        };
+    };
+    save_own_profile_api_v1_me_trainer_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_own_photo_api_v1_me_trainer_profile_photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_own_photo_api_v1_me_trainer_profile_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerOut"];
                 };
             };
             /** @description Validation Error */
@@ -7517,6 +9081,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SyncScansOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pickable_members_api_v1_trainer_members_get: {
+        parameters: {
+            query?: {
+                query?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickableMember"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_trainers_api_v1_trainers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerOut"][];
+                };
+            };
+        };
+    };
+    add_trainer_api_v1_trainers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerAdded"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trainer_api_v1_trainers__trainer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_invitation_api_v1_trainers__trainer_id__invite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerInvitation"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trainer_left_api_v1_trainers__trainer_id__leave_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveResult"];
                 };
             };
             /** @description Validation Error */
