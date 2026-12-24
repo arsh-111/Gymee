@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  estimateMinutes,
-  gramsToKg,
-  kgToGrams,
-  moveItem,
-  nextDayIndex,
-} from "@/features/training/schedule-math";
+import { estimateMinutes, moveItem, nextDayIndex } from "@/features/training/schedule-math";
+import { gramsToKg, kgToGrams } from "@/lib/weights";
 
 const item = (sets: number, reps: number | null, seconds: number | null = null, rest_s = 60) => ({
   sets,

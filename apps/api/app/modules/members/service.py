@@ -939,6 +939,25 @@ def member_snapshots(session: Session, gym_id: UUID) -> list[MemberSnapshot]:
 
 # Re-exported last: joining.py builds on the functions above.
 @dataclass(frozen=True)
+class PickableMember:
+    id: UUID
+    name: str
+    user_id: UUID | None
+
+
+def pickable_members(session: Session, gym_id: UUID, query: str, limit: int) -> list[PickableMember]:
+    """TRN-3: current members a trainer can ask, by name, with whether they have an
+    account. Names only: a trainer sees nothing else before a member accepts."""
+    statement = select(Member.id, Member.name, Member.user_id).where(
+        Member.gym_id == gym_id, Member.is_removed.is_(False), Member.left_at.is_(None)
+    )
+    if query.strip():
+        statement = statement.where(Member.name.ilike(f"%{query.strip()}%"))
+    rows = session.execute(statement.order_by(func.lower(Member.name), Member.id).limit(limit))
+    return [PickableMember(r.id, r.name, r.user_id) for r in rows]
+
+
+@dataclass(frozen=True)
 class PaidPeriod:
     member_id: UUID
     plan_id: UUID

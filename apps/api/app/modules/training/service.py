@@ -4,6 +4,7 @@ Personal data: every row belongs to a user, never to a gym (B4), and the owner a
 desk can never read it (B11). Schedules, workout logs and stats join in phase 9.
 """
 
+from collections.abc import Collection
 from typing import Any
 from uuid import UUID
 
@@ -13,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import clock
 from app.core.errors import AppError
 from app.modules.identity import service as identity
-from app.modules.training import logs, rules, schedules
+from app.modules.training import exercises, logs, rules, schedules
 from app.modules.training.models import FitnessProfile
 
 HEALTH = "health_data"
@@ -95,3 +96,23 @@ identity.privacy.erases(delete_training_data)
 @identity.privacy.exports("fitness_profile")
 def _export_profile(session: Session, user_id: UUID) -> dict[str, Any] | None:
     return own_profile(session, user_id)
+
+
+# --- For trainers (USR-14, TRN-10) -------------------------------------------------------
+
+
+def shared_overview(session: Session, user_id: UUID, shares: Collection[str]) -> dict[str, Any]:
+    """What a person shares with their accepted trainer, read only. The database lets a
+    trainer read these rows only through an active engagement with that share (B4)."""
+    is_training = "training" in shares
+    return {
+        "schedule": schedules.own_schedule(session, user_id) if is_training else None,
+        "stats": logs.stats(session, user_id) if is_training else None,
+        "measurements": logs.list_measurements(session, user_id) if "measurements" in shares else None,
+        "profile": own_profile(session, user_id) if "health" in shares else None,
+    }
+
+
+def approved_exercise_names(session: Session) -> dict[str, str]:
+    """EXL-8: names of approved exercises by slug; only these can be assigned."""
+    return {row.slug: row.content["name"] for row in exercises.approved_rows(session)}

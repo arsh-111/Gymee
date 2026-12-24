@@ -7,7 +7,7 @@ import { t } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { Card, Stat } from "@/components/ui/card";
 import { StateView } from "@/components/ui/state-view";
-import { gramsToKg } from "./schedule-math";
+import { gramsToKg } from "@/lib/weights";
 import styles from "./training.module.css";
 
 type SetNumbers = { weight_g: number; reps: number; seconds: number };

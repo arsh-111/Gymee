@@ -12,14 +12,17 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
-import { estimateMinutes, gramsToKg, nextDayIndex } from "./schedule-math";
+import { gramsToKg } from "@/lib/weights";
+import { estimateMinutes, nextDayIndex } from "./schedule-math";
 import styles from "./training.module.css";
 
 export type Schedule = components["schemas"]["ScheduleOut"];
 type Item = components["schemas"]["ScheduleItemOut"];
 
 /** `/plan` (USR-10, USR-11, APP-7): the weekly schedule, or the ways to get one. */
-export function PlanScreen() {
+/** `first` (a trainer's assignments, APP-5) comes from the route and shows before the
+ * person's own schedule, as Part A asks. */
+export function PlanScreen({ first }: { first?: React.ReactNode }) {
   const schedule = useApi(async () => unwrap(await api.GET("/api/v1/training/schedule")), []);
   const logs = useApi(async () => unwrap(await api.GET("/api/v1/training/logs")), []);
   const [isChoosing, setIsChoosing] = useState(false);
@@ -28,12 +31,14 @@ export function PlanScreen() {
       {(data) =>
         data && !isChoosing ? (
           <ScheduleView
+            first={first}
             schedule={data}
             nextDay={nextDayIndex(data.days, logs.data?.[0]?.day_name)}
             onChange={() => setIsChoosing(true)}
           />
         ) : (
           <ChoosePlan
+            first={first}
             hasSchedule={Boolean(data)}
             onChosen={() => {
               setIsChoosing(false);
@@ -56,10 +61,12 @@ function nextText(item: Item): string | null {
 }
 
 function ScheduleView({
+  first,
   schedule,
   nextDay,
   onChange,
 }: {
+  first?: React.ReactNode;
   schedule: Schedule;
   nextDay: number;
   onChange: () => void;
@@ -72,6 +79,7 @@ function ScheduleView({
         action={<ButtonLink href="/plan/edit">{t("plan.edit")}</ButtonLink>}
       />
       <div className="stack">
+        {first}
         {schedule.easier_week && <Banner tone="warn">{t("plan.easier_week")}</Banner>}
         {schedule.days.map((day, index) => (
           <Card key={`${day.name}-${index}`} className="stack">
@@ -125,10 +133,12 @@ function ScheduleView({
 }
 
 function ChoosePlan({
+  first,
   hasSchedule,
   onChosen,
   onCancel,
 }: {
+  first?: React.ReactNode;
   hasSchedule: boolean;
   onChosen: () => void;
   onCancel?: () => void;
@@ -154,6 +164,7 @@ function ChoosePlan({
     <>
       <PageHeader title={t("plan.choose_title")} subtitle={t("plan.choose_subtitle")} />
       <div className="stack">
+        {first}
         {hasSchedule && <Banner tone="warn">{t("plan.replaces_current")}</Banner>}
         {error?.code === "answer_questions_first" ? (
           <Banner tone="warn">

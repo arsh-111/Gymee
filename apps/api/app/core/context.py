@@ -215,6 +215,7 @@ Staff = Annotated[GymContext, Depends(require_gym("owner", "front_desk"))]
 AnyGymRole = Annotated[GymContext, Depends(require_gym("owner", "front_desk", "trainer", "member"))]
 MemberOnly = Annotated[GymContext, Depends(require_gym("member"))]
 TrainerOnly = Annotated[GymContext, Depends(require_gym("trainer"))]
+TrainerOrMember = Annotated[GymContext, Depends(require_gym("trainer", "member"))]
 
 
 DEVICE_SCHEME = "device "

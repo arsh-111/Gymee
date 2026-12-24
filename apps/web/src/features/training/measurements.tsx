@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { TextField } from "@/components/ui/field";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
-import { gramsToKg, kgToGrams } from "./schedule-math";
+import { gramsToKg, kgToGrams } from "@/lib/weights";
 import styles from "./training.module.css";
 
 type Measurement = components["schemas"]["MeasurementOut"];
