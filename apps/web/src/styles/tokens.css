@@ -21,12 +21,14 @@
   --idle-bg: #e6eaf1;
   /* EXL-11: the one part to keep an eye on is yellow on the figure and in the text. */
   --watch: #facc15;
-  --movement-path: #0d9488;
-  --stage: #e8edf3;
-  /* EXL-3: muscle colours on the figure; keep in step with COLOURS in figure.ts. */
-  --muscle-stretch: #2563eb;
-  --muscle-squeeze: #dc2626;
-  --muscle-helper: #f97316;
+  /* The 3D stage background (the owner's brief); keep in step with BACKGROUND in
+     packages/exercise-3d/src/stage/lighting.ts. */
+  --stage: #0c1220;
+  /* EXL-3: muscle colours on the body; keep in step with LOOK_COLOURS in
+     packages/exercise-3d/src/player/perform.ts. */
+  --muscle-stretch: #2f6bff;
+  --muscle-squeeze: #e0262b;
+  --muscle-helper: #f47a16;
 
   --font-body: var(--font-anek), system-ui, sans-serif;
   --text-body: 17px;

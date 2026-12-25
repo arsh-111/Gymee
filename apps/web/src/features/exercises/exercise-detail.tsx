@@ -10,14 +10,13 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { StateView } from "@/components/ui/state-view";
 import { ExerciseEntry } from "./exercise-list";
-import type { MuscleId, WatchPart } from "./player/figure";
-import type { Movement } from "./player/movement";
+import type { Movement, WatchPart } from "@gymee/exercise-3d";
 import styles from "./exercises.module.css";
 
 type Content = components["schemas"]["ExerciseContent"];
 
 // B10: the 3D code loads only on screens that show the figure.
-const ExercisePlayer = dynamic(() => import("./player/exercise-player"), {
+const ExercisePlayer = dynamic(() => import("./exercise-player"), {
   ssr: false,
   loading: () => (
     <p role="status" className="muted">
@@ -44,10 +43,11 @@ export function ExerciseDetail({ slug }: { slug: string }) {
           <div className={styles.layout}>
             <div className="stack">
               <ExercisePlayer
+                slug={slug}
                 // The API checks movements against the schema the player reads (content.py).
                 movement={data.content.movement as unknown as Movement}
-                mainMuscles={data.content.muscles_main as MuscleId[]}
-                helperMuscles={data.content.muscles_helper as MuscleId[]}
+                mainMuscles={data.content.muscles_main}
+                helperMuscles={data.content.muscles_helper}
                 watchPart={data.content.watch_part as WatchPart}
                 watchText={data.content.watch_text}
                 mainLabel={muscleLabel(data.content.muscles_main[0])}

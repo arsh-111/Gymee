@@ -17,6 +17,7 @@ import { useApi } from "@/lib/use-api";
 import { SelectField, TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { StateView } from "@/components/ui/state-view";
+import { stillUrl } from "./still-url";
 import styles from "./exercises.module.css";
 
 type Summary = components["schemas"]["ExerciseSummary"];
@@ -115,6 +116,17 @@ export function ExerciseList() {
 export function ExerciseEntry({ entry }: { entry: Summary }) {
   return (
     <Link href={`/exercises/${entry.slug}`} className={styles.entry}>
+      {/* Decorative: the name beside it says what it shows. A plain img: small files in /public. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
+      <img
+        className={styles.entryStill}
+        src={stillUrl(entry.slug)}
+        alt=""
+        width={64}
+        height={80}
+        loading="lazy"
+        onError={(event) => (event.currentTarget.style.visibility = "hidden")}
+      />
       <span className={styles.entryName}>{entry.name}</span>
       <span className="muted small">{entry.muscles_main.map(muscleLabel).join(", ")}</span>
       <ul className={styles.facts}>
