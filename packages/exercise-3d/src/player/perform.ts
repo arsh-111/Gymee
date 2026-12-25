@@ -49,6 +49,9 @@ export const MUSCLE_GROUP_OF: Record<string, MuscleGroup> = {
   cuff: "cuff",
 };
 
+// A planted foot this close to its spot is left alone, metres.
+const BALL_TOLERANCE_M = 0.005;
+
 export const LOOK_COLOURS = {
   stretch: new THREE.Color(0x2f6bff),
   squeeze: new THREE.Color(0xe0262b),
@@ -99,6 +102,26 @@ export function perform(
   const mainGroups = toGroups(muscles.main);
   const helperGroups = toGroups(muscles.helpers).filter((g) => !mainGroups.includes(g));
 
+  const lockedFeet: Side[] = movement.plant_feet ? [] : movement.lock === "feet" ? sides : movement.lock === "l_foot" ? ["l"] : [];
+  const ballPlants = new Map(lockedFeet.map((side) => [side, rig.sides[side].ball.getWorldPosition(new THREE.Vector3())]));
+
+  /** Bends the leg so the ball of the foot lands on `at`, keeping the foot's own angle. */
+  function putBallAt(side: Side, at: THREE.Vector3): void {
+    const s = rig.sides[side];
+    // Leave a foot that is already there: on a straight leg the solver has no knee bend to
+    // aim by and would twist the leg, swinging the foot round.
+    if (s.ball.getWorldPosition(new THREE.Vector3()).distanceTo(at) < BALL_TOLERANCE_M) return;
+    moveFoot(side, at.clone().sub(s.ball.getWorldPosition(new THREE.Vector3())));
+  }
+
+  /** Moves a foot by `shift` with the leg, keeping the foot's own turn (so the ball lands
+   * exactly, and a straight leg's twist cannot swing the foot round). */
+  function moveFoot(side: Side, shift: THREE.Vector3): void {
+    const s = rig.sides[side];
+    const turn = s.ankle.getWorldQuaternion(new THREE.Quaternion());
+    reachWithLeg(rig, side, s.ankle.getWorldPosition(new THREE.Vector3()).add(shift), turn);
+  }
+
   function pose(phase: number, breath = 0): void {
     const frame = frameAt(movement, phase);
     if (breath) frame.joints.chest = [frame.joints.chest[0] - 2.5 * breath, frame.joints.chest[1], frame.joints.chest[2]];
@@ -117,14 +140,20 @@ export function perform(
     if (plants && footTurns) for (const side of sides) reachWithLeg(rig, side, plants[side], footTurns[side]);
     for (const [side, at] of handPlants) reachWithArm(rig, side, at);
     const pedals = equipment.pedalTargets?.(phase);
-    if (pedals) {
-      // The ball of each foot rides its pedal; aim the ankle where that puts the ball.
+    // The ball of each foot rides its pedal.
+    if (pedals) for (const side of sides) putBallAt(side, pedals[side]);
+    // A locked foot stays exactly where it stood (the lock alone holds only the point
+    // between the feet, so a squat would slide them); the heel may still lift.
+    const lift = new THREE.Vector3(...frame.lift);
+    for (const [side, at] of ballPlants) putBallAt(side, at.clone().add(lift));
+    // No foot goes through the floor: a free foot swinging through (a knee drive), or the
+    // rigid toes of a planted foot whose heel lifts (the back foot of a lunge), which then
+    // rest on their tips.
+    if (!pedals) {
       for (const side of sides) {
         const s = rig.sides[side];
-        for (let pass = 0; pass < 2; pass++) {
-          const offset = s.ankle.getWorldPosition(new THREE.Vector3()).sub(s.ball.getWorldPosition(new THREE.Vector3()));
-          reachWithLeg(rig, side, pedals[side].clone().add(offset));
-        }
+        const lowest = Math.min(...[s.ball, s.heel, s.toe].map((p) => p.getWorldPosition(new THREE.Vector3()).y));
+        if (lowest < 0) moveFoot(side, new THREE.Vector3(0, -lowest, 0));
       }
     }
     body.update();

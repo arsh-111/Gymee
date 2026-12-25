@@ -322,7 +322,11 @@ PEC_DECK_FLY = exercise(
         "Let your arms open slowly until you feel a stretch across your chest.",
     ],
     feel="A squeeze across the middle of your chest.",
-    avoid=["Letting the handles pull your arms back too far.", "Bending your elbows more as you go.", "Leaning forward."],
+    avoid=[
+        "Letting the handles pull your arms back too far.",
+        "Bending your elbows more as you go.",
+        "Leaning forward.",
+    ],
     watch=("shoulders", "Front shoulders: don't let them roll forward."),
     movement=move(
         key(0, merge(SEATED, shoulder=(8, 84, 0), elbow=(18, 90))),

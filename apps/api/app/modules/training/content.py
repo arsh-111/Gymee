@@ -1,6 +1,6 @@
 """The shape of library exercises and templates (B10: "seed data, checked by a schema").
 
-The web player reads the same shape (`features/exercises/player/movement.ts`). Checking it
+The 3D player reads the same shape (`packages/exercise-3d/src/movement/movement.ts`). Checking it
 here means a correction from the platform administrator (EXL-9) can never break the player.
 """
 

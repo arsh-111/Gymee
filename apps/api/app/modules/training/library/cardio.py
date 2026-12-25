@@ -29,6 +29,8 @@ JUMPING_JACK = exercise(
     movement=move(
         key(0, pose(hip=(0, 2, 6), shoulder=(0, 8, 0), knee=6)),
         key(0.5, pose(hip=(0, 20, 12), shoulder=(0, 165, 0), elbow=(10, 0), knee=8)),
+        # The feet jump apart and back, so neither stays put.
+        lock="none",
         tempo=1.2,
         view=(20, 6),
         close_view=(150, 15),
@@ -278,18 +280,48 @@ DUMBBELL_THRUSTER = exercise(
 TREADMILL_BELT_M = 0.18
 STRIDE_LEFT = pose(
     spine=(8, 0, 0),
-    l_hip=(55, 6, 0), l_knee=80, l_ankle=10,
-    r_hip=(-20, 6, 0), r_knee=25, r_ankle=-10,
-    l_shoulder=(-35, 8, 0), r_shoulder=(40, 8, 0), elbow=(90, 0),
+    l_hip=(55, 6, 0),
+    l_knee=80,
+    l_ankle=10,
+    r_hip=(-20, 6, 0),
+    r_knee=25,
+    r_ankle=-10,
+    l_shoulder=(-35, 8, 0),
+    r_shoulder=(40, 8, 0),
+    elbow=(90, 0),
 )
 STRIDE_RIGHT = pose(
     spine=(8, 0, 0),
-    r_hip=(55, 6, 0), r_knee=80, r_ankle=10,
-    l_hip=(-20, 6, 0), l_knee=25, l_ankle=-10,
-    r_shoulder=(-35, 8, 0), l_shoulder=(40, 8, 0), elbow=(90, 0),
+    r_hip=(55, 6, 0),
+    r_knee=80,
+    r_ankle=10,
+    l_hip=(-20, 6, 0),
+    l_knee=25,
+    l_ankle=-10,
+    r_shoulder=(-35, 8, 0),
+    l_shoulder=(40, 8, 0),
+    elbow=(90, 0),
 )
-STRIDE_PASSING_LEFT = pose(spine=(8, 0, 0), l_hip=(20, 6, 0), l_knee=95, l_ankle=20, r_hip=(5, 6, 0), r_knee=12, shoulder=(0, 8, 0), elbow=(90, 0))
-STRIDE_PASSING_RIGHT = pose(spine=(8, 0, 0), r_hip=(20, 6, 0), r_knee=95, r_ankle=20, l_hip=(5, 6, 0), l_knee=12, shoulder=(0, 8, 0), elbow=(90, 0))
+STRIDE_PASSING_LEFT = pose(
+    spine=(8, 0, 0),
+    l_hip=(20, 6, 0),
+    l_knee=95,
+    l_ankle=20,
+    r_hip=(5, 6, 0),
+    r_knee=12,
+    shoulder=(0, 8, 0),
+    elbow=(90, 0),
+)
+STRIDE_PASSING_RIGHT = pose(
+    spine=(8, 0, 0),
+    r_hip=(20, 6, 0),
+    r_knee=95,
+    r_ankle=20,
+    l_hip=(5, 6, 0),
+    l_knee=12,
+    shoulder=(0, 8, 0),
+    elbow=(90, 0),
+)
 
 TREADMILL_RUN = exercise(
     "treadmill-run",

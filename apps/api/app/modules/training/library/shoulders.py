@@ -242,7 +242,9 @@ REVERSE_PEC_DECK = exercise(
         tempo=3.0,
         squeeze=0.5,
         pos=SEATED_ROOT,
-        props=[{"kind": "machine", "model": "pec_deck", "at": "pelvis", "offset": [0.0, -0.11, 0.0], "rot": [0, 180, 0]}],
+        props=[
+            {"kind": "machine", "model": "pec_deck", "at": "pelvis", "offset": [0.0, -0.11, 0.0], "rot": [0, 180, 0]}
+        ],
         view=(150, 15),
         close_view=(165, 25),
         plant_feet=True,

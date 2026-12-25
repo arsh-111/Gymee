@@ -41,6 +41,18 @@ export async function fetchBody(headerUrl: string, signal?: AbortSignal): Promis
   return { header, buffer: await binaryResponse.arrayBuffer() };
 }
 
+let loading: Promise<BodySource> | null = null;
+
+/** The body, downloaded once per page and shared by every player opened after. A failed
+ * download is forgotten so the next player tries again (it may be back online). */
+export function loadBody(headerUrl: string): Promise<BodySource> {
+  loading ??= fetchBody(headerUrl).catch((error: unknown) => {
+    loading = null;
+    throw error;
+  });
+  return loading;
+}
+
 /** Centimetres in the file to metres on screen. */
 export function metresPerCentimetre(header: BodyHeader): number {
   const tall = (header.joints.headTop as number) - (header.joints.soleY as number);

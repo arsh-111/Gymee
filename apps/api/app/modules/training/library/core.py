@@ -346,7 +346,18 @@ CABLE_CRUNCH = exercise(
     movement=move(
         # Kneeling: shins flat behind, thighs upright, hands beside the head.
         key(0, pose(hip=(18, 8, 0), knee=100, ankle=35, spine=(8, 0, 0), shoulder=(150, 22, 0), elbow=(135, 0))),
-        key(0.5, pose(hip=(30, 8, 0), knee=110, ankle=35, spine=(45, 0, 0), chest=(22, 0, 0), shoulder=(150, 22, 0), elbow=(135, 0))),
+        key(
+            0.5,
+            pose(
+                hip=(30, 8, 0),
+                knee=110,
+                ankle=35,
+                spine=(45, 0, 0),
+                chest=(22, 0, 0),
+                shoulder=(150, 22, 0),
+                elbow=(135, 0),
+            ),
+        ),
         lock="knees",
         ground=0.0,
         tempo=3.0,
@@ -374,7 +385,11 @@ AB_WHEEL = exercise(
         "Pull the wheel back toward your knees using your stomach.",
     ],
     feel="Your whole stomach, working hard to hold you straight.",
-    avoid=["Letting your lower back sag.", "Rolling out further than you can control.", "Bending at the hips to come back."],
+    avoid=[
+        "Letting your lower back sag.",
+        "Rolling out further than you can control.",
+        "Bending at the hips to come back.",
+    ],
     watch=("lower_back", "Lower back: don't let it sag."),
     movement=move(
         # Worked out so the shins stay flat on the floor: knee bend = 90 - body tilt + hip
@@ -411,8 +426,28 @@ DUMBBELL_SIDE_BEND = exercise(
     avoid=["Leaning forward or back.", "Twisting your shoulders.", "Using a weight so heavy you lose your balance."],
     watch=("lower_back", "Lower back: bend sideways only."),
     movement=move(
-        key(0, pose(hip=(0, 6, 8), spine=(0, -14, 0), chest=(0, -8, 0), l_shoulder=(0, 8, 0), r_shoulder=(0, 6, 0), l_elbow=(60, 0))),
-        key(0.5, pose(hip=(0, 6, 8), spine=(0, 10, 0), chest=(0, 6, 0), l_shoulder=(0, 8, 0), r_shoulder=(0, 6, 0), l_elbow=(60, 0))),
+        key(
+            0,
+            pose(
+                hip=(0, 6, 8),
+                spine=(0, -14, 0),
+                chest=(0, -8, 0),
+                l_shoulder=(0, 8, 0),
+                r_shoulder=(0, 6, 0),
+                l_elbow=(60, 0),
+            ),
+        ),
+        key(
+            0.5,
+            pose(
+                hip=(0, 6, 8),
+                spine=(0, 10, 0),
+                chest=(0, 6, 0),
+                l_shoulder=(0, 8, 0),
+                r_shoulder=(0, 6, 0),
+                l_elbow=(60, 0),
+            ),
+        ),
         tempo=3.0,
         squeeze=0.5,
         props=[{"kind": "dumbbell", "hold": "r_hand"}],

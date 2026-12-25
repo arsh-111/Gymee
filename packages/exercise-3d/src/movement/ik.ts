@@ -72,7 +72,7 @@ export function reachWithArm(rig: Rig, side: Side, target: THREE.Vector3): void 
   const s = rig.sides[side];
   // The grip is not on the forearm's line, so aim the wrist where the grip lands on target.
   const offset = worldPosition(s.grip).sub(worldPosition(s.wrist));
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 6; pass++) {
     reach(s.shoulder, s.elbow, s.wrist, target.clone().sub(offset), true);
     offset.copy(worldPosition(s.grip).sub(worldPosition(s.wrist)));
   }

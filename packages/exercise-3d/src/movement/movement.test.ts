@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameAt, type Key, type Movement } from "@/features/exercises/player/movement";
+import { frameAt, type Key, type Movement } from "./movement";
 
 function movementOf(keys: Key[]): Movement {
   return {

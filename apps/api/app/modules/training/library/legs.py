@@ -741,8 +741,30 @@ CABLE_GLUTE_KICKBACK = exercise(
     avoid=["Arching your back to kick higher.", "Swinging the leg.", "Twisting your hips open."],
     watch=("lower_back", "Lower back: don't arch to kick higher."),
     movement=move(
-        key(0, pose(spine=(14, 0, 0), l_hip=(14, 4, 6), l_knee=8, r_hip=(30, 2, 0), r_knee=25, shoulder=(68, 10, 0), elbow=(12, -90))),
-        key(0.5, pose(spine=(14, 0, 0), l_hip=(14, 4, 6), l_knee=8, r_hip=(-22, 2, 0), r_knee=8, shoulder=(68, 10, 0), elbow=(12, -90))),
+        key(
+            0,
+            pose(
+                spine=(14, 0, 0),
+                l_hip=(14, 4, 6),
+                l_knee=8,
+                r_hip=(30, 2, 0),
+                r_knee=25,
+                shoulder=(68, 10, 0),
+                elbow=(12, -90),
+            ),
+        ),
+        key(
+            0.5,
+            pose(
+                spine=(14, 0, 0),
+                l_hip=(14, 4, 6),
+                l_knee=8,
+                r_hip=(-22, 2, 0),
+                r_knee=8,
+                shoulder=(68, 10, 0),
+                elbow=(12, -90),
+            ),
+        ),
         lock="l_foot",
         tempo=3.0,
         squeeze=0.5,

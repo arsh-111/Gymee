@@ -5,8 +5,8 @@ import { frameAt, type Frame, type Movement } from "./movement";
 /**
  * Keeping the body where it belongs (EXL-2): the locked point stays put (feet on the floor,
  * hands on the bar, pelvis on the bench), resting points sit on their surface, and the
- * whole body is lifted for the air time of a jump. Ported from the first player unchanged
- * in behaviour; only the measurements come from the anatomical body.
+ * whole body is lifted for the air time of a jump. The lock holds one point; `perform`
+ * then plants each locked foot and keeps every foot above the floor.
  */
 
 const world = (object: THREE.Object3D, local?: THREE.Vector3) =>
