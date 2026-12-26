@@ -35,10 +35,11 @@ export async function fetchBody(headerUrl: string, signal?: AbortSignal): Promis
   const headerResponse = await fetch(headerUrl, { signal });
   if (!headerResponse.ok) throw new Error(`body header ${headerResponse.status}`);
   const header = (await headerResponse.json()) as BodyHeader;
-  const base = headerUrl.slice(0, headerUrl.lastIndexOf("/") + 1);
-  // A bare file name only, so the header can never send the download outside its own folder.
-  if (!/^[\w.-]+$/.test(header.binary) || header.binary.startsWith(".")) throw new Error("body header names a bad file");
-  const binaryResponse = await fetch(base + header.binary, { signal });
+  // The build writes both files with one hash (scripts/body/write.mjs), so the binary's address
+  // comes from ours, never from downloaded text.
+  const binaryUrl = headerUrl.replace(/\.json$/, ".bin");
+  if (binaryUrl.slice(binaryUrl.lastIndexOf("/") + 1) !== header.binary) throw new Error("body header names a different file");
+  const binaryResponse = await fetch(binaryUrl, { signal });
   if (!binaryResponse.ok) throw new Error(`body binary ${binaryResponse.status}`);
   return { header, buffer: await binaryResponse.arrayBuffer() };
 }
