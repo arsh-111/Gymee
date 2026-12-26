@@ -271,6 +271,9 @@ def sign_up(
     check_code(mobile, "signup", code)
     existing = find_user_id(session, mobile)
     if existing:
+        if has_staff_role(session, existing):
+            # AUTH-2: a code alone must not sign in an owner or front desk, here either.
+            raise AppError("password_required", "Sign in with your password.", 403, "mobile")
         return existing
     user_id = create_user(session, mobile=mobile, name=name, date_of_birth=date_of_birth)
     record_consent(session, user_id, "privacy_notice", parent_name.strip() if minor and parent_name else None)
@@ -459,6 +462,7 @@ def export_personal_data(session: Session, user_id: UUID) -> dict[str, Any]:
             "mobile": user.mobile,
             "date_of_birth": user.date_of_birth,
             "email": user.email,
+            "google_subject": user.google_subject,
             "created_at": user.created_at,
         },
         "consents": [
@@ -509,6 +513,7 @@ def delete_account(session: Session, user_id: UUID, code: str) -> None:
             email=None,
             date_of_birth=None,
             password_hash=None,
+            google_subject=None,
             photo_key=None,
             promo_opt_out=True,
             deleted_at=clock.now(),

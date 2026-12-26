@@ -16,6 +16,7 @@ class User(Base):
     email: Mapped[str | None] = mapped_column(Text)
     date_of_birth: Mapped[date | None]
     password_hash: Mapped[str | None] = mapped_column(Text)
+    google_subject: Mapped[str | None] = mapped_column(Text, unique=True)
     photo_key: Mapped[str | None] = mapped_column(Text)
     is_platform_admin: Mapped[bool] = mapped_column(default=False)
     is_exercise_reviewer: Mapped[bool] = mapped_column(default=False)

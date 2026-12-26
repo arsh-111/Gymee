@@ -63,6 +63,8 @@ class Me(BaseModel):
     mobile: str
     date_of_birth: date | None
     email: str | None
+    # AUTH-7: a Google account signs in to this account.
+    has_google: bool
     is_platform_admin: bool
     is_exercise_reviewer: bool
     consents: list[str]
@@ -75,3 +77,13 @@ class DeleteAccount(BaseModel):
 
 class ConsentIn(BaseModel):
     is_given: bool
+
+
+class GoogleStatus(BaseModel):
+    """AUTH-7: whether "Continue with Google" is offered, and the Google account waiting
+    for the person to confirm their number, if any."""
+
+    is_available: bool
+    is_waiting: bool = False
+    pending_email: str | None = None
+    pending_name: str | None = None

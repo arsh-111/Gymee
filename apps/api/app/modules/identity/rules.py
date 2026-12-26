@@ -6,7 +6,7 @@ ADULT_AGE = 18
 CODE_LIFETIME_SECONDS = 300  # AUTH-4: one-time codes expire in 5 minutes.
 MAX_CODE_ATTEMPTS = 5  # AUTH-4: and lock after 5 wrong attempts.
 MIN_PASSWORD_LENGTH = 8
-NOTICE_VERSION = "2026-12-draft"  # Bump when the privacy notice text changes.
+NOTICE_VERSION = "2026-12-draft-2"  # Bump when the privacy notice text changes.
 
 CONSENT_PURPOSES = ("privacy_notice", "health_data", "promotional_messages", "location")
 
@@ -30,3 +30,14 @@ def password_problem(password: str) -> str | None:
     if password.isdigit():
         return "Use letters as well as numbers."
     return None
+
+
+GOOGLE_FLOW_SECONDS = 600  # AUTH-7: a Google sign-in, including confirming the number, must finish in 10 minutes.
+
+
+def safe_next_path(path: str | None) -> str | None:
+    """Where to go after signing in, only if it is a path on this site. `//host` and
+    `/\\host` are other sites to a browser, so they are refused like full addresses."""
+    if not path or not path.startswith("/") or path.startswith(("//", "/\\")) or any(c in path for c in "\r\n"):
+        return None
+    return path

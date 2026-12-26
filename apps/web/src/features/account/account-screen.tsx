@@ -26,6 +26,7 @@ export function AccountScreen({ children }: { children?: React.ReactNode }) {
         <GymsCard />
         {children}
         <ConsentsCard consents={me.data.consents} onChanged={me.reload} />
+        {me.data.has_google && <GoogleCard onChanged={me.reload} />}
         <DataCard />
         <DeleteAccountCard />
         {me.data.is_exercise_reviewer && (
@@ -186,6 +187,32 @@ function DataCard() {
         </Button>
         <Button variant="secondary" onClick={() => void deleteTraining()} disabled={isBusy}>
           {t("account.delete_training")}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/** AUTH-7: the person can stop Google signing them in; the number and code still work. */
+function GoogleCard({ onChanged }: { onChanged: () => void }) {
+  const { isBusy, error, run } = useFormAction();
+
+  async function stop() {
+    const done = await run(async () => {
+      unwrap(await api.DELETE("/api/v1/me/google"));
+      return true;
+    });
+    if (done) onChanged();
+  }
+
+  return (
+    <Card className="stack">
+      <h2>{t("account.google")}</h2>
+      <p className="muted">{t("account.google_on")}</p>
+      <FormError error={error} />
+      <div>
+        <Button variant="secondary" onClick={() => void stop()} disabled={isBusy}>
+          {t("account.google_stop")}
         </Button>
       </div>
     </Card>

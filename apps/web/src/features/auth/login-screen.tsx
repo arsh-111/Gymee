@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, unwrap } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/state-view";
 import { AuthFrame } from "./auth-frame";
+import { GoogleButton, GoogleNotice, useGoogleStatus } from "./google-sign-in";
 import { goHome } from "./go-home";
 import { useFormAction } from "./use-form-action";
 import styles from "./auth.module.css";
@@ -17,16 +18,25 @@ type Step = "mobile" | "code" | "password" | "second_factor";
 
 /**
  * AUTH-1, AUTH-2. Members and trainers get a code; owners and front desk use a password,
- * plus a code on a new device. B1: "New here? Create a free account".
+ * plus a code on a new device. B1: "New here? Create a free account". AUTH-7: or continue
+ * with Google; the first time, the person then confirms their number here with a code.
  */
 export function LoginScreen() {
-  const next = useSearchParams().get("next");
+  const params = useSearchParams();
+  const next = params.get("next");
+  const googleOutcome = params.get("google");
+  const google = useGoogleStatus();
   const nextQuery = next ? `&next=${encodeURIComponent(next)}` : "";
   const [step, setStep] = useState<Step>("mobile");
   const [mobile, setMobile] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const { isBusy, error, setError, run } = useFormAction();
+
+  // AUTH-7: Google signed the person in; send them on as after any other sign-in.
+  useEffect(() => {
+    if (googleOutcome === "signed_in") void goHome(next);
+  }, [googleOutcome, next]);
 
   async function sendCode() {
     const sent = await run(async () =>
@@ -74,6 +84,7 @@ export function LoginScreen() {
   return (
     <AuthFrame title={t("login.title")}>
       <form className="stack" onSubmit={submit} noValidate>
+        <GoogleNotice outcome={googleOutcome} status={google} />
         {!isNewNumber && !isPasswordNeeded && <FormError error={error} />}
         {isNewNumber && (
           <p role="alert">
@@ -120,6 +131,13 @@ export function LoginScreen() {
           {step === "mobile" ? t("login.send_code") : t("login.sign_in")}
         </Button>
       </form>
+
+      {step === "mobile" && !google?.is_waiting && (
+        <>
+          <p className={styles.or}>{t("google.or")}</p>
+          <GoogleButton next={next} status={google} />
+        </>
+      )}
 
       <div className={styles.links}>
         {step === "code" && (

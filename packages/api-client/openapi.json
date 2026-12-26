@@ -3195,6 +3195,47 @@
         "title": "FromTemplateIn",
         "type": "object"
       },
+      "GoogleStatus": {
+        "description": "AUTH-7: whether \"Continue with Google\" is offered, and the Google account waiting\nfor the person to confirm their number, if any.",
+        "properties": {
+          "is_available": {
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_waiting": {
+            "default": false,
+            "title": "Is Waiting",
+            "type": "boolean"
+          },
+          "pending_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Email"
+          },
+          "pending_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Name"
+          }
+        },
+        "required": [
+          "is_available"
+        ],
+        "title": "GoogleStatus",
+        "type": "object"
+      },
       "GymMembership": {
         "properties": {
           "city": {
@@ -4786,6 +4827,10 @@
             "title": "Gyms",
             "type": "array"
           },
+          "has_google": {
+            "title": "Has Google",
+            "type": "boolean"
+          },
           "is_exercise_reviewer": {
             "title": "Is Exercise Reviewer",
             "type": "boolean"
@@ -4814,6 +4859,7 @@
           "mobile",
           "date_of_birth",
           "email",
+          "has_google",
           "is_platform_admin",
           "is_exercise_reviewer",
           "consents",
@@ -11288,6 +11334,146 @@
         ]
       }
     },
+    "/api/v1/auth/google": {
+      "get": {
+        "description": "AUTH-7: whether to offer \"Continue with Google\", and who is waiting to be linked.",
+        "operationId": "google_status_api_v1_auth_google_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Google Status",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/v1/auth/google/callback": {
+      "get": {
+        "description": "AUTH-7: Google sends the browser back here. Always answers with a redirect to the sign-in\nscreen, with `google=` naming what happened: signed_in, confirm, failed, cancelled or\npassword_required.",
+        "operationId": "google_callback_api_v1_auth_google_callback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "error",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Google Callback",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/v1/auth/google/start": {
+      "get": {
+        "description": "AUTH-7: send the browser to Google. 404 when Google sign-in is off.",
+        "operationId": "google_start_api_v1_auth_google_start_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "next",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Next"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Google Start",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "description": "AUTH-2: owners and front desk. A new device also needs a one-time code.",
@@ -13822,6 +14008,21 @@
         "summary": "Own Fees",
         "tags": [
           "billing"
+        ]
+      }
+    },
+    "/api/v1/me/google": {
+      "delete": {
+        "description": "AUTH-7: stop signing in with Google; the number and code still work.",
+        "operationId": "unlink_google_api_v1_me_google_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Unlink Google",
+        "tags": [
+          "sign-in"
         ]
       }
     },
