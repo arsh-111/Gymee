@@ -40,7 +40,7 @@ OVERHEAD_PRESS = exercise(
         tempo=3.2,
         props=[{"kind": "barbell", "hold": "hands"}],
         view=(60, 8),
-        close_view=(50, 10),
+        close_view=(90, 5),  # side on: from the front the raised arm hides the deltoid
     ),
 )
 

@@ -78,7 +78,7 @@ async function showExercise(slug: string, phase: number, zoom: number, angle?: [
   let distance: number;
   let direction: THREE.Vector3;
   if (zoom) {
-    direction = viewDirection(closeDirection(movement, performance.mainGroups));
+    direction = viewDirection(angle ?? closeDirection(movement, performance.mainGroups));
     ({ target, distance } = closeUpFraming(body, performance.mainGroups, direction, aspect));
   } else {
     target = whole.centre;

@@ -654,7 +654,7 @@ HIP_MACHINE_SIT = {"hip": [70.0, 6.0, 0.0], "knee": [90.0]}
 HIP_MACHINE_ROOT = (0.0, 0.555, 0.0)
 
 
-def on_hip_machine(model: str, *keys: dict[str, Any]) -> dict[str, Any]:
+def on_hip_machine(model: str, *keys: dict[str, Any], close_view: tuple[int, int] = (70, 22)) -> dict[str, Any]:
     """Seated on the hip abduction or adduction machine, back against its reclined pad."""
     return move(
         *keys,
@@ -666,7 +666,7 @@ def on_hip_machine(model: str, *keys: dict[str, Any]) -> dict[str, Any]:
         rot=(-20, 0, 0),
         props=[{"kind": "machine", "model": model, "at": "pelvis", "offset": [0.0, -0.11, 0.0]}],
         view=(25, 25),
-        close_view=(70, 22),
+        close_view=close_view,
         plant_hand=("both", 0.55),
     )
 
@@ -693,6 +693,8 @@ HIP_ABDUCTION = exercise(
         "hip_abduction",
         key(0, merge(HIP_MACHINE_SIT, shoulder=(12, 20, 0), elbow=(30, 0))),
         key(0.5, merge(HIP_MACHINE_SIT, hip=(70, 40, 0), shoulder=(12, 20, 0), elbow=(30, 0))),
+        # From behind the side: the outer hip is under the knee pad when seen from the front or the side.
+        close_view=(110, 30),
     ),
 )
 
