@@ -17,12 +17,13 @@ Created in phase 0. Keep this list true. Run make from a POSIX shell (Git Bash o
 | Command | Does |
 | --- | --- |
 | `make up` / `make down` | Start or stop everything locally |
-| `make check` | Formatting, lint, types and all fast tests. Must pass before every commit |
+| `make check` | Formatting, lint, types and all fast tests, including the 3D player package. Must pass before every commit |
 | `make test-api` / `make test-web` / `make test-e2e` | One test group |
 | `make migrate` / `make migration name="add plan version"` | Apply or create a database change |
 | `make seed` | Sample gym, people and exercises. Development only |
 | `make client` | Regenerate the TypeScript client from the API |
-| `make figures` | Development only: export the exercise poses for the contact sheet at `/dev/figures` |
+| `make figures` | Development only: export the exercise library for the 3D viewing page and the player's tests |
+| `make stills` | Development only: render each exercise's still picture into `apps/web/public/exercise-stills` (shown at `/dev/figures`) |
 
 ## Rules that must never break
 

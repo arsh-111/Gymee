@@ -3099,7 +3099,7 @@ export interface components {
              * To
              * @enum {string}
              */
-            to: "hands" | "r_hand" | "l_hand";
+            to: "hands" | "r_hand" | "l_hand" | "r_foot" | "l_foot";
         };
         /** CallList */
         CallList: {
@@ -3510,9 +3510,9 @@ export interface components {
             level: "beginner" | "intermediate" | "advanced";
             movement: components["schemas"]["Movement"];
             /** Muscles Helper */
-            muscles_helper: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            muscles_helper: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "abductors" | "calves")[];
             /** Muscles Main */
-            muscles_main: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            muscles_main: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "abductors" | "calves")[];
             /** Name */
             name: string;
             /**
@@ -3601,9 +3601,9 @@ export interface components {
              */
             level: "beginner" | "intermediate" | "advanced";
             /** Muscles Helper */
-            muscles_helper: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            muscles_helper: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "abductors" | "calves")[];
             /** Muscles Main */
-            muscles_main: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves")[];
+            muscles_main: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "abductors" | "calves")[];
             /** Name */
             name: string;
             /**
@@ -3933,6 +3933,8 @@ export interface components {
         };
         /** HeldBarbell */
         HeldBarbell: {
+            /** Grip */
+            grip?: number | null;
             /**
              * Hold
              * @enum {string}
@@ -3945,6 +3947,8 @@ export interface components {
             kind: "barbell";
             /** Length */
             length?: number | null;
+            /** Path */
+            path?: "vertical" | null;
         };
         /** HeldDumbbell */
         HeldDumbbell: {
@@ -4237,6 +4241,32 @@ export interface components {
             /** Signed In */
             signed_in: boolean;
         };
+        /**
+         * Machine
+         * @description A gym machine; its moving parts follow the body (the player's `machines.ts`).
+         */
+        Machine: {
+            /** At */
+            at?: ("feet" | "l_foot" | "r_foot" | "hands" | "pelvis" | "chest" | "head") | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "machine";
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "chest_press" | "pec_deck" | "hip_abduction" | "hip_adduction" | "preacher" | "back_extension" | "treadmill" | "bike" | "rower" | "ab_wheel" | "leg_press";
+            /** Offset */
+            offset?: number[] | null;
+            /** Pos */
+            pos?: number[] | null;
+            /** Rot */
+            rot?: number[] | null;
+            /** Y */
+            y?: number | null;
+        };
         /** ManualIn */
         ManualIn: {
             /**
@@ -4526,6 +4556,8 @@ export interface components {
         };
         /** Movement */
         Movement: {
+            /** Close View */
+            close_view?: number[] | null;
             floor?: components["schemas"]["Floor"] | null;
             /**
              * Ground
@@ -4539,12 +4571,17 @@ export interface components {
              * @default feet
              * @enum {string}
              */
-            lock: "feet" | "l_foot" | "hands" | "pelvis" | "none";
+            lock: "feet" | "l_foot" | "hands" | "pelvis" | "knees" | "none";
+            /** Plant Feet */
+            plant_feet?: boolean | null;
+            plant_hand?: components["schemas"]["PlantedHand"] | null;
             /**
              * Props
              * @default []
              */
-            props: (components["schemas"]["HeldBarbell"] | components["schemas"]["HeldDumbbells"] | components["schemas"]["HeldDumbbell"] | components["schemas"]["HeldKettlebell"] | components["schemas"]["Bench"] | components["schemas"]["Box"] | components["schemas"]["Bar"] | components["schemas"]["Cable"] | components["schemas"]["Mat"] | components["schemas"]["Pad"])[];
+            props: (components["schemas"]["HeldBarbell"] | components["schemas"]["HeldDumbbells"] | components["schemas"]["HeldDumbbell"] | components["schemas"]["HeldKettlebell"] | components["schemas"]["Bench"] | components["schemas"]["Box"] | components["schemas"]["Bar"] | components["schemas"]["Cable"] | components["schemas"]["Mat"] | components["schemas"]["Pad"] | components["schemas"]["Machine"])[];
+            /** Rhythm */
+            rhythm?: ("rep" | "cycle" | "hold") | null;
             /**
              * @default {
              *       "pos": [
@@ -5152,6 +5189,16 @@ export interface components {
              * Format: uuid
              */
             version_id: string;
+        };
+        /** PlantedHand */
+        PlantedHand: {
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "l" | "r" | "both";
+            /** Y */
+            y: number;
         };
         /** PlatformGym */
         PlatformGym: {
@@ -7280,7 +7327,7 @@ export interface operations {
         parameters: {
             query?: {
                 body_part?: ("chest" | "back" | "shoulders" | "arms" | "legs" | "core" | "cardio") | null;
-                muscle?: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "calves") | null;
+                muscle?: ("chest" | "front_delts" | "side_delts" | "rear_delts" | "biceps" | "triceps" | "forearms" | "traps" | "upper_back" | "lats" | "lower_back" | "abs" | "obliques" | "glutes" | "hip_flexors" | "quads" | "hamstrings" | "adductors" | "abductors" | "calves") | null;
                 equipment?: ("bodyweight" | "barbell" | "dumbbell" | "kettlebell" | "bench" | "cable" | "machine" | "pullup_bar" | "mat" | "box") | null;
                 query?: string | null;
             };

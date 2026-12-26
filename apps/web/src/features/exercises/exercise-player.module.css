@@ -1,0 +1,200 @@
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: min(62vh, 480px);
+  min-height: 300px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--stage);
+  /* The 3D view handles drag and pinch itself. */
+  touch-action: none;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--stage);
+}
+
+.player > .still {
+  height: min(62vh, 480px);
+  min-height: 300px;
+  border-radius: var(--radius-card);
+}
+
+.overlayNote {
+  position: absolute;
+  inset: auto var(--space-3) var(--space-3);
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mainLine,
+.watchLine {
+  stroke-width: 1.5;
+  transition: opacity 0.2s;
+}
+
+.mainLine {
+  stroke: #fff;
+}
+
+.watchLine {
+  stroke: var(--watch);
+}
+
+.mainTag,
+.watchTag {
+  position: absolute;
+  left: var(--space-2);
+  max-width: min(60%, 260px);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  pointer-events: none;
+}
+
+.mainTag {
+  top: var(--space-2);
+  display: grid;
+  gap: 2px;
+  background: rgb(12 18 32 / 0.82);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.35);
+}
+
+.word {
+  font-size: var(--text-min);
+}
+
+.meter {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--muscle-stretch);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--muscle-squeeze);
+}
+
+.watchTag {
+  bottom: var(--space-2);
+  background: var(--watch);
+  color: var(--ink);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.speed select {
+  min-height: var(--control-min);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-2);
+  background: var(--surface);
+  font: inherit;
+}
+
+.scrub {
+  flex: 1;
+  min-width: 140px;
+  display: flex;
+}
+
+.scrub input {
+  width: 100%;
+  min-height: var(--control-min);
+  accent-color: var(--primary);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-min);
+}
+
+.legend {
+  font-size: var(--text-small);
+  color: var(--muted);
+  margin: 0;
+}
+
+.swatchStretch,
+.swatchSqueeze,
+.swatchHelper,
+.swatchIdle,
+.swatchWatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-left: var(--space-2);
+}
+
+.swatchStretch {
+  background: var(--muscle-stretch);
+}
+
+.swatchSqueeze {
+  background: var(--muscle-squeeze);
+}
+
+.swatchHelper {
+  background: var(--muscle-helper);
+}
+
+/* Muscles that are not working are drawn darker. */
+.swatchIdle {
+  background: #5a1a1a;
+}
+
+.swatchWatch {
+  background: var(--watch);
+}
+
+.notice {
+  margin: 0;
+  color: var(--muted);
+}
+
+.credit {
+  margin: 0;
+  font-size: var(--text-min);
+  color: var(--muted);
+}

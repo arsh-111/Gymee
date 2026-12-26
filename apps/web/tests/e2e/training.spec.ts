@@ -23,8 +23,11 @@ test("A new person gets a schedule, opens an exercise in 3D and logs a workout",
   // EXL-7: the animation opens from the schedule.
   const firstDay = person.locator("section").filter({ hasText: "Full body A" });
   await firstDay.getByRole("link").first().click();
-  await expect(person.getByRole("img", { name: "A 3D figure doing the exercise" })).toBeVisible();
-  await expect(person.locator("canvas")).toBeVisible();
+  await expect(person.getByRole("img", { name: "A 3D figure doing the exercise" })).toBeVisible({
+    timeout: 30_000,
+  });
+  // The body is downloaded once (1.8 MB), then built on the phone.
+  await expect(person.locator("canvas")).toBeVisible({ timeout: 30_000 });
   await expect(person.getByRole("heading", { name: "How to do it" })).toBeVisible();
   await person.getByRole("button", { name: "Pause" }).click();
   await expect(person.getByRole("button", { name: "Play" })).toBeVisible();

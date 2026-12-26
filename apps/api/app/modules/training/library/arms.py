@@ -1,6 +1,17 @@
 """Arm exercises (EXL-1). Every pose is a draft until a trainer approves it (EXL-8)."""
 
-from app.modules.training.library.poses import BENCH_LIE, STAND, exercise, key, merge, move, on_flat_bench, pose
+from app.modules.training.library.poses import (
+    BENCH_LIE,
+    SEATED,
+    SEATED_ROOT,
+    STAND,
+    exercise,
+    key,
+    merge,
+    move,
+    on_flat_bench,
+    pose,
+)
 
 DUMBBELLS = {"kind": "dumbbells", "hold": "hands"}
 
@@ -20,7 +31,7 @@ BARBELL_CURL = exercise(
     ],
     feel="The front of your upper arms.",
     avoid=["Leaning back to swing the bar up.", "Letting your elbows drift forward.", "Dropping the bar fast."],
-    watch=("elbows", "Elbows stay pinned to your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, shoulder=(4, 10, 0), elbow=(4, 90))),
         key(0.5, merge(STAND, shoulder=(14, 10, 0), elbow=(140, 90))),
@@ -32,7 +43,7 @@ BARBELL_CURL = exercise(
 
 DUMBBELL_CURL = exercise(
     "dumbbell-curl",
-    "Dumbbell curl",
+    "Alternating dumbbell curl",
     part="arms",
     pattern="biceps",
     level="beginner",
@@ -41,18 +52,22 @@ DUMBBELL_CURL = exercise(
     helpers=["forearms"],
     steps=[
         "Stand tall with a dumbbell in each hand, palms facing forward.",
-        "Keep your elbows by your sides and curl the weights up toward your shoulders.",
-        "Squeeze at the top, then lower slowly until your arms are straight.",
+        "Keep your elbows by your sides and curl one weight up toward your shoulder.",
+        "Lower it slowly while the other arm curls up.",
+        "Keep swapping arms at an even pace.",
     ],
     feel="The front of your upper arms.",
     avoid=["Swinging your body to lift the weight.", "Moving your elbows forward.", "Dropping the weights quickly."],
-    watch=("elbows", "Elbows stay pinned to your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
-        key(0, merge(STAND, shoulder=(4, 6, 0), elbow=(4, 85))),
-        key(0.5, merge(STAND, shoulder=(14, 6, 0), elbow=(140, 85))),
-        tempo=2.8,
+        # One arm curls while the other lowers: a repeating movement at an even pace.
+        key(0, merge(STAND, l_shoulder=(4, 6, 0), l_elbow=(4, 85), r_shoulder=(14, 6, 0), r_elbow=(140, 85))),
+        key(0.5, merge(STAND, l_shoulder=(14, 6, 0), l_elbow=(140, 85), r_shoulder=(4, 6, 0), r_elbow=(4, 85))),
+        tempo=4.6,
+        squeeze=None,
         props=[DUMBBELLS],
-        view=(40, 5),
+        view=(30, 5),
+        rhythm="cycle",
     ),
 )
 
@@ -63,7 +78,8 @@ HAMMER_CURL = exercise(
     pattern="biceps",
     level="beginner",
     equipment=["dumbbell"],
-    main=["biceps", "forearms"],
+    main=["biceps"],
+    helpers=["forearms"],
     steps=[
         "Stand tall with a dumbbell in each hand, palms facing your thighs.",
         "Keep your palms facing in and curl the weights up toward your shoulders.",
@@ -71,7 +87,7 @@ HAMMER_CURL = exercise(
     ],
     feel="The front and outside of your upper arms and your forearms.",
     avoid=["Swinging the weights.", "Turning your wrists.", "Letting your elbows move forward."],
-    watch=("wrists", "Wrists straight, thumbs pointing up."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, shoulder=(4, 6, 0), elbow=(4, 0))),
         key(0.5, merge(STAND, shoulder=(14, 6, 0), elbow=(135, 0))),
@@ -98,7 +114,7 @@ CABLE_CURL = exercise(
     ],
     feel="The front of your upper arms, all the way through the movement.",
     avoid=["Leaning back.", "Letting the weight pull your elbows forward.", "Rushing the way down."],
-    watch=("elbows", "Elbows stay by your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, shoulder=(8, 10, 0), elbow=(6, 90))),
         key(0.5, merge(STAND, shoulder=(16, 10, 0), elbow=(138, 90))),
@@ -116,6 +132,7 @@ TRICEPS_PUSHDOWN = exercise(
     level="beginner",
     equipment=["cable"],
     main=["triceps"],
+    helpers=["forearms"],
     steps=[
         "Face a high pulley holding a bar or rope, elbows bent at your sides.",
         "Lean forward slightly and keep your elbows still.",
@@ -124,7 +141,7 @@ TRICEPS_PUSHDOWN = exercise(
     ],
     feel="The back of your upper arms.",
     avoid=["Letting your elbows move forward and back.", "Leaning your body over the bar.", "Shrugging."],
-    watch=("elbows", "Elbows fixed at your sides."),
+    watch=("elbows", "Elbows: pinned to your sides."),
     movement=move(
         key(0, merge(STAND, spine=(8, 0, 0), shoulder=(-5, 8, 0), elbow=(100, -90))),
         key(0.5, merge(STAND, spine=(8, 0, 0), shoulder=(-5, 8, 0), elbow=(6, -90))),
@@ -142,6 +159,7 @@ OVERHEAD_TRICEPS_EXTENSION = exercise(
     level="beginner",
     equipment=["dumbbell"],
     main=["triceps"],
+    helpers=[],
     stresses=["shoulder"],
     steps=[
         "Hold one dumbbell with both hands above your head, arms straight.",
@@ -150,7 +168,7 @@ OVERHEAD_TRICEPS_EXTENSION = exercise(
     ],
     feel="The back of your upper arms, with a stretch at the bottom.",
     avoid=["Letting your elbows flare out wide.", "Arching your lower back.", "Lowering too fast."],
-    watch=("elbows", "Elbows point up and stay close to your head."),
+    watch=("elbows", "Elbows: pointing forward, not wide."),
     movement=move(
         key(0, merge(STAND, shoulder=(170, 12, 0), elbow=(10, 0))),
         key(0.5, merge(STAND, shoulder=(170, 12, 0), elbow=(130, 0))),
@@ -158,6 +176,7 @@ OVERHEAD_TRICEPS_EXTENSION = exercise(
         squeeze=0.0,
         props=[{"kind": "dumbbell", "hold": "hands"}],
         view=(70, 8),
+        close_view=(95, 5),
     ),
 )
 
@@ -169,6 +188,7 @@ SKULL_CRUSHER = exercise(
     level="intermediate",
     equipment=["barbell", "bench"],
     main=["triceps"],
+    helpers=[],
     stresses=["shoulder"],
     steps=[
         "Lie on a bench holding a short bar above your chest with straight arms.",
@@ -178,11 +198,12 @@ SKULL_CRUSHER = exercise(
     ],
     feel="The back of your upper arms.",
     avoid=["Moving your upper arms as you lower.", "Letting your elbows flare out.", "Using too heavy a bar."],
-    watch=("elbows", "Upper arms still; only the elbows bend."),
+    watch=("elbows", "Elbows: still, don't let them open."),
     movement=on_flat_bench(
         key(0, merge(BENCH_LIE, shoulder=(100, 10, 0), elbow=(6, -90))),
         key(0.5, merge(BENCH_LIE, shoulder=(100, 10, 0), elbow=(115, -90))),
         tempo=3.0,
+        close_view=(100, 25),
         props=[{"kind": "barbell", "hold": "hands", "length": 1.2}],
     ),
 )
@@ -205,7 +226,7 @@ BENCH_DIP = exercise(
     ],
     feel="The back of your upper arms.",
     avoid=["Dropping too low.", "Letting your hips drift away from the bench.", "Shrugging your shoulders."],
-    watch=("shoulders", "Shoulders down; stop before they ache."),
+    watch=("shoulders", "Front shoulders: stop if they pinch."),
     movement=move(
         key(0, pose(shoulder=(-35, 12, 0), elbow=(4, 0), hip=(80, 8, 0), knee=80)),
         key(0.5, pose(shoulder=(-75, 15, 0), elbow=(90, 0), hip=(95, 8, 0), knee=95)),
@@ -279,14 +300,86 @@ DIAMOND_PUSH_UP = exercise(
     ),
 )
 
+# Hinged forward with a flat back, knees soft (bent-over rows and kickbacks).
+BENT_OVER = pose(spine=(5, 0, 0), hip=(75, 6, 8), knee=18, ankle=-8)
+
+PREACHER_CURL = exercise(
+    "preacher-curl",
+    "Preacher curl",
+    part="arms",
+    pattern="biceps",
+    level="beginner",
+    equipment=["barbell", "machine"],
+    main=["biceps"],
+    helpers=["forearms"],
+    steps=[
+        "Sit at the preacher bench with the backs of your upper arms flat on the pad.",
+        "Hold the bar with your palms up, arms almost straight.",
+        "Curl the bar up toward your shoulders, keeping your arms on the pad.",
+        "Lower it slowly until your arms are almost straight again.",
+    ],
+    feel="The front of your upper arms, most at the bottom.",
+    avoid=["Lifting your elbows off the pad.", "Dropping the bar to the bottom.", "Leaning back to lift it."],
+    watch=("elbows", "Elbows: don't snap them straight."),
+    movement=move(
+        key(0, merge(SEATED, spine=(12, 0, 0), shoulder=(52, 14, 0), elbow=(18, 90))),
+        key(0.5, merge(SEATED, spine=(12, 0, 0), shoulder=(52, 14, 0), elbow=(125, 90))),
+        lock="pelvis",
+        ground=None,
+        tempo=3.0,
+        squeeze=0.5,
+        pos=SEATED_ROOT,
+        props=[
+            {"kind": "barbell", "hold": "hands", "length": 1.2},
+            {"kind": "machine", "model": "preacher", "at": "pelvis", "offset": [0.0, -0.11, 0.0]},
+        ],
+        view=(70, 10),
+        close_view=(75, 15),
+        plant_feet=True,
+    ),
+)
+
+TRICEPS_KICKBACK = exercise(
+    "triceps-kickback",
+    "Triceps kickback",
+    part="arms",
+    pattern="triceps",
+    level="beginner",
+    equipment=["dumbbell"],
+    main=["triceps"],
+    helpers=["rear_delts"],
+    stresses=["lower_back"],
+    steps=[
+        "Hold a dumbbell in each hand and hinge forward with a flat back, knees soft.",
+        "Lift your upper arms so they are in line with your body, elbows bent.",
+        "Straighten your arms back until they are in one line from shoulder to hand.",
+        "Bend your elbows slowly to bring the weights back down.",
+    ],
+    feel="The backs of your upper arms.",
+    avoid=["Letting your upper arms drop.", "Swinging the weights.", "Rounding your back."],
+    watch=("lower_back", "Lower back: keep it flat."),
+    movement=move(
+        key(0, merge(BENT_OVER, shoulder=(-8, 10, 0), elbow=(95, 0))),
+        key(0.5, merge(BENT_OVER, shoulder=(-14, 10, 0), elbow=(6, 0))),
+        tempo=3.0,
+        squeeze=0.5,
+        rot=(65, 0, 0),
+        props=[DUMBBELLS],
+        view=(80, 12),
+        close_view=(120, 20),
+    ),
+)
+
 ARMS = [
     BARBELL_CURL,
     DUMBBELL_CURL,
     HAMMER_CURL,
+    PREACHER_CURL,
     CABLE_CURL,
     TRICEPS_PUSHDOWN,
     OVERHEAD_TRICEPS_EXTENSION,
     SKULL_CRUSHER,
+    TRICEPS_KICKBACK,
     BENCH_DIP,
     CLOSE_GRIP_BENCH_PRESS,
     DIAMOND_PUSH_UP,

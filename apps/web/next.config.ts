@@ -41,8 +41,22 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // The 3D player package ships TypeScript source.
+  transpilePackages: ["@gymee/exercise-3d"],
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The body's files have a content hash in their names, so a copy never goes stale.
+      {
+        source: "/anatomy/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      // Still pictures keep their names when redrawn, so they are checked again daily.
+      {
+        source: "/exercise-stills/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+    ];
   },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];

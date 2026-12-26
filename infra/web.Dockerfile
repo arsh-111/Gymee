@@ -3,8 +3,11 @@ WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
 COPY packages/api-client/ packages/api-client/
+COPY packages/exercise-3d/package.json packages/exercise-3d/
 RUN npm ci --workspace @gymee/web --include-workspace-root
 COPY apps/web/ apps/web/
+# The 3D player's source only: its model downloads and build scripts stay out of the image.
+COPY packages/exercise-3d/src/ packages/exercise-3d/src/
 ARG API_INTERNAL_URL=http://api:8000
 ENV API_INTERNAL_URL=$API_INTERNAL_URL NEXT_TELEMETRY_DISABLED=1
 RUN npm run build --workspace @gymee/web

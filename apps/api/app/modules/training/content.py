@@ -1,6 +1,6 @@
 """The shape of library exercises and templates (B10: "seed data, checked by a schema").
 
-The web player reads the same shape (`features/exercises/player/movement.ts`). Checking it
+The 3D player reads the same shape (`packages/exercise-3d/src/movement/movement.ts`). Checking it
 here means a correction from the platform administrator (EXL-9) can never break the player.
 """
 
@@ -54,6 +54,7 @@ Muscle = Literal[
     "quads",
     "hamstrings",
     "adductors",
+    "abductors",
     "calves",
 ]
 WatchPart = Literal[
@@ -125,6 +126,11 @@ class HeldBarbell(Strict):
     kind: Literal["barbell"]
     hold: Literal["hands", "back", "front"]
     length: float | None = Field(default=None, ge=0.8, le=2.4)
+    # "vertical": the bar only moves up and down over where it starts (a deadlift over the
+    # middle of the foot); the arms reach for it.
+    path: Literal["vertical"] | None = None
+    # Half the distance between the hands on a bar carried on the back or front, metres.
+    grip: float | None = Field(default=None, ge=0.15, le=0.6)
 
 
 class HeldDumbbells(Strict):
@@ -163,13 +169,36 @@ class Bar(Place):
 class Cable(Strict):
     kind: Literal["cable"]
     origin: Place = Field(alias="from")
-    to: Literal["hands", "r_hand", "l_hand"]
+    # An ankle cuff clips to "r_foot" or "l_foot" (cable kickbacks).
+    to: Literal["hands", "r_hand", "l_hand", "r_foot", "l_foot"]
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
 
 class Mat(Strict):
     kind: Literal["mat"]
+
+
+MachineModel = Literal[
+    "chest_press",
+    "pec_deck",
+    "hip_abduction",
+    "hip_adduction",
+    "preacher",
+    "back_extension",
+    "treadmill",
+    "bike",
+    "rower",
+    "ab_wheel",
+    "leg_press",
+]
+
+
+class Machine(Place):
+    """A gym machine; its moving parts follow the body (the player's `machines.ts`)."""
+
+    kind: Literal["machine"]
+    model: MachineModel
 
 
 class Pad(Strict):
@@ -179,7 +208,7 @@ class Pad(Strict):
 
 
 Prop = Annotated[
-    HeldBarbell | HeldDumbbells | HeldDumbbell | HeldKettlebell | Bench | Box | Bar | Cable | Mat | Pad,
+    HeldBarbell | HeldDumbbells | HeldDumbbell | HeldKettlebell | Bench | Box | Bar | Cable | Mat | Pad | Machine,
     Field(discriminator="kind"),
 ]
 
@@ -196,8 +225,13 @@ class Floor(Strict):
     y: float = Field(default=0.0, ge=0, le=1.5)
 
 
+class PlantedHand(Strict):
+    side: Literal["l", "r", "both"]
+    y: float = Field(ge=0, le=1.5)
+
+
 class Movement(Strict):
-    lock: Literal["feet", "l_foot", "hands", "pelvis", "none"] = "feet"
+    lock: Literal["feet", "l_foot", "hands", "pelvis", "knees", "none"] = "feet"
     ground: float | None = 0.0
     floor: Floor | None = None
     tempo_s: float = Field(default=3.0, ge=0.5, le=12)
@@ -207,6 +241,14 @@ class Movement(Strict):
     keys: list[Key] = Field(min_length=2, max_length=12)
     props: list[Prop] = []
     view: Annotated[list[float], Field(min_length=2, max_length=2)] = [35.0, 10.0]
+    # The close-up's own camera direction, so the working muscle is clearly seen.
+    close_view: Annotated[list[float], Field(min_length=2, max_length=2)] | None = None
+    # Feet stay where the first pose puts them, the legs reaching for them (lying on a bench).
+    plant_feet: bool | None = None
+    # One hand rests on a bench or box at height y: it stays where the first pose puts it.
+    plant_hand: PlantedHand | None = None
+    # "rep" lifts and lowers with pauses; "cycle" repeats at an even pace; "hold" breathes.
+    rhythm: Literal["rep", "cycle", "hold"] | None = None
 
     @model_validator(mode="after")
     def keys_in_order(self) -> "Movement":

@@ -39,8 +39,22 @@ def move(
     rot: Sequence[float] = (0.0, 0.0, 0.0),
     props: Sequence[dict[str, Any]] = (),
     view: Sequence[float] = (35.0, 10.0),
+    close_view: Sequence[float] | None = None,
+    plant_feet: bool | None = None,
+    rhythm: str | None = None,
+    plant_hand: tuple[str, float] | None = None,
 ) -> dict[str, Any]:
+    extra: dict[str, Any] = {}
+    if close_view is not None:
+        extra["close_view"] = [float(x) for x in close_view]
+    if plant_feet:
+        extra["plant_feet"] = True
+    if rhythm is not None:
+        extra["rhythm"] = rhythm
+    if plant_hand is not None:
+        extra["plant_hand"] = {"side": plant_hand[0], "y": plant_hand[1]}
     return {
+        **extra,
         "lock": lock,
         "ground": ground,
         "floor": {"points": floor[0], "y": floor[1]} if floor else None,
@@ -114,7 +128,11 @@ MAT = {"kind": "mat"}
 
 
 def on_flat_bench(
-    *keys: dict[str, Any], tempo: float = 3.2, squeeze: float | None = 0.0, props: Sequence[dict[str, Any]] = ()
+    *keys: dict[str, Any],
+    tempo: float = 3.2,
+    squeeze: float | None = 0.0,
+    props: Sequence[dict[str, Any]] = (),
+    close_view: Sequence[float] | None = None,
 ) -> dict[str, Any]:
     """Lying face up on a flat bench, feet on the floor (presses, flys, skull crushers)."""
     return move(
@@ -127,6 +145,7 @@ def on_flat_bench(
         rot=(-90, 0, 0),
         props=[*props, FLAT_BENCH],
         view=(68, 32),
+        close_view=close_view,
     )
 
 
@@ -136,6 +155,8 @@ def on_floor(
     squeeze: float | None = 0.5,
     view: Sequence[float] = (80, 15),
     floor: tuple[str, float] | None = None,
+    close_view: Sequence[float] | None = None,
+    rhythm: str | None = None,
 ) -> dict[str, Any]:
     """Lying face up on a mat with the pelvis held still (crunches, leg raises)."""
     return move(
@@ -149,6 +170,8 @@ def on_floor(
         rot=(-90, 0, 0),
         props=[MAT],
         view=view,
+        close_view=close_view,
+        rhythm=rhythm,
     )
 
 

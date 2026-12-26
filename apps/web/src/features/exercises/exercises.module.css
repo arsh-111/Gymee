@@ -30,9 +30,11 @@
 }
 
 .entry {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  grid-auto-rows: min-content;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
   min-height: var(--control-min);
   padding: var(--space-3);
   border: 1px solid var(--line);
@@ -45,6 +47,19 @@
 .entry:hover,
 .entry:focus-visible {
   border-color: var(--primary);
+}
+
+.entry > :not(.entryStill) {
+  grid-column: 2;
+}
+
+.entryStill {
+  grid-row: 1 / span 3;
+  width: 64px;
+  height: 80px;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+  background: var(--stage);
 }
 
 .entryName {

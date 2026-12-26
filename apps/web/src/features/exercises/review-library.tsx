@@ -14,14 +14,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
 import { useSession } from "@/features/session/use-session";
-import type { MuscleId, WatchPart } from "./player/figure";
-import type { Movement } from "./player/movement";
+import type { Movement, WatchPart } from "@gymee/exercise-3d";
 import styles from "./exercises.module.css";
 
 type Waiting = components["schemas"]["ReviewExercise"];
 type Template = components["schemas"]["TemplateOut"];
 
-const ExercisePlayer = dynamic(() => import("./player/exercise-player"), { ssr: false });
+const ExercisePlayer = dynamic(() => import("./exercise-player"), { ssr: false });
 
 /** EXL-8: what waits for a qualified trainer. Reviewers approve; the platform
  * administrator sees the same list and corrects content (EXL-9) but cannot approve.
@@ -114,9 +113,10 @@ function WaitingExercise({
       {isOpen && (
         <>
           <ExercisePlayer
+            slug={entry.slug}
             movement={content.movement as unknown as Movement}
-            mainMuscles={content.muscles_main as MuscleId[]}
-            helperMuscles={content.muscles_helper as MuscleId[]}
+            mainMuscles={content.muscles_main}
+            helperMuscles={content.muscles_helper}
             watchPart={content.watch_part as WatchPart}
             watchText={content.watch_text}
             mainLabel={muscleLabel(content.muscles_main[0])}

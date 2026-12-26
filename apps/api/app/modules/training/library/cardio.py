@@ -15,8 +15,8 @@ JUMPING_JACK = exercise(
     level="beginner",
     equipment=["bodyweight"],
     unit="seconds",
-    main=["glutes"],
-    helpers=["calves", "side_delts", "adductors"],
+    main=["side_delts"],
+    helpers=["calves", "abductors"],
     stresses=["knee"],
     steps=[
         "Stand with feet together and arms by your sides.",
@@ -25,12 +25,16 @@ JUMPING_JACK = exercise(
     ],
     feel="Your legs and shoulders, and your heart rate rising.",
     avoid=["Landing on your heels.", "Locking your knees when you land."],
-    watch=("knees", "Land softly with knees slightly bent."),
+    watch=("knees", "Knees: soft landing, slightly bent."),
     movement=move(
         key(0, pose(hip=(0, 2, 6), shoulder=(0, 8, 0), knee=6)),
         key(0.5, pose(hip=(0, 20, 12), shoulder=(0, 165, 0), elbow=(10, 0), knee=8)),
+        # The feet jump apart and back, so neither stays put.
+        lock="none",
         tempo=1.2,
         view=(20, 6),
+        close_view=(150, 15),
+        rhythm="cycle",
     ),
 )
 
@@ -54,11 +58,11 @@ MOUNTAIN_CLIMBER = exercise(
     ],
     feel="Your stomach and shoulders, and your heart rate rising.",
     avoid=["Hips bouncing up high.", "Hands creeping forward.", "Holding your breath."],
-    watch=("hips", "Hips level with your shoulders."),
+    watch=("shoulders", "Front shoulders: shoulders over your hands."),
     movement=move(
-        key(0, merge(PUSH_UP_TOP, l_hip=(95, 6, 0), l_knee=110, l_ankle=20)),
+        key(0, merge(PUSH_UP_TOP, l_hip=(120, 6, 0), l_knee=145, l_ankle=40)),
         key(0.25, PUSH_UP_TOP),
-        key(0.5, merge(PUSH_UP_TOP, r_hip=(95, 6, 0), r_knee=110, r_ankle=20)),
+        key(0.5, merge(PUSH_UP_TOP, r_hip=(120, 6, 0), r_knee=145, r_ankle=40)),
         key(0.75, PUSH_UP_TOP),
         lock="hands",
         ground=0.02,
@@ -68,6 +72,7 @@ MOUNTAIN_CLIMBER = exercise(
         pos=(0.0, 0.45, 0.0),
         rot=(62, 0, 0),
         view=(80, 18),
+        rhythm="cycle",
     ),
 )
 
@@ -83,8 +88,8 @@ BURPEE = exercise(
     pattern="cardio",
     level="intermediate",
     equipment=["bodyweight"],
-    main=["quads", "chest"],
-    helpers=["glutes", "abs", "triceps"],
+    main=["quads"],
+    helpers=["chest", "abs", "glutes"],
     stresses=["knee", "shoulder"],
     steps=[
         "Stand with feet shoulder-width apart.",
@@ -95,7 +100,7 @@ BURPEE = exercise(
     ],
     feel="Your whole body, and your heart rate climbing fast.",
     avoid=["Letting your hips sag in the plank.", "Landing stiff-legged.", "Rounding your back as you squat."],
-    watch=("lower_back", "Flat back in the plank; soft knees on landing."),
+    watch=("lower_back", "Lower back: don't let your hips sag."),
     movement=move(
         key(0, BURPEE_STAND, pos=(0.0, 0.993, 0.0), rot=(0, 0, 0)),
         key(0.18, BURPEE_SQUAT, pos=(0.0, 0.346, -0.074), rot=(40, 0, 0)),
@@ -107,6 +112,7 @@ BURPEE = exercise(
         tempo=3.2,
         squeeze=None,
         view=(80, 12),
+        rhythm="cycle",
     ),
 )
 
@@ -163,6 +169,7 @@ HIGH_KNEES = exercise(
         tempo=0.9,
         squeeze=None,
         view=(70, 8),
+        rhythm="cycle",
     ),
 )
 
@@ -173,8 +180,8 @@ KETTLEBELL_SWING = exercise(
     pattern="hinge",
     level="intermediate",
     equipment=["kettlebell"],
-    main=["glutes", "hamstrings"],
-    helpers=["lower_back", "front_delts", "abs"],
+    main=["glutes"],
+    helpers=["hamstrings", "lower_back"],
     stresses=["lower_back"],
     steps=[
         "Stand with feet a little wider than your hips, holding the kettlebell with both hands.",
@@ -184,7 +191,7 @@ KETTLEBELL_SWING = exercise(
     ],
     feel="Your glutes and the backs of your thighs, and your heart rate rising.",
     avoid=["Lifting the bell with your arms.", "Squatting instead of hinging.", "Rounding your back."],
-    watch=("lower_back", "Flat back at the bottom of every swing."),
+    watch=("lower_back", "Lower back: keep it flat."),
     movement=move(
         key(
             0,
@@ -268,6 +275,211 @@ DUMBBELL_THRUSTER = exercise(
     ),
 )
 
+# A running stride on the belt: the feet pass under the hips while the belt carries them
+# back, so nothing is locked; `ground` keeps the lowest foot on the belt (0.18 m up).
+TREADMILL_BELT_M = 0.18
+STRIDE_LEFT = pose(
+    spine=(8, 0, 0),
+    l_hip=(55, 6, 0),
+    l_knee=80,
+    l_ankle=10,
+    r_hip=(-20, 6, 0),
+    r_knee=25,
+    r_ankle=-10,
+    l_shoulder=(-35, 8, 0),
+    r_shoulder=(40, 8, 0),
+    elbow=(90, 0),
+)
+STRIDE_RIGHT = pose(
+    spine=(8, 0, 0),
+    r_hip=(55, 6, 0),
+    r_knee=80,
+    r_ankle=10,
+    l_hip=(-20, 6, 0),
+    l_knee=25,
+    l_ankle=-10,
+    r_shoulder=(-35, 8, 0),
+    l_shoulder=(40, 8, 0),
+    elbow=(90, 0),
+)
+STRIDE_PASSING_LEFT = pose(
+    spine=(8, 0, 0),
+    l_hip=(20, 6, 0),
+    l_knee=95,
+    l_ankle=20,
+    r_hip=(5, 6, 0),
+    r_knee=12,
+    shoulder=(0, 8, 0),
+    elbow=(90, 0),
+)
+STRIDE_PASSING_RIGHT = pose(
+    spine=(8, 0, 0),
+    r_hip=(20, 6, 0),
+    r_knee=95,
+    r_ankle=20,
+    l_hip=(5, 6, 0),
+    l_knee=12,
+    shoulder=(0, 8, 0),
+    elbow=(90, 0),
+)
+
+TREADMILL_RUN = exercise(
+    "treadmill-run",
+    "Treadmill run",
+    part="cardio",
+    pattern="cardio",
+    level="beginner",
+    equipment=["machine"],
+    unit="seconds",
+    main=["quads"],
+    helpers=["hamstrings", "calves", "glutes"],
+    stresses=["knee"],
+    steps=[
+        "Step on with the belt stopped and clip the safety key to your clothes.",
+        "Start the belt slowly, then raise the speed to an easy run.",
+        "Run tall with short, quick steps, landing under your hips.",
+        "Slow the belt to a walk before you stop.",
+    ],
+    feel="Your thighs and calves, and your heart rate rising.",
+    avoid=["Holding the rails while you run.", "Long strides that land on your heels.", "Looking down at your feet."],
+    watch=("knees", "Knees: land softly under your hips."),
+    movement=move(
+        key(0, STRIDE_LEFT),
+        key(0.25, STRIDE_PASSING_RIGHT, lift=(0, 0.05, 0)),
+        key(0.5, STRIDE_RIGHT),
+        key(0.75, STRIDE_PASSING_LEFT, lift=(0, 0.05, 0)),
+        lock="none",
+        ground=TREADMILL_BELT_M,
+        tempo=0.75,
+        squeeze=None,
+        props=[{"kind": "machine", "model": "treadmill", "pos": [0.0, TREADMILL_BELT_M, 0.0]}],
+        view=(70, 8),
+        rhythm="cycle",
+    ),
+)
+
+# The pedals turn on a true circle and the feet are moved onto them (the player's bike);
+# these keys only lean the rider over the bars.
+BIKE_SEAT = pose(spine=(20, 0, 0), hip=(75, 8, 0), knee=80, ankle=0, shoulder=(70, 12, 0), elbow=(30, 0))
+
+STATIONARY_BIKE = exercise(
+    "stationary-bike",
+    "Stationary bike",
+    part="cardio",
+    pattern="cardio",
+    level="beginner",
+    equipment=["machine"],
+    unit="seconds",
+    main=["quads"],
+    helpers=["hamstrings", "calves", "glutes"],
+    stresses=["knee"],
+    steps=[
+        "Set the seat so your knee is slightly bent when the pedal is at the bottom.",
+        "Sit tall with your hands resting on the bars.",
+        "Pedal in smooth circles, pushing down and pulling round.",
+    ],
+    feel="The front of your thighs, and your heart rate rising.",
+    avoid=["A seat so low your knees come up high.", "Rocking your hips side to side.", "Gripping the bars hard."],
+    watch=("knees", "Knees: slightly bent at the bottom."),
+    movement=move(
+        key(0, BIKE_SEAT),
+        key(0.5, BIKE_SEAT),
+        lock="pelvis",
+        ground=None,
+        tempo=1.1,
+        squeeze=None,
+        pos=(0.0, 0.98, 0.0),
+        rot=(15, 0, 0),
+        props=[{"kind": "machine", "model": "bike", "at": "pelvis", "offset": [0.0, -0.11, 0.0]}],
+        view=(75, 10),
+        close_view=(80, 5),
+        rhythm="cycle",
+        # The bars are 0.15 m above the saddle.
+        plant_hand=("both", 1.02),
+    ),
+)
+
+# The feet stay on the stretcher (`lock="feet"`), so straightening the legs slides the hips
+# and the seat back; the drive is fast and the return slow, as on the water.
+ROW_CATCH = pose(hip=(150, 8, 0), knee=130, ankle=-15, shoulder=(85, 10, 0), elbow=(4, 0))
+ROW_FINISH = pose(hip=(80, 8, 0), knee=5, ankle=25, shoulder=(-35, 15, 0), elbow=(115, 0))
+
+ROWING_MACHINE = exercise(
+    "rowing-machine",
+    "Rowing machine",
+    part="cardio",
+    pattern="cardio",
+    level="beginner",
+    equipment=["machine"],
+    unit="seconds",
+    main=["upper_back"],
+    helpers=["quads", "hamstrings", "biceps"],
+    stresses=["lower_back"],
+    steps=[
+        "Strap your feet in and hold the handle with straight arms, knees bent and shins upright.",
+        "Push with your legs first, then lean back slightly.",
+        "Pull the handle to your lower ribs, elbows close to your body.",
+        "Reverse the order to return: arms, then body, then knees.",
+    ],
+    feel="Your upper back and legs, and your heart rate rising.",
+    avoid=["Pulling with your arms before your legs push.", "Rounding your back at the front.", "Leaning far back."],
+    watch=("lower_back", "Lower back: tall, don't round it."),
+    movement=move(
+        key(0, ROW_CATCH, rot=(25, 0, 0)),
+        key(0.35, ROW_FINISH, rot=(-15, 0, 0)),
+        lock="feet",
+        ground=None,
+        tempo=3.0,
+        squeeze=0.35,
+        pos=(0.0, 0.47, 0.0),
+        rot=(25, 0, 0),
+        props=[{"kind": "machine", "model": "rower", "at": "pelvis", "offset": [0.0, -0.11, 0.0]}],
+        view=(80, 10),
+        close_view=(150, 25),
+        rhythm="cycle",
+    ),
+)
+
+# Walking on the spot with a heavy dumbbell in each hand: the swinging foot lifts and
+# sets down where it was, so neither foot slides.
+CARRY = pose(shoulder=(0, 10, 0), elbow=(4, 0))
+WALK_LEFT = merge(CARRY, l_hip=(45, 6, 0), l_knee=60, l_ankle=15, r_hip=(0, 6, 0))
+WALK_RIGHT = merge(CARRY, r_hip=(45, 6, 0), r_knee=60, r_ankle=15, l_hip=(0, 6, 0))
+
+FARMERS_WALK = exercise(
+    "farmers-walk",
+    "Farmer's walk",
+    part="cardio",
+    pattern="cardio",
+    level="beginner",
+    equipment=["dumbbell"],
+    unit="seconds",
+    main=["forearms"],
+    helpers=["traps", "abs", "calves"],
+    steps=[
+        "Pick up a heavy dumbbell in each hand, standing tall.",
+        "Walk with short, steady steps, arms straight by your sides.",
+        "Keep your shoulders back and down and your stomach tight.",
+        "Set the weights down by bending your knees, not your back.",
+    ],
+    feel="Your grip and the tops of your shoulders, and your whole body working.",
+    avoid=["Shrugging your shoulders up.", "Leaning to one side.", "Letting the weights swing."],
+    watch=("neck", "Neck and traps: shoulders down, stand tall."),
+    movement=move(
+        key(0, WALK_LEFT),
+        key(0.25, CARRY),
+        key(0.5, WALK_RIGHT),
+        key(0.75, CARRY),
+        lock="none",
+        ground=0.0,
+        tempo=1.3,
+        squeeze=None,
+        props=[{"kind": "dumbbells", "hold": "hands"}],
+        view=(40, 8),
+        rhythm="cycle",
+    ),
+)
+
 CARDIO = [
     JUMPING_JACK,
     MOUNTAIN_CLIMBER,
@@ -276,4 +488,8 @@ CARDIO = [
     KETTLEBELL_SWING,
     JUMP_SQUAT,
     DUMBBELL_THRUSTER,
+    TREADMILL_RUN,
+    STATIONARY_BIKE,
+    ROWING_MACHINE,
+    FARMERS_WALK,
 ]

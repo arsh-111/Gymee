@@ -1,68 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import type { MuscleId } from "@/features/exercises/player/figure";
-import type { Movement } from "@/features/exercises/player/movement";
-import { renderStills } from "@/features/exercises/player/still";
+import { stillUrl } from "@/features/exercises/still-url";
 
-type LibraryEntry = {
-  slug: string;
-  content: {
-    name: string;
-    muscles_main: MuscleId[];
-    muscles_helper: MuscleId[];
-    movement: Movement;
-  };
-};
+type LibraryEntry = { slug: string; content: { name: string } };
 
-/** Development only: frames of several exercises side by side, to check poses by eye.
- * Reads `public/dev-library.json`, which `make figures` writes from the API's library. */
+/** Development only: the still picture of every exercise side by side, to check poses by
+ * eye. Reads `public/dev-library.json` (`make figures`); the pictures come from
+ * `make stills`. Each exercise in motion is checked on the 3D package's viewing page. */
 export function FigureSheet() {
-  const params = useSearchParams();
-  const [cells, setCells] = useState<{ label: string; src: string }[]>([]);
+  const [entries, setEntries] = useState<LibraryEntry[]>([]);
   const [problem, setProblem] = useState("");
 
   useEffect(() => {
-    const wanted = params.get("slugs")?.split(",") ?? null;
-    const phases = (params.get("phases") ?? "0,0.5").split(",").map(Number);
     void fetch("/dev-library.json")
       .then((response) => response.json() as Promise<LibraryEntry[]>)
-      .then((library) => {
-        const chosen = library.filter((entry) => !wanted || wanted.includes(entry.slug));
-        const stills = chosen.flatMap((entry) =>
-          phases.map((phase) => ({
-            label: `${entry.slug} @ ${phase}`,
-            still: {
-              movement: entry.content.movement,
-              main: entry.content.muscles_main,
-              helpers: entry.content.muscles_helper,
-              phase,
-            },
-          })),
-        );
-        const pictures = renderStills(
-          stills.map((s) => s.still),
-          320,
-          360,
-        );
-        setCells(stills.map((s, i) => ({ label: s.label, src: pictures[i] })));
-      })
-      .catch((caught: unknown) => setProblem(String(caught)));
-  }, [params]);
+      .then(setEntries)
+      .catch(() => setProblem("Run `make stills` first."));
+  }, []);
 
+  if (problem) return <p role="alert">{problem}</p>;
   return (
-    <main style={{ padding: 8 }}>
-      {problem && <p role="alert">{problem}</p>}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 320px)", gap: 4 }}>
-        {cells.map((cell) => (
-          <figure key={cell.label} style={{ margin: 0 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cell.src} alt={cell.label} width={320} height={360} />
-            <figcaption style={{ fontSize: 12 }}>{cell.label}</figcaption>
-          </figure>
-        ))}
-      </div>
-    </main>
+    <ul style={{ display: "flex", flexWrap: "wrap", gap: 8, listStyle: "none", padding: 0 }}>
+      {entries.map(({ slug, content }) => (
+        <li key={slug} style={{ width: 200 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- development sheet */}
+          <img src={stillUrl(slug)} alt={content.name} width={200} height={250} />
+          <p className="small">{content.name}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

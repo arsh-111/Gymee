@@ -13,7 +13,7 @@ PULL_UP = exercise(
     level="intermediate",
     equipment=["pullup_bar"],
     main=["lats"],
-    helpers=["biceps", "upper_back", "rear_delts"],
+    helpers=["biceps", "upper_back"],
     stresses=["shoulder"],
     steps=[
         "Hang from the bar with hands a little wider than your shoulders, palms facing away.",
@@ -23,7 +23,7 @@ PULL_UP = exercise(
     ],
     feel="The sides of your back, under your arms.",
     avoid=["Swinging or kicking your legs.", "Stopping halfway down.", "Shrugging your shoulders up to your ears."],
-    watch=("shoulders", "Shoulders pulled down, away from your ears."),
+    watch=("core", "Stomach: tight, so you don't swing."),
     movement=move(
         key(0, merge(HANG_WIDE, hip=(12, 0, 0), knee=40, ankle=20)),
         key(0.5, pose(shoulder=(-12, 62, 0), elbow=(122, -80), hip=(18, 0, 0), knee=45, ankle=20, spine=(-6, 0, 0))),
@@ -43,8 +43,8 @@ CHIN_UP = exercise(
     pattern="vertical_pull",
     level="intermediate",
     equipment=["pullup_bar"],
-    main=["lats", "biceps"],
-    helpers=["upper_back", "forearms"],
+    main=["lats"],
+    helpers=["biceps", "upper_back"],
     stresses=["shoulder"],
     steps=[
         "Hang from the bar with hands shoulder-width apart, palms facing you.",
@@ -54,7 +54,7 @@ CHIN_UP = exercise(
     ],
     feel="The sides of your back and the front of your upper arms.",
     avoid=["Kicking to get up.", "Dropping fast on the way down.", "Craning your neck to reach the bar."],
-    watch=("elbows", "Elbows drive down toward your ribs."),
+    watch=("core", "Stomach: tight, so you don't swing."),
     movement=move(
         key(0, pose(shoulder=(165, 8, 0), elbow=(4, 90), hip=(12, 0, 0), knee=40, ankle=20)),
         key(0.5, pose(shoulder=(8, 16, 0), elbow=(135, 90), hip=(18, 0, 0), knee=45, ankle=20, spine=(-8, 0, 0))),
@@ -63,7 +63,7 @@ CHIN_UP = exercise(
         tempo=3.4,
         pos=(0.0, 1.15, 0.0),
         props=[PULL_UP_BAR],
-        view=(70, 8),
+        view=(155, 8),
     ),
 )
 
@@ -75,7 +75,7 @@ LAT_PULLDOWN = exercise(
     level="beginner",
     equipment=["cable", "machine"],
     main=["lats"],
-    helpers=["biceps", "upper_back", "rear_delts"],
+    helpers=["biceps", "upper_back"],
     stresses=["shoulder"],
     steps=[
         "Sit with your thighs under the pad and grip the bar wider than your shoulders.",
@@ -85,7 +85,7 @@ LAT_PULLDOWN = exercise(
     ],
     feel="The sides of your back, under your arms.",
     avoid=["Pulling the bar behind your neck.", "Leaning far back to move the weight.", "Letting the bar snap up."],
-    watch=("shoulders", "Shoulders down before your arms bend."),
+    watch=("neck", "Neck and traps: don't shrug up."),
     movement=move(
         key(0, merge(SEATED, HANG_WIDE)),
         key(0.5, merge(SEATED, shoulder=(-12, 62, 0), elbow=(122, -80), spine=(-10, 0, 0))),
@@ -109,8 +109,8 @@ SEATED_CABLE_ROW = exercise(
     pattern="horizontal_pull",
     level="beginner",
     equipment=["cable", "machine"],
-    main=["upper_back", "lats"],
-    helpers=["biceps", "rear_delts"],
+    main=["upper_back"],
+    helpers=["lats", "biceps"],
     stresses=["lower_back"],
     steps=[
         "Sit with your feet on the plate and knees slightly bent, holding the handle with arms straight.",
@@ -119,7 +119,7 @@ SEATED_CABLE_ROW = exercise(
     ],
     feel="The middle of your back and the sides of your back.",
     avoid=["Rocking back to pull the weight.", "Rounding your lower back as you reach.", "Shrugging."],
-    watch=("lower_back", "Sit tall; lean only a little."),
+    watch=("lower_back", "Lower back: upright, no rocking."),
     movement=move(
         key(0, pose(shoulder=(82, 6, 0), elbow=(4, 0), spine=(14, 0, 0), hip=(84, 6, 0), knee=22, ankle=-15)),
         key(0.5, pose(shoulder=(-22, 12, 0), elbow=(104, 0), spine=(-4, 0, 0), hip=(84, 6, 0), knee=22, ankle=-15)),
@@ -145,8 +145,8 @@ BARBELL_ROW = exercise(
     pattern="horizontal_pull",
     level="intermediate",
     equipment=["barbell"],
-    main=["upper_back", "lats"],
-    helpers=["rear_delts", "biceps", "lower_back"],
+    main=["upper_back"],
+    helpers=["lats", "biceps", "lower_back"],
     stresses=["lower_back"],
     steps=[
         "Hold the bar with an overhand grip just wider than your shoulders.",
@@ -156,14 +156,14 @@ BARBELL_ROW = exercise(
     ],
     feel="The middle of your back and behind your shoulders.",
     avoid=["Rounding your back.", "Standing up as you pull.", "Jerking the bar up with your hips."],
-    watch=("lower_back", "Back flat, chest proud through every rep."),
+    watch=("lower_back", "Lower back: keep it flat."),
     movement=move(
         key(0, merge(ROW_HINGE, shoulder=(55, 10, 0), elbow=(4, -90))),
         key(0.5, merge(ROW_HINGE, shoulder=(-25, 18, 0), elbow=(100, -90))),
         tempo=3.0,
         rot=(50, 0, 0),
         props=[{"kind": "barbell", "hold": "hands"}],
-        view=(80, 10),
+        view=(30, 12),
     ),
 )
 
@@ -176,8 +176,8 @@ DUMBBELL_ROW = exercise(
     pattern="horizontal_pull",
     level="beginner",
     equipment=["dumbbell", "bench"],
-    main=["lats", "upper_back"],
-    helpers=["biceps", "rear_delts"],
+    main=["lats"],
+    helpers=["upper_back", "biceps"],
     steps=[
         "Put your left hand on a bench and hinge forward with a flat back, feet hip-width apart.",
         "Hold a dumbbell in your right hand with your arm hanging straight down.",
@@ -186,7 +186,7 @@ DUMBBELL_ROW = exercise(
     ],
     feel="The side of your back on the pulling arm.",
     avoid=["Twisting your body to lift the weight.", "Rounding your back.", "Pulling toward your chest."],
-    watch=("lower_back", "Hips and shoulders stay square to the floor."),
+    watch=("lower_back", "Lower back: flat, no twisting."),
     movement=move(
         key(0, merge(ONE_ARM_HINGE, r_shoulder=(75, 8, 0), r_elbow=(4, 0))),
         key(0.5, merge(ONE_ARM_HINGE, r_shoulder=(0, 12, 0), r_elbow=(100, 0))),
@@ -197,6 +197,7 @@ DUMBBELL_ROW = exercise(
             {"kind": "bench", "pos": [0.25, 0.42, 0.7], "length": 0.9, "height": 0.42},
         ],
         view=(70, 15),
+        plant_hand=("l", 0.44),
     ),
 )
 
@@ -207,8 +208,8 @@ DEADLIFT = exercise(
     pattern="hinge",
     level="advanced",
     equipment=["barbell"],
-    main=["glutes", "hamstrings", "lower_back"],
-    helpers=["quads", "traps", "forearms", "upper_back"],
+    main=["glutes"],
+    helpers=["hamstrings", "lower_back", "traps"],
     stresses=["lower_back"],
     steps=[
         "Stand with the bar over the middle of your feet, feet hip-width apart.",
@@ -218,7 +219,7 @@ DEADLIFT = exercise(
     ],
     feel="Your glutes, the backs of your thighs and your lower back.",
     avoid=["Rounding your back.", "Letting the bar drift away from your legs.", "Leaning back at the top."],
-    watch=("lower_back", "Flat back from floor to standing."),
+    watch=("lower_back", "Lower back: keep it flat all the way."),
     movement=move(
         key(
             0,
@@ -279,6 +280,7 @@ SUPERMAN = exercise(
         rot=(90, 0, 0),
         props=[MAT],
         view=(80, 15),
+        close_view=(150, 55),
     ),
 )
 
@@ -292,7 +294,7 @@ STRAIGHT_ARM_PULLDOWN = exercise(
     level="intermediate",
     equipment=["cable"],
     main=["lats"],
-    helpers=["rear_delts", "triceps"],
+    helpers=["triceps", "abs"],
     stresses=["shoulder"],
     steps=[
         "Face a high pulley holding a straight bar with arms out in front at head height.",
@@ -302,7 +304,7 @@ STRAIGHT_ARM_PULLDOWN = exercise(
     ],
     feel="The sides of your back.",
     avoid=["Bending your elbows to push the bar down.", "Rounding your shoulders forward.", "Rocking your body."],
-    watch=("elbows", "Arms stay almost straight the whole way."),
+    watch=("elbows", "Elbows: keep them almost straight."),
     movement=move(
         key(0, merge(SLIGHT_HINGE, shoulder=(105, 12, 0), elbow=(10, -90))),
         key(0.5, merge(SLIGHT_HINGE, shoulder=(10, 12, 0), elbow=(10, -90))),
@@ -345,6 +347,42 @@ INVERTED_ROW = exercise(
     ),
 )
 
+BACK_EXTENSION = exercise(
+    "back-extension",
+    "Back extension",
+    part="back",
+    pattern="hinge",
+    level="beginner",
+    equipment=["machine"],
+    main=["lower_back"],
+    helpers=["glutes", "hamstrings"],
+    stresses=["lower_back"],
+    steps=[
+        "Set the pad so it sits just below the front of your hips, and hook your heels under the roller.",
+        "Cross your arms over your chest and let your body hang straight.",
+        "Bend forward at the hips, keeping your back flat, until you feel a stretch in your hamstrings.",
+        "Lift your body back up until it is in one straight line with your legs.",
+    ],
+    feel="Your lower back, glutes and the backs of your thighs.",
+    avoid=["Swinging up fast.", "Lifting past a straight line.", "Rounding your upper back."],
+    watch=("hips", "Glutes: squeeze to finish the lift."),
+    movement=move(
+        # The legs stay on the machine at 45 degrees; the body turns over the hip pad, so the
+        # hip bend and the body's tilt change together.
+        key(0, pose(hip=(0, 4, 0), spine=(-4, 0, 0), shoulder=(40, 6, 70), elbow=(125, 0)), rot=(45, 0, 0)),
+        key(0.5, pose(hip=(75, 4, 0), spine=(14, 0, 0), shoulder=(40, 6, 70), elbow=(125, 0)), rot=(120, 0, 0)),
+        lock="feet",
+        ground=None,
+        tempo=3.0,
+        squeeze=0.0,
+        pos=(0.0, 0.95, 0.0),
+        rot=(45, 0, 0),
+        props=[{"kind": "machine", "model": "back_extension", "at": "pelvis", "offset": [0.0, -0.11, 0.04]}],
+        view=(90, 10),
+        close_view=(150, 20),
+    ),
+)
+
 BACK = [
     PULL_UP,
     CHIN_UP,
@@ -356,4 +394,5 @@ BACK = [
     SUPERMAN,
     STRAIGHT_ARM_PULLDOWN,
     INVERTED_ROW,
+    BACK_EXTENSION,
 ]

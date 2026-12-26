@@ -6,7 +6,7 @@ COMPOSE := docker compose
 API_TOOL := $(COMPOSE) run --rm api-dev
 
 .PHONY: up down logs migrate migration seed client check check-api check-web check-client \
-        test-api test-web test-e2e format figures load-test backup restore-test
+        test-api test-web test-e2e format figures stills check-player load-test backup restore-test
 
 up: ## Start database, API, worker and web
 	$(COMPOSE) up -d --build --wait
@@ -30,14 +30,17 @@ client: ## Regenerate the TypeScript client from the API
 	$(API_TOOL) python -m app.export_openapi /packages/api-client/openapi.json
 	cd $(WEB) && npx openapi-typescript ../../packages/api-client/openapi.json -o ../../packages/api-client/schema.d.ts
 
-figures: ## Development only: library poses for the contact sheet at /dev/figures (next dev)
+figures: ## Development only: export the library for the 3D viewing page and /dev/figures
 	$(API_TOOL) python -c "import json; from app.modules.training.library import EXERCISES; print(json.dumps(EXERCISES))" > $(WEB)/public/dev-library.json
+
+stills: figures ## Development only: render the still picture of every exercise into public/exercise-stills
+	node packages/exercise-3d/scripts/render-stills.mjs
 
 format:
 	$(API_TOOL) sh -c "ruff format . && ruff check --fix ." 
 	cd $(WEB) && npx prettier --write src tests
 
-check: check-api check-web check-client ## Formatting, lint, types and all fast tests
+check: check-api check-web check-player check-client ## Formatting, lint, types and all fast tests
 
 check-api:
 	$(API_TOOL) sh -c "ruff format --check . && ruff check . && mypy app && pytest"
@@ -47,6 +50,9 @@ check-web:
 	cd $(WEB) && npx eslint
 	cd $(WEB) && npx next typegen && npx tsc --noEmit
 	cd $(WEB) && npx vitest run
+
+check-player: figures ## The 3D exercise player package: types and tests over the exported library
+	cd packages/exercise-3d && npx tsc -p tsconfig.json && npx vitest run --root . src
 
 check-client: ## Fails if the generated client is out of date (B5)
 	$(API_TOOL) python -m app.export_openapi --check /packages/api-client/openapi.json

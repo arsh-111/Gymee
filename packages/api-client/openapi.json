@@ -1165,7 +1165,9 @@
             "enum": [
               "hands",
               "r_hand",
-              "l_hand"
+              "l_hand",
+              "r_foot",
+              "l_foot"
             ],
             "title": "To",
             "type": "string"
@@ -2354,6 +2356,7 @@
                 "quads",
                 "hamstrings",
                 "adductors",
+                "abductors",
                 "calves"
               ],
               "type": "string"
@@ -2383,6 +2386,7 @@
                 "quads",
                 "hamstrings",
                 "adductors",
+                "abductors",
                 "calves"
               ],
               "type": "string"
@@ -2715,6 +2719,7 @@
                 "quads",
                 "hamstrings",
                 "adductors",
+                "abductors",
                 "calves"
               ],
               "type": "string"
@@ -2743,6 +2748,7 @@
                 "quads",
                 "hamstrings",
                 "adductors",
+                "abductors",
                 "calves"
               ],
               "type": "string"
@@ -3757,6 +3763,19 @@
       "HeldBarbell": {
         "additionalProperties": false,
         "properties": {
+          "grip": {
+            "anyOf": [
+              {
+                "maximum": 0.6,
+                "minimum": 0.15,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grip"
+          },
           "hold": {
             "enum": [
               "hands",
@@ -3783,6 +3802,18 @@
               }
             ],
             "title": "Length"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "const": "vertical",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
           }
         },
         "required": [
@@ -4553,6 +4584,121 @@
           "signed_in"
         ],
         "title": "LoginResult",
+        "type": "object"
+      },
+      "Machine": {
+        "additionalProperties": false,
+        "description": "A gym machine; its moving parts follow the body (the player's `machines.ts`).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "enum": [
+                  "feet",
+                  "l_foot",
+                  "r_foot",
+                  "hands",
+                  "pelvis",
+                  "chest",
+                  "head"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "kind": {
+            "const": "machine",
+            "title": "Kind",
+            "type": "string"
+          },
+          "model": {
+            "enum": [
+              "chest_press",
+              "pec_deck",
+              "hip_abduction",
+              "hip_adduction",
+              "preacher",
+              "back_extension",
+              "treadmill",
+              "bike",
+              "rower",
+              "ab_wheel",
+              "leg_press"
+            ],
+            "title": "Model",
+            "type": "string"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "rot": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rot"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "required": [
+          "kind",
+          "model"
+        ],
+        "title": "Machine",
         "type": "object"
       },
       "ManualIn": {
@@ -5584,6 +5730,22 @@
       "Movement": {
         "additionalProperties": false,
         "properties": {
+          "close_view": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close View"
+          },
           "floor": {
             "anyOf": [
               {
@@ -5622,10 +5784,32 @@
               "l_foot",
               "hands",
               "pelvis",
+              "knees",
               "none"
             ],
             "title": "Lock",
             "type": "string"
+          },
+          "plant_feet": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plant Feet"
+          },
+          "plant_hand": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlantedHand"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "props": {
             "default": [],
@@ -5640,6 +5824,7 @@
                   "dumbbell": "#/components/schemas/HeldDumbbell",
                   "dumbbells": "#/components/schemas/HeldDumbbells",
                   "kettlebell": "#/components/schemas/HeldKettlebell",
+                  "machine": "#/components/schemas/Machine",
                   "mat": "#/components/schemas/Mat",
                   "pad": "#/components/schemas/Pad"
                 },
@@ -5675,11 +5860,30 @@
                 },
                 {
                   "$ref": "#/components/schemas/Pad"
+                },
+                {
+                  "$ref": "#/components/schemas/Machine"
                 }
               ]
             },
             "title": "Props",
             "type": "array"
+          },
+          "rhythm": {
+            "anyOf": [
+              {
+                "enum": [
+                  "rep",
+                  "cycle",
+                  "hold"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rhythm"
           },
           "root": {
             "$ref": "#/components/schemas/Root",
@@ -7328,6 +7532,32 @@
           "sentence"
         ],
         "title": "PlanOut",
+        "type": "object"
+      },
+      "PlantedHand": {
+        "additionalProperties": false,
+        "properties": {
+          "side": {
+            "enum": [
+              "l",
+              "r",
+              "both"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "y": {
+            "maximum": 1.5,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "side",
+          "y"
+        ],
+        "title": "PlantedHand",
         "type": "object"
       },
       "PlatformGym": {
@@ -12164,6 +12394,7 @@
                     "quads",
                     "hamstrings",
                     "adductors",
+                    "abductors",
                     "calves"
                   ],
                   "type": "string"

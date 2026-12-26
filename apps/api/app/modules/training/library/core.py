@@ -10,7 +10,7 @@ CRUNCH = exercise(
     level="beginner",
     equipment=["mat"],
     main=["abs"],
-    helpers=["obliques"],
+    helpers=[],
     steps=[
         "Lie on your back with knees bent, feet flat and arms reaching toward your knees.",
         "Breathe out and curl your head and shoulders off the floor, sliding your hands up your thighs.",
@@ -18,7 +18,7 @@ CRUNCH = exercise(
     ],
     feel="The front of your stomach.",
     avoid=["Pulling on your neck.", "Swinging up with momentum.", "Lifting your lower back off the floor."],
-    watch=("neck", "Gap the size of a fist between chin and chest."),
+    watch=("neck", "Neck: relaxed, don't pull it."),
     movement=on_floor(
         key(0, merge(LYING_BENT, shoulder=(25, 12, 0), elbow=(8, 0))),
         key(
@@ -69,7 +69,7 @@ PLANK = exercise(
     equipment=["mat"],
     unit="seconds",
     main=["abs"],
-    helpers=["obliques", "front_delts", "glutes"],
+    helpers=["lower_back", "glutes"],
     steps=[
         "Rest on your forearms with elbows under your shoulders.",
         "Step your feet back and lift your body into a straight line.",
@@ -77,7 +77,7 @@ PLANK = exercise(
     ],
     feel="Your stomach, working to keep you straight.",
     avoid=["Hips sagging.", "Holding your breath.", "Looking up and straining your neck."],
-    watch=("lower_back", "No sag in the lower back."),
+    watch=("lower_back", "Lower back: flat, don't let it sag."),
     movement=move(
         key(0, pose(shoulder=(77, 8, 0), elbow=(90, 90), spine=(0, 0, 0))),
         key(0.5, pose(shoulder=(77, 8, 0), elbow=(90, 90), spine=(2, 0, 0))),
@@ -138,7 +138,7 @@ DEAD_BUG = exercise(
     level="beginner",
     equipment=["mat"],
     main=["abs"],
-    helpers=["hip_flexors", "obliques"],
+    helpers=["hip_flexors"],
     steps=[
         "Lie on your back with arms pointing at the ceiling and knees bent above your hips.",
         "Press your lower back into the floor.",
@@ -147,7 +147,7 @@ DEAD_BUG = exercise(
     ],
     feel="Deep in your stomach, holding your back flat.",
     avoid=["Lower back arching off the floor.", "Moving fast.", "Holding your breath."],
-    watch=("lower_back", "Lower back stays pressed into the floor."),
+    watch=("lower_back", "Lower back: pressed into the floor."),
     movement=on_floor(
         key(0, DEAD_BUG_START),
         key(0.25, merge(DEAD_BUG_START, l_shoulder=(170, 10, 0), r_hip=(12, 6, 0), r_knee=5)),
@@ -156,6 +156,7 @@ DEAD_BUG = exercise(
         tempo=4.0,
         squeeze=None,
         view=(70, 25),
+        rhythm="cycle",
     ),
 )
 
@@ -168,8 +169,8 @@ BIRD_DOG = exercise(
     pattern="core_stability",
     level="beginner",
     equipment=["mat"],
-    main=["lower_back", "glutes"],
-    helpers=["abs", "upper_back"],
+    main=["lower_back"],
+    helpers=["glutes", "abs"],
     steps=[
         "Kneel on all fours, hands under your shoulders and knees under your hips.",
         "Stretch one arm forward and the opposite leg back until both are level with your body.",
@@ -178,7 +179,7 @@ BIRD_DOG = exercise(
     ],
     feel="Your lower back, glutes and stomach working together.",
     avoid=["Lifting your leg higher than your hip.", "Twisting your hips open.", "Rushing."],
-    watch=("hips", "Hips level, as if a cup sits on your back."),
+    watch=("core", "Stomach: tight, hips stay level."),
     movement=move(
         key(0, ON_ALL_FOURS),
         key(0.25, merge(ON_ALL_FOURS, r_shoulder=(163, 8, 0), l_hip=(-17, 6, 0), l_knee=0, l_ankle=20)),
@@ -192,6 +193,7 @@ BIRD_DOG = exercise(
         rot=(73, 0, 0),
         props=[MAT],
         view=(80, 15),
+        rhythm="cycle",
     ),
 )
 
@@ -213,7 +215,7 @@ LEG_RAISE = exercise(
     ],
     feel="The lower part of your stomach.",
     avoid=["Lower back arching as your legs come down.", "Swinging your legs.", "Resting them on the floor."],
-    watch=("lower_back", "Lower back flat; stop lower only if it stays down."),
+    watch=("lower_back", "Lower back: pressed into the floor."),
     movement=on_floor(
         key(0, pose(hip=(5, 4, 0), ankle=20, shoulder=(5, 15, 0))),
         key(0.5, pose(hip=(85, 4, 0), knee=5, ankle=20, shoulder=(5, 15, 0))),
@@ -241,7 +243,7 @@ HANGING_KNEE_RAISE = exercise(
     ],
     feel="Your lower stomach.",
     avoid=["Swinging to get your knees up.", "Dropping your legs fast.", "Leaning back as you lift."],
-    watch=("hips", "Curl your hips up, not just your knees."),
+    watch=("upper_back", "Lats: tight, so you don't swing."),
     movement=move(
         key(0, merge(HANG, hip=(5, 0, 0), knee=10, ankle=20)),
         key(0.5, merge(HANG, hip=(100, 0, 0), knee=100, ankle=20, spine=(15, 0, 0))),
@@ -287,6 +289,7 @@ RUSSIAN_TWIST = exercise(
         rot=(-40, 0, 0),
         props=[MAT],
         view=(20, 20),
+        rhythm="cycle",
     ),
 )
 
@@ -318,6 +321,138 @@ BICYCLE_CRUNCH = exercise(
         tempo=2.4,
         squeeze=None,
         view=(60, 30),
+        rhythm="cycle",
+    ),
+)
+
+CABLE_CRUNCH = exercise(
+    "cable-crunch",
+    "Cable crunch",
+    part="core",
+    pattern="core_flexion",
+    level="intermediate",
+    equipment=["cable"],
+    main=["abs"],
+    helpers=[],
+    steps=[
+        "Kneel facing a high pulley and hold the rope beside your head.",
+        "Keep your hips still and curl your chest down toward your knees.",
+        "Squeeze your stomach at the bottom.",
+        "Uncurl slowly back to the start.",
+    ],
+    feel="The front of your stomach.",
+    avoid=["Sitting back on your heels to pull the weight.", "Pulling with your arms.", "Rushing up."],
+    watch=("hips", "Hip flexors: curl your back, don't sit down."),
+    movement=move(
+        # Kneeling: shins flat behind, thighs upright, hands beside the head.
+        key(0, pose(hip=(18, 8, 0), knee=100, ankle=35, spine=(8, 0, 0), shoulder=(150, 22, 0), elbow=(135, 0))),
+        key(
+            0.5,
+            pose(
+                hip=(30, 8, 0),
+                knee=110,
+                ankle=35,
+                spine=(45, 0, 0),
+                chest=(22, 0, 0),
+                shoulder=(150, 22, 0),
+                elbow=(135, 0),
+            ),
+        ),
+        lock="knees",
+        ground=0.0,
+        tempo=3.0,
+        squeeze=0.5,
+        props=[{"kind": "cable", "from": {"pos": [0.0, 2.05, 0.5]}, "to": "hands"}],
+        view=(85, 12),
+        close_view=(45, 0),
+    ),
+)
+
+AB_WHEEL = exercise(
+    "ab-wheel",
+    "Ab wheel rollout",
+    part="core",
+    pattern="core_stability",
+    level="advanced",
+    equipment=["mat"],
+    main=["abs"],
+    helpers=["lats", "front_delts"],
+    stresses=["lower_back", "shoulder"],
+    steps=[
+        "Kneel on a mat holding the wheel on the floor under your shoulders.",
+        "Brace your stomach and roll the wheel forward, letting your body straighten.",
+        "Go only as far as you can keep your lower back from sagging.",
+        "Pull the wheel back toward your knees using your stomach.",
+    ],
+    feel="Your whole stomach, working hard to hold you straight.",
+    avoid=[
+        "Letting your lower back sag.",
+        "Rolling out further than you can control.",
+        "Bending at the hips to come back.",
+    ],
+    watch=("lower_back", "Lower back: don't let it sag."),
+    movement=move(
+        # Worked out so the shins stay flat on the floor: knee bend = 90 - body tilt + hip
+        # bend, while the arms stay over the wheel.
+        key(0, pose(hip=(55, 6, 0), knee=90, ankle=40, shoulder=(52, 10, 0), elbow=(4, 0)), rot=(55, 0, 0)),
+        key(0.5, pose(hip=(4, 6, 0), knee=22, ankle=40, shoulder=(150, 10, 0), elbow=(4, 0)), rot=(72, 0, 0)),
+        lock="knees",
+        ground=0.0,
+        tempo=3.6,
+        squeeze=0.5,
+        rot=(55, 0, 0),
+        props=[MAT, {"kind": "machine", "model": "ab_wheel", "pos": [0.0, 0.0, 0.0]}],
+        view=(90, 10),
+        close_view=(60, -2),
+    ),
+)
+
+DUMBBELL_SIDE_BEND = exercise(
+    "dumbbell-side-bend",
+    "Dumbbell side bend",
+    part="core",
+    pattern="core_rotation",
+    level="beginner",
+    equipment=["dumbbell"],
+    main=["obliques"],
+    helpers=[],
+    steps=[
+        "Stand tall with a dumbbell in your right hand, arm straight by your side.",
+        "Bend sideways to the right, sliding the weight down your leg.",
+        "Use the left side of your waist to pull yourself back up and a little past straight.",
+        "Swap hands after your set.",
+    ],
+    feel="The sides of your waist.",
+    avoid=["Leaning forward or back.", "Twisting your shoulders.", "Using a weight so heavy you lose your balance."],
+    watch=("lower_back", "Lower back: bend sideways only."),
+    movement=move(
+        key(
+            0,
+            pose(
+                hip=(0, 6, 8),
+                spine=(0, -14, 0),
+                chest=(0, -8, 0),
+                l_shoulder=(0, 8, 0),
+                r_shoulder=(0, 6, 0),
+                l_elbow=(60, 0),
+            ),
+        ),
+        key(
+            0.5,
+            pose(
+                hip=(0, 6, 8),
+                spine=(0, 10, 0),
+                chest=(0, 6, 0),
+                l_shoulder=(0, 8, 0),
+                r_shoulder=(0, 6, 0),
+                l_elbow=(60, 0),
+            ),
+        ),
+        tempo=3.0,
+        squeeze=0.5,
+        props=[{"kind": "dumbbell", "hold": "r_hand"}],
+        view=(10, 8),
+        close_view=(20, 6),
     ),
 )
 
@@ -332,4 +467,7 @@ CORE = [
     HANGING_KNEE_RAISE,
     RUSSIAN_TWIST,
     BICYCLE_CRUNCH,
+    CABLE_CRUNCH,
+    AB_WHEEL,
+    DUMBBELL_SIDE_BEND,
 ]

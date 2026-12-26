@@ -1,0 +1,22 @@
+{
+  "name": "@gymee/exercise-3d",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The anatomical exercise player: body built from Z-Anatomy (CC BY-SA 4.0), poses, equipment, camera. No React.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "fetch-models": "bash scripts/fetch-models.sh",
+    "build-body": "node scripts/build-body.mjs",
+    "dev": "vite --config dev/vite.config.ts"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "meshoptimizer": "^1.3.0",
+    "vite": "^8.4.5"
+  }
+}
