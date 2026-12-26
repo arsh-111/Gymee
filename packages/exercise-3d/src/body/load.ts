@@ -36,6 +36,8 @@ export async function fetchBody(headerUrl: string, signal?: AbortSignal): Promis
   if (!headerResponse.ok) throw new Error(`body header ${headerResponse.status}`);
   const header = (await headerResponse.json()) as BodyHeader;
   const base = headerUrl.slice(0, headerUrl.lastIndexOf("/") + 1);
+  // A bare file name only, so the header can never send the download outside its own folder.
+  if (!/^[\w.-]+$/.test(header.binary) || header.binary.startsWith(".")) throw new Error("body header names a bad file");
   const binaryResponse = await fetch(base + header.binary, { signal });
   if (!binaryResponse.ok) throw new Error(`body binary ${binaryResponse.status}`);
   return { header, buffer: await binaryResponse.arrayBuffer() };

@@ -9,7 +9,7 @@ mkdir -p "$DEST"
 for name in "MuscularSystem100" "SkeletalSystem100" "Regions of human body100"; do
   target="$DEST/$name.fbx"
   if [ -s "$target" ]; then echo "have $name.fbx"; continue; fi
-  curl -fL --retry 3 -o "$target" "$BASE/${name// /%20}.fbx"
+  curl -fL --proto "=https" --proto-redir "=https" --retry 3 -o "$target" "$BASE/${name// /%20}.fbx"
 done
 # The FBX files are binary; a Git LFS pointer (text) means the download went wrong.
 for f in "$DEST"/*.fbx; do head -c 18 "$f" | grep -q "Kaydara FBX Binary" || { echo "not an FBX file: $f" >&2; exit 1; }; done

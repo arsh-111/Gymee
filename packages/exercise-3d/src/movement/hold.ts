@@ -53,7 +53,7 @@ function lowestPoint(
           : points === "hands"
             ? [world(l.grip), world(r.grip)]
             : [world(rig.chest, SHOULDER_BLADES)];
-  return candidates.reduce((low, p) => (p.y < low.y ? p : low));
+  return candidates.reduce((low, p) => (p.y < low.y ? p : low), candidates[0]);
 }
 
 /** Puts the first pose's locked points at the ground height and returns where they stay.
