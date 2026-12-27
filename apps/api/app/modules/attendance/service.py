@@ -212,8 +212,8 @@ def check_in_by_location(
     accuracy_m: float,
     client_key: str,
 ) -> tuple[LocationResult, Visit | None]:
-    """ATT-15, ATT-17: the server decides whether the member is inside, in B8's order.
-    The coordinates are used for one distance and then dropped (ATT-20)."""
+    """ATT-15, ATT-17, ATT-19: the server decides whether the member is inside, in B8's order.
+    The coordinates are used for one check and then dropped (ATT-20)."""
     gym = gyms.get_gym(session, gym_id)
     member = members.find_member_for_user(session, gym_id, user_id)
     if member is None:
@@ -232,7 +232,13 @@ def check_in_by_location(
         return "closed", None
     if accuracy_m > get_settings().LOCATION_MAX_ACCURACY_M:
         return "not_accurate", None
-    if rules.distance_m(latitude, longitude, gym.latitude, gym.longitude) > gym.checkin_radius_m:
+    if not rules.is_within_reach(
+        latitude,
+        longitude,
+        centre=(gym.latitude, gym.longitude),
+        outline=gym.location_outline,
+        reach_m=gym.checkin_radius_m,
+    ):
         return "too_far", None
     outcome = record_scan(
         session,

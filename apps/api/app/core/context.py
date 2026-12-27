@@ -215,6 +215,14 @@ def resolve_gym(user: UserContext, requested: UUID | None) -> GymContext | None:
     )
 
 
+def refuse_out_of_service(gym_status: str) -> None:
+    """GYM-6: raise 403 gym_suspended for a paused gym, gym_closed for a removed one."""
+    if gym_status == "suspended":
+        raise AppError("gym_suspended", "This gym is paused. Contact support.", 403)
+    if gym_status == "closed":
+        raise AppError("gym_closed", "This gym no longer uses the app.", 403)
+
+
 def require_gym(*allowed: GymRole, allow_suspended: bool = False) -> Callable[[Request, UserContext], GymContext]:
     """Dependency factory: the caller must hold one of `allowed` roles in the gym."""
 
@@ -228,15 +236,17 @@ def require_gym(*allowed: GymRole, allow_suspended: bool = False) -> Callable[[R
             raise AppError("no_gym", "Join a gym to use this.", 403)
         if not gym.has(*allowed):
             raise forbidden()
-        # GYM-6: a suspended gym keeps its data; only what is explicitly allowed works.
-        if gym.gym_status == "suspended" and not allow_suspended:
-            raise AppError("gym_suspended", "This gym is suspended. Contact support.", 403)
+        # GYM-6: a paused or removed gym keeps its data; only what is explicitly allowed works.
+        if not allow_suspended:
+            refuse_out_of_service(gym.gym_status)
         return gym
 
     return dependency
 
 
 OwnerOnly = Annotated[GymContext, Depends(require_gym("owner"))]
+# GYM-6: the owner can still take their data away while the gym is paused or removed.
+OwnerEvenOutOfService = Annotated[GymContext, Depends(require_gym("owner", allow_suspended=True))]
 Staff = Annotated[GymContext, Depends(require_gym("owner", "front_desk"))]
 AnyGymRole = Annotated[GymContext, Depends(require_gym("owner", "front_desk", "trainer", "member"))]
 MemberOnly = Annotated[GymContext, Depends(require_gym("member"))]
@@ -270,8 +280,7 @@ def require_device(request: Request, session: DbSession) -> DeviceContext:
         raise AppError("not_signed_in", "This device is not set up.", 401)
     if row.status == "cancelled":
         raise AppError("device_cancelled", "This device was cancelled by the owner.", 403)
-    if row.gym_status == "suspended":
-        raise AppError("gym_suspended", "This gym is suspended. Contact support.", 403)
+    refuse_out_of_service(row.gym_status)
     set_scope(session, gym_id=row.gym_id, scope="device")
     return DeviceContext(session=session, device_id=row.id, gym_id=row.gym_id, name=row.name, timezone=row.timezone)
 

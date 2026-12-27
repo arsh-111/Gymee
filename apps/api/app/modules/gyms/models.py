@@ -2,7 +2,7 @@ from datetime import date, datetime, time
 from uuid import UUID
 
 from sqlalchemy import BigInteger, DateTime, SmallInteger, Text, func
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -27,6 +27,7 @@ class Gym(Base):
     latitude: Mapped[float | None]
     longitude: Mapped[float | None]
     checkin_radius_m: Mapped[int] = mapped_column(default=100)
+    location_outline: Mapped[list[list[float]] | None] = mapped_column(JSONB)
     is_location_checkin_on: Mapped[bool] = mapped_column(default=True)
     opens_at: Mapped[time] = mapped_column(default=time(6, 0))
     closes_at: Mapped[time] = mapped_column(default=time(22, 0))
@@ -39,6 +40,8 @@ class Gym(Base):
     is_join_code_on: Mapped[bool] = mapped_column(default=True)
     setup_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    suspended_until: Mapped[date | None]
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     version: Mapped[int] = mapped_column(default=1)
 
