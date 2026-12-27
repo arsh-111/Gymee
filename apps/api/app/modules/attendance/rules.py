@@ -4,6 +4,8 @@ import math
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
+from app.core import geo
+
 EARTH_RADIUS_M = 6_371_000
 
 
@@ -30,6 +32,23 @@ def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     dp, dl = p2 - p1, math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * EARTH_RADIUS_M * math.asin(math.sqrt(a))
+
+
+def is_within_reach(
+    latitude: float,
+    longitude: float,
+    *,
+    centre: tuple[float, float],
+    outline: list[list[float]] | None,
+    reach_m: float,
+) -> bool:
+    """ATT-15, ATT-19: inside the gym's outline or within reach_m of its edge; without an
+    outline, within reach_m of its single position."""
+    here = (latitude, longitude)
+    if outline:
+        corners = [(c[0], c[1]) for c in outline]
+        return geo.is_inside(here, corners) or geo.distance_to_edge_m(here, corners) <= reach_m
+    return distance_m(latitude, longitude, centre[0], centre[1]) <= reach_m
 
 
 def _rule_on(day: date, rules: list[OpeningDays]) -> OpeningDays:

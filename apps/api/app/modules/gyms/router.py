@@ -40,13 +40,21 @@ def list_gyms(admin: PlatformAdmin) -> list[schemas.PlatformGym]:
 
 @router.post("/platform/gyms/{gym_id}/suspend", response_model=schemas.GymStatus, tags=["platform"])
 def suspend_gym(gym_id: UUID, body: schemas.SuspendRequest, admin: PlatformAdmin) -> schemas.GymStatus:
-    gym = gyms.suspend_gym(admin.session, gym_id, admin.user_id, body.reason)
-    return schemas.GymStatus(gym_id=gym.id, status=gym.status)
+    """GYM-6: pause the gym, until `until` or until reactivated."""
+    gym = gyms.suspend_gym(admin.session, gym_id, admin.user_id, body.reason, body.until)
+    return schemas.GymStatus(gym_id=gym.id, status=gym.status, suspended_until=gym.suspended_until)
 
 
 @router.post("/platform/gyms/{gym_id}/reactivate", response_model=schemas.GymStatus, tags=["platform"])
 def reactivate_gym(gym_id: UUID, admin: PlatformAdmin) -> schemas.GymStatus:
     gym = gyms.reactivate_gym(admin.session, gym_id, admin.user_id)
+    return schemas.GymStatus(gym_id=gym.id, status=gym.status)
+
+
+@router.post("/platform/gyms/{gym_id}/remove", response_model=schemas.GymStatus, tags=["platform"])
+def remove_gym(gym_id: UUID, body: schemas.CloseRequest, admin: PlatformAdmin) -> schemas.GymStatus:
+    """GYM-6: remove the gym from the app for good; its data is kept for the owner to export."""
+    gym = gyms.close_gym(admin.session, gym_id, admin.user_id, body.reason)
     return schemas.GymStatus(gym_id=gym.id, status=gym.status)
 
 
@@ -178,6 +186,7 @@ def save_location(body: schemas.LocationIn, ctx: OwnerOnly) -> schemas.GymSettin
         longitude=body.longitude,
         radius_m=body.checkin_radius_m,
         is_on=body.is_location_checkin_on,
+        outline=body.outline,
     )
     return schemas.GymSettings.model_validate(saved)
 

@@ -2160,6 +2160,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/gyms/{gym_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Gym
+         * @description GYM-6: remove the gym from the app for good; its data is kept for the owner to export.
+         */
+        post: operations["remove_gym_api_v1_platform_gyms__gym_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/gyms/{gym_id}/resend-invitation": {
         parameters: {
             query?: never;
@@ -2186,7 +2206,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Suspend Gym */
+        /**
+         * Suspend Gym
+         * @description GYM-6: pause the gym, until `until` or until reactivated.
+         */
         post: operations["suspend_gym_api_v1_platform_gyms__gym_id__suspend_post"];
         delete?: never;
         options?: never;
@@ -3241,6 +3264,11 @@ export interface components {
             /** Is Done */
             is_done: boolean;
         };
+        /** CloseRequest */
+        CloseRequest: {
+            /** Reason */
+            reason?: string | null;
+        };
         /** CodeLogin */
         CodeLogin: {
             /** Code */
@@ -3950,6 +3978,8 @@ export interface components {
             is_location_checkin_on: boolean;
             /** Latitude */
             latitude: number | null;
+            /** Location Outline */
+            location_outline?: number[][] | null;
             /** Longitude */
             longitude: number | null;
             /** Name */
@@ -3959,6 +3989,8 @@ export interface components {
              * Format: time
              */
             opens_at: string;
+            /** Outline Max Points */
+            outline_max_points: number;
             /** Receipt Name */
             receipt_name: string | null;
             /** Receipt Prefix */
@@ -4020,6 +4052,8 @@ export interface components {
             gym_id: string;
             /** Status */
             status: string;
+            /** Suspended Until */
+            suspended_until?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -5324,6 +5358,8 @@ export interface components {
             state: string;
             /** Status */
             status: string;
+            /** Suspended Until */
+            suspended_until?: string | null;
         };
         /** Productivity */
         Productivity: {
@@ -5836,6 +5872,8 @@ export interface components {
         SuspendRequest: {
             /** Reason */
             reason?: string | null;
+            /** Until */
+            until?: string | null;
         };
         /** SyncMembersOut */
         SyncMembersOut: {
@@ -6376,9 +6414,14 @@ export interface components {
              */
             is_location_checkin_on: boolean;
             /** Latitude */
-            latitude: number | null;
+            latitude?: number | null;
             /** Longitude */
-            longitude: number | null;
+            longitude?: number | null;
+            /** Outline */
+            outline?: [
+                number,
+                number
+            ][] | null;
         };
         /** VoidIn */
         app__modules__trainers__schemas__VoidIn: {
@@ -10265,6 +10308,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_gym_api_v1_platform_gyms__gym_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -97,6 +97,14 @@ class Settings(BaseSettings):
     # Part A step 5: this many missed sessions in the last 7 days suggests an easier week.
     TRAINING_MISSED_FOR_EASIER_WEEK: int = 2
 
+    # ATT-19: the most corners a gym's outline may have. Three is the fewest that enclose an
+    # area. Past about a dozen, extra corners move the edge by less than a phone's own GPS
+    # error (about 5 m at best outdoors, 95% of readings), so they add nothing but work.
+    GYM_OUTLINE_MAX_POINTS: int = 12
+    # ATT-19: every corner within this many metres of the outline's middle; a wider shape
+    # is a mistake (a corner taken far from the gym), not a building.
+    GYM_OUTLINE_MAX_SPAN_M: int = 500
+
     MESSAGING_PROVIDER: Literal["fake", "whatsapp"] = "fake"
     DEV_INBOX_PATH: str = "var/dev-inbox.jsonl"
     WHATSAPP_PHONE_NUMBER_ID: str = ""

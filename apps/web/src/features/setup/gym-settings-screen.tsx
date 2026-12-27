@@ -12,6 +12,7 @@ import { CheckboxField, TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
+import { LocationForm } from "./location-form";
 import { SetupChecklist } from "./setup-checklist";
 import styles from "./setup.module.css";
 
@@ -274,85 +275,5 @@ function SettingsForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-/** ATT-19: the owner stands in the gym and saves its position. Members' positions are
- * never saved; only the gym's own is (rule 6). */
-function LocationForm({
-  settings,
-  onSaved,
-}: {
-  settings: GymSettings;
-  onSaved: (message: string) => void;
-}) {
-  const [radius, setRadius] = useState(String(settings.checkin_radius_m));
-  const [isOn, setIsOn] = useState(settings.is_location_checkin_on);
-  const [notice, setNotice] = useState<string | null>(null);
-  const { isBusy, error, run } = useFormAction();
-  const hasPlace = settings.latitude !== null && settings.longitude !== null;
-
-  async function save(position: { latitude: number | null; longitude: number | null }) {
-    const done = await run(async () =>
-      unwrap(
-        await api.PUT("/api/v1/gym/location", {
-          body: { ...position, checkin_radius_m: Number(radius), is_location_checkin_on: isOn },
-        }),
-      ),
-    );
-    if (done) onSaved(t("settings.location_saved"));
-  }
-
-  function useHere() {
-    setNotice(null);
-    if (!("geolocation" in navigator)) {
-      setNotice(t("settings.location_unavailable"));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (place) => void save({ latitude: place.coords.latitude, longitude: place.coords.longitude }),
-      () => setNotice(t("settings.location_denied")),
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
-  }
-
-  return (
-    <Card id="location">
-      <h2>{t("settings.location")}</h2>
-      <p className="muted">{hasPlace ? t("settings.location_set") : t("settings.location_help")}</p>
-      {notice && <Banner tone="warn">{notice}</Banner>}
-      <FormError error={error} />
-      <div className="grid-2">
-        <TextField
-          label={t("settings.radius")}
-          hint={t("settings.radius_hint")}
-          type="number"
-          min={50}
-          max={300}
-          value={radius}
-          onChange={(e) => setRadius(e.target.value)}
-        />
-        <CheckboxField
-          label={t("settings.location_on")}
-          checked={isOn}
-          onChange={(e) => setIsOn(e.target.checked)}
-        />
-      </div>
-      <div className="row">
-        <Button variant="primary" onClick={useHere} disabled={isBusy}>
-          {t("settings.use_here")}
-        </Button>
-        {hasPlace && (
-          <Button
-            onClick={() =>
-              void save({ latitude: settings.latitude, longitude: settings.longitude })
-            }
-            disabled={isBusy}
-          >
-            {t("settings.save_radius")}
-          </Button>
-        )}
-      </div>
-    </Card>
   );
 }
