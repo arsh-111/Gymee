@@ -1,12 +1,12 @@
 """Google sign-in (AUTH-7): the Google account linked to a person's account.
 
-Revision ID: 0014
+Revision ID: 0016
 """
 
 from alembic import op
 
-revision = "0014"
-down_revision = "0013"
+revision = "0016"
+down_revision = "0015"
 branch_labels = None
 depends_on = None
 
