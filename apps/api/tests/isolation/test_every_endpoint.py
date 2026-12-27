@@ -60,6 +60,7 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("GET", "/api/v1/platform/gyms"): PLATFORM,
     ("POST", "/api/v1/platform/gyms/{gym_id}/suspend"): PLATFORM,
     ("POST", "/api/v1/platform/gyms/{gym_id}/reactivate"): PLATFORM,
+    ("POST", "/api/v1/platform/gyms/{gym_id}/remove"): PLATFORM,
     ("POST", "/api/v1/platform/gyms/{gym_id}/resend-invitation"): PLATFORM,
     ("GET", "/api/v1/gym/staff"): ("owner",),
     ("POST", "/api/v1/gym/staff"): ("owner",),

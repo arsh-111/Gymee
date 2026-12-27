@@ -1358,6 +1358,24 @@
         "title": "CheckIn",
         "type": "object"
       },
+      "CloseRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "CloseRequest",
+        "type": "object"
+      },
       "CodeLogin": {
         "properties": {
           "code": {
@@ -3422,6 +3440,23 @@
             ],
             "title": "Latitude"
           },
+          "location_outline": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Outline"
+          },
           "longitude": {
             "anyOf": [
               {
@@ -3441,6 +3476,10 @@
             "format": "time",
             "title": "Opens At",
             "type": "string"
+          },
+          "outline_max_points": {
+            "title": "Outline Max Points",
+            "type": "integer"
           },
           "receipt_name": {
             "anyOf": [
@@ -3527,6 +3566,7 @@
           "longitude",
           "checkin_radius_m",
           "is_location_checkin_on",
+          "outline_max_points",
           "version"
         ],
         "title": "GymSettings",
@@ -3725,6 +3765,18 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "suspended_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended Until"
           }
         },
         "required": [
@@ -7591,6 +7643,18 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "suspended_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended Until"
           }
         },
         "required": [
@@ -9178,6 +9242,18 @@
               }
             ],
             "title": "Reason"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
           }
         },
         "title": "SuspendRequest",
@@ -10900,12 +10976,33 @@
               }
             ],
             "title": "Longitude"
+          },
+          "outline": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline"
           }
         },
-        "required": [
-          "latitude",
-          "longitude"
-        ],
         "title": "LocationIn",
         "type": "object"
       },
@@ -16210,6 +16307,60 @@
         ]
       }
     },
+    "/api/v1/platform/gyms/{gym_id}/remove": {
+      "post": {
+        "description": "GYM-6: remove the gym from the app for good; its data is kept for the owner to export.",
+        "operationId": "remove_gym_api_v1_platform_gyms__gym_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gym_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Gym Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GymStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Gym",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/platform/gyms/{gym_id}/resend-invitation": {
       "post": {
         "operationId": "resend_invitation_api_v1_platform_gyms__gym_id__resend_invitation_post",
@@ -16255,6 +16406,7 @@
     },
     "/api/v1/platform/gyms/{gym_id}/suspend": {
       "post": {
+        "description": "GYM-6: pause the gym, until `until` or until reactivated.",
         "operationId": "suspend_gym_api_v1_platform_gyms__gym_id__suspend_post",
         "parameters": [
           {

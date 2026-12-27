@@ -1,11 +1,8 @@
-from uuid import UUID
-
-from sqlalchemy import text
-
 from app.core.db import new_session
 from app.core.jobs import periodic
 from app.core.logging import get_logger
 from app.core.settings import get_settings
+from app.modules.gyms import service as gyms
 from app.modules.messages import service as messages
 
 log = get_logger(__name__)
@@ -17,8 +14,8 @@ def send_sms_fallbacks() -> None:
     if not get_settings().FEATURE_SMS_FALLBACK:
         return
     with new_session() as session:
-        # platform_gyms() is SECURITY DEFINER: the worker may list gyms without a gym scope.
-        gym_ids = [UUID(str(r)) for r in session.execute(text("SELECT id FROM platform_gyms()")).scalars()]
+        # GYM-6: a paused or removed gym gets no messages or alerts.
+        gym_ids = gyms.gym_ids_in_service(session)
     for gym_id in gym_ids:
         try:
             messages.send_sms_fallbacks(gym_id)

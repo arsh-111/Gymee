@@ -55,6 +55,11 @@ from app.modules.gyms.setup import require_members_allowed as require_members_al
 from app.modules.gyms.setup import set_location as set_location
 from app.modules.gyms.setup import setup_checklist as setup_checklist
 from app.modules.gyms.setup import update_settings as update_settings
+from app.modules.gyms.status import close_gym as close_gym
+from app.modules.gyms.status import gym_ids_in_service as gym_ids_in_service
+from app.modules.gyms.status import reactivate_gym as reactivate_gym
+from app.modules.gyms.status import resume_ended_pauses as resume_ended_pauses
+from app.modules.gyms.status import suspend_gym as suspend_gym
 from app.modules.identity import service as identity
 from app.modules.plans import service as plans
 
@@ -142,41 +147,6 @@ def register_gym(
 def list_gyms_for_platform(session: Session) -> list[dict[str, Any]]:
     rows = session.execute(text("SELECT * FROM platform_gyms()")).mappings().all()
     return [dict(row) for row in rows]
-
-
-def _set_gym_status(session: Session, gym_id: UUID, actor_user_id: UUID, status: str, reason: str | None) -> Gym:
-    set_scope(session, gym_id=gym_id, user_id=actor_user_id, scope="platform")
-    gym = session.get(Gym, gym_id, with_for_update=True)
-    if gym is None:
-        raise not_found("gym")
-    before = gym.status
-    if status == "suspended":
-        gym.status, gym.suspended_at = "suspended", clock.now()
-    else:
-        gym.status = "active" if gym.setup_completed_at else "setup"
-        gym.suspended_at = None
-    gym.version += 1
-    audit.record(
-        session,
-        gym_id=gym_id,
-        actor_user_id=actor_user_id,
-        action=f"gym.{status}",
-        entity="gym",
-        entity_id=gym_id,
-        before={"status": before},
-        after={"status": gym.status},
-        reason=reason,
-    )
-    return gym
-
-
-def suspend_gym(session: Session, gym_id: UUID, actor_user_id: UUID, reason: str | None) -> Gym:
-    """GYM-6: data is kept and the owner can still export it."""
-    return _set_gym_status(session, gym_id, actor_user_id, "suspended", reason)
-
-
-def reactivate_gym(session: Session, gym_id: UUID, actor_user_id: UUID) -> Gym:
-    return _set_gym_status(session, gym_id, actor_user_id, "active", None)
 
 
 def resend_owner_invitation(session: Session, gym_id: UUID, actor_user_id: UUID | None) -> str:

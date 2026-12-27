@@ -6,7 +6,7 @@ from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import Response
 from starlette.concurrency import run_in_threadpool
 
-from app.core.context import GymContext, MemberOnly, OwnerOnly, Staff
+from app.core.context import GymContext, MemberOnly, OwnerEvenOutOfService, OwnerOnly, Staff
 from app.core.errors import forbidden, not_found
 from app.core.features import features_for
 from app.modules.billing import online, schemas
@@ -46,7 +46,7 @@ def list_payments(
 
 @router.get("/payments/export", response_class=Response)
 def export_payments(
-    ctx: OwnerOnly, from_on: Annotated[date, Query(alias="from")], to_on: Annotated[date, Query(alias="to")]
+    ctx: OwnerEvenOutOfService, from_on: Annotated[date, Query(alias="from")], to_on: Annotated[date, Query(alias="to")]
 ) -> Response:
     data = billing.export_payments(ctx.session, ctx.gym_id, from_on=from_on, to_on=to_on)
     name = f"payments-{from_on.isoformat()}-to-{to_on.isoformat()}.xlsx"

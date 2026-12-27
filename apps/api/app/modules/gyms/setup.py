@@ -12,9 +12,11 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.core import geo
 from app.core.clock import clock
 from app.core.errors import AppError, conflict, not_found
 from app.core.ids import new_id
+from app.core.settings import get_settings
 from app.modules.audit import service as audit
 from app.modules.gyms.models import Gym, GymOpeningRule
 
@@ -66,9 +68,10 @@ def describe_settings(gym: Gym) -> dict[str, Any]:
             "longitude",
             "checkin_radius_m",
             "is_location_checkin_on",
+            "location_outline",
             "version",
         )
-    }
+    } | {"outline_max_points": get_settings().GYM_OUTLINE_MAX_POINTS}
 
 
 def read_gym_settings(session: Session, gym_id: UUID) -> dict[str, Any]:
@@ -167,18 +170,40 @@ def set_location(
     longitude: float | None,
     radius_m: int,
     is_on: bool,
+    outline: list[tuple[float, float]] | None = None,
 ) -> dict[str, Any]:
-    """ATT-19: the owner sets the gym's position (from their phone at the gym), the
-    check-in distance (50 to 300 m), and can switch location check-in off. This is the
-    gym's own position, never a member's."""
+    """ATT-19: the owner sets where the gym is, either as one position with a check-in
+    distance around it, or as an outline of corners (3 to GYM_OUTLINE_MAX_POINTS) with that
+    distance as the allowance outside it. The distance is 50 to 300 m: phones indoors are
+    often tens of metres off. Location check-in can be switched off. This is the gym's own
+    position, never a member's. An outline replaces the single position with its middle.
+    Raises 422 invalid_radius, invalid_location or invalid_outline."""
     if not 50 <= radius_m <= 300:
         raise AppError("invalid_radius", "Choose between 50 and 300 metres.", 422, "checkin_radius_m")
+    if outline is not None:
+        settings = get_settings()
+        problem = geo.outline_problem(
+            outline,
+            min_points=3,
+            max_points=settings.GYM_OUTLINE_MAX_POINTS,
+            max_span_m=settings.GYM_OUTLINE_MAX_SPAN_M,
+        )
+        if problem:
+            details = {
+                "problem": problem[0],
+                "min_points": 3,
+                "max_points": settings.GYM_OUTLINE_MAX_POINTS,
+                "max_span_m": settings.GYM_OUTLINE_MAX_SPAN_M,
+            }
+            raise AppError("invalid_outline", problem[1], 422, "outline", details=details)
+        latitude, longitude = geo.centre(outline)
     if (latitude is None) != (longitude is None) or (
         latitude is not None and longitude is not None and not (-90 <= latitude <= 90 and -180 <= longitude <= 180)
     ):
         raise AppError("invalid_location", "That location is not valid.", 422, "latitude")
     gym = _gym(session, gym_id, lock=True)
     gym.latitude, gym.longitude = latitude, longitude
+    gym.location_outline = [list(corner) for corner in outline] if outline else None
     gym.checkin_radius_m, gym.is_location_checkin_on = radius_m, is_on
     gym.version += 1
     audit.record(
@@ -188,7 +213,12 @@ def set_location(
         action="gym.location_changed",
         entity="gym",
         entity_id=gym_id,
-        after={"radius_m": radius_m, "is_on": is_on, "is_set": latitude is not None},
+        after={
+            "radius_m": radius_m,
+            "is_on": is_on,
+            "is_set": latitude is not None,
+            "outline_corners": len(outline) if outline else 0,
+        },
     )
     return describe_settings(gym)
 

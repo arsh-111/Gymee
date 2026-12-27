@@ -30,15 +30,24 @@ class PlatformGym(BaseModel):
     state: str
     status: str
     created_at: datetime
+    # GYM-6: a pause ends by itself at the start of this day; empty means until lifted.
+    suspended_until: date | None = None
 
 
 class SuspendRequest(BaseModel):
+    reason: str | None = Field(default=None, max_length=500)
+    # GYM-6: the gym's own date the pause ends on, after today; empty means until lifted.
+    until: date | None = None
+
+
+class CloseRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
 
 
 class GymStatus(BaseModel):
     gym_id: UUID
     status: str
+    suspended_until: date | None = None
 
 
 class InvitationLink(BaseModel):
@@ -116,6 +125,9 @@ class GymSettings(BaseModel):
     longitude: float | None
     checkin_radius_m: int
     is_location_checkin_on: bool
+    # ATT-19: corners in order around the gym, [[latitude, longitude], ...], or none.
+    location_outline: list[list[float]] | None = None
+    outline_max_points: int
     version: int
 
 
@@ -138,10 +150,13 @@ class GymSettingsIn(BaseModel):
 
 
 class LocationIn(BaseModel):
-    latitude: float | None
-    longitude: float | None
+    latitude: float | None = None
+    longitude: float | None = None
     checkin_radius_m: int = 100
     is_location_checkin_on: bool = True
+    # ATT-19: corners in order around the gym as [latitude, longitude] pairs. When given, it
+    # replaces the single position. At most 50 here; the gym's own limit is a setting.
+    outline: list[tuple[float, float]] | None = Field(default=None, max_length=50)
 
 
 class SetupChecklist(BaseModel):
