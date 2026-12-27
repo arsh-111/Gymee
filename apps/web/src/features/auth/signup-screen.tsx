@@ -11,13 +11,17 @@ import { CheckboxField, TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/state-view";
 import { ageFrom } from "@/lib/dates";
 import { AuthFrame } from "./auth-frame";
+import { GoogleNotice, useGoogleStatus } from "./google-sign-in";
 import { useFormAction } from "./use-form-action";
 import styles from "./auth.module.css";
 
 /** USR-9: anyone can create a free account, with no gym and no payment. */
 export function SignupScreen() {
   const params = useSearchParams();
-  const [name, setName] = useState("");
+  const google = useGoogleStatus();
+  const [typedName, setName] = useState<string | null>(null);
+  // AUTH-7: after Google, the name Google gave is filled in until the person types their own.
+  const name = typedName ?? google?.pending_name ?? "";
   const [mobile, setMobile] = useState(params.get("mobile") ?? "");
   const [birthDate, setBirthDate] = useState("");
   const [acceptedNotice, setAcceptedNotice] = useState(false);
@@ -59,6 +63,7 @@ export function SignupScreen() {
   return (
     <AuthFrame title={t("signup.title")}>
       <form className="stack" onSubmit={submit} noValidate>
+        {google?.is_waiting && <GoogleNotice outcome="confirm" status={google} />}
         <FormError error={error} />
         <TextField
           label={t("signup.name")}

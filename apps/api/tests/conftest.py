@@ -15,6 +15,7 @@ os.environ.setdefault(
 os.environ.setdefault("DEV_INBOX_PATH", "/tmp/test-inbox.jsonl")
 os.environ.setdefault("DEV_GATEWAY_PATH", "/tmp/test-gateway.jsonl")
 os.environ.setdefault("STORAGE_LOCAL_DIR", "/tmp/test-storage")
+os.environ.setdefault("GOOGLE_SIGN_IN_PROVIDER", "fake")
 
 from collections.abc import Iterator
 from pathlib import Path

@@ -985,13 +985,16 @@
     "confirm_delete_account": "Delete your account? We will send a code to confirm.",
     "delete_forever": "Delete my account",
     "privacy_notice": "Privacy notice",
-    "review_library": "Review the exercise library"
+    "review_library": "Review the exercise library",
+    "google": "Google sign-in",
+    "google_on": "Google signs you in to this account. Your number and a code always work too.",
+    "google_stop": "Stop signing in with Google"
   },
   "privacy": {
     "title": "Privacy notice",
     "draft": "Draft: a lawyer has not checked this notice yet.",
     "collect_title": "What we keep",
-    "collect_body": "Your name, mobile number and, if you choose, your date of birth and email. Gyms you join keep your membership, payments and visits.",
+    "collect_body": "Your name, mobile number and, if you choose, your date of birth and email. If you sign in with Google, the id of that Google account and its email. Gyms you join keep your membership, payments and visits.",
     "health_title": "Health answers",
     "health_body": "Kept only with your separate consent, used only to shape your training plan, and never shown to gym staff. Withdrawing consent erases them.",
     "location_title": "Location",
@@ -1592,5 +1595,20 @@
     "unlink": "Unlink card",
     "unlinked": "Card unlinked. It no longer opens the gym.",
     "confirm_unlink": "Unlink this card? It will stop working at the entrance."
+  },
+  "google": {
+    "continue": "Continue with Google",
+    "or": "or",
+    "confirm_number": "You chose the Google account {email}. Confirm your mobile number once to finish; next time Google alone signs you in.",
+    "confirm_number_plain": "You chose a Google account. Confirm your mobile number once to finish; next time Google alone signs you in.",
+    "expired": "Your Google sign-in took too long. Continue with Google again.",
+    "failed": "Google sign-in did not work. Try again, or sign in with a code.",
+    "cancelled": "Google sign-in was cancelled.",
+    "dev_title": "Pretend Google (development only)",
+    "dev_body": "This page stands in for Google's account chooser. Nothing is sent to Google.",
+    "dev_email": "Google email",
+    "dev_name": "Name on the Google account",
+    "dev_continue": "Continue as this Google account",
+    "dev_cancel": "Cancel"
   }
 }

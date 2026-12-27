@@ -112,6 +112,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google Status
+         * @description AUTH-7: whether to offer "Continue with Google", and who is waiting to be linked.
+         */
+        get: operations["google_status_api_v1_auth_google_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google Callback
+         * @description AUTH-7: Google sends the browser back here. Always answers with a redirect to the sign-in
+         *     screen, with `google=` naming what happened: signed_in, confirm, failed, cancelled or
+         *     password_required.
+         */
+        get: operations["google_callback_api_v1_auth_google_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Google Start
+         * @description AUTH-7: send the browser to Google. 404 when Google sign-in is off.
+         */
+        get: operations["google_start_api_v1_auth_google_start_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -1222,6 +1284,26 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Unlink Google
+         * @description AUTH-7: stop signing in with Google; the number and code still work.
+         */
+        delete: operations["unlink_google_api_v1_me_google_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3793,6 +3875,24 @@ export interface components {
             /** Slug */
             slug: string;
         };
+        /**
+         * GoogleStatus
+         * @description AUTH-7: whether "Continue with Google" is offered, and the Google account waiting
+         *     for the person to confirm their number, if any.
+         */
+        GoogleStatus: {
+            /** Is Available */
+            is_available: boolean;
+            /**
+             * Is Waiting
+             * @default false
+             */
+            is_waiting: boolean;
+            /** Pending Email */
+            pending_email?: string | null;
+            /** Pending Name */
+            pending_name?: string | null;
+        };
         /** GymMembership */
         GymMembership: {
             /** City */
@@ -4333,6 +4433,8 @@ export interface components {
             email: string | null;
             /** Gyms */
             gyms: components["schemas"]["GymMembership"][];
+            /** Has Google */
+            has_google: boolean;
             /** Is Exercise Reviewer */
             is_exercise_reviewer: boolean;
             /** Is Platform Admin */
@@ -6586,6 +6688,86 @@ export interface operations {
             };
         };
     };
+    google_status_api_v1_auth_google_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoogleStatus"];
+                };
+            };
+        };
+    };
+    google_callback_api_v1_auth_google_callback_get: {
+        parameters: {
+            query?: {
+                code?: string | null;
+                state?: string | null;
+                error?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    google_start_api_v1_auth_google_start_get: {
+        parameters: {
+            query?: {
+                next?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     password_login_api_v1_auth_login_post: {
         parameters: {
             query?: never;
@@ -8457,6 +8639,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OwnFees"];
                 };
+            };
+        };
+    };
+    unlink_google_api_v1_me_google_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
