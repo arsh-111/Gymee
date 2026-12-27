@@ -2,13 +2,13 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 /**
- * The look of the room the body stands in (the owner's brief): a dark navy background, a
- * warm key light with soft shadows, a cool rim light from behind, a weak fill, soft
- * environment light and filmic tone mapping.
+ * The look of the room the body stands in (the owner's light, warm theme): a cream
+ * background and floor, a warm key light with soft shadows, a gentle rim light from
+ * behind, a fill, soft environment light and filmic tone mapping.
  */
 
-export const BACKGROUND = 0x0c1220;
-const FLOOR = 0x141d30;
+export const BACKGROUND = 0xf3ede1;
+const FLOOR = 0xe9dfcd;
 
 export type Lighting = {
   key: THREE.DirectionalLight;
@@ -36,7 +36,7 @@ export function addLighting(scene: THREE.Scene, renderer: THREE.WebGLRenderer): 
   const room = new RoomEnvironment();
   const environment = pmrem.fromScene(room, 0.04).texture;
   scene.environment = environment;
-  scene.environmentIntensity = 0.32;
+  scene.environmentIntensity = 0.45;
   room.dispose();
   pmrem.dispose();
 
@@ -56,9 +56,9 @@ export function addLighting(scene: THREE.Scene, renderer: THREE.WebGLRenderer): 
   box.far = 8;
   scene.add(key, key.target);
 
-  const rim = new THREE.DirectionalLight(0x8fb8ff, 1.9);
+  const rim = new THREE.DirectionalLight(0xfff4e6, 1.2);
   rim.position.set(-1.8, 2.4, -2.8);
-  const fill = new THREE.DirectionalLight(0xffffff, 0.35);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.7);
   fill.position.set(-2.5, 1.2, 1.5);
   scene.add(rim, fill);
 

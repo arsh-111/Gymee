@@ -23,7 +23,7 @@ Created in phase 0. Keep this list true. Run make from a POSIX shell (Git Bash o
 | `make seed` | Sample gym, people and exercises. Development only |
 | `make client` | Regenerate the TypeScript client from the API |
 | `make figures` | Development only: export the exercise library for the 3D viewing page and the player's tests |
-| `make stills` | Development only: render each exercise's still picture into `apps/web/public/exercise-stills` (shown at `/dev/figures`) |
+| `make stills` | Development only: render each exercise's still picture into `apps/web/public/exercise-stills` (shown at `/dev/figures`) and the home page's loop into `exercise-loops` |
 
 ## Rules that must never break
 
