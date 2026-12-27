@@ -9,7 +9,9 @@ COPY apps/web/ apps/web/
 # The 3D player's source only: its model downloads and build scripts stay out of the image.
 COPY packages/exercise-3d/src/ packages/exercise-3d/src/
 ARG API_INTERNAL_URL=http://api:8000
-ENV API_INTERNAL_URL=$API_INTERNAL_URL NEXT_TELEMETRY_DISABLED=1
+# Shown on the public home page for gym owners; empty hides it. Fixed at build time.
+ARG NEXT_PUBLIC_SUPPORT_EMAIL=
+ENV API_INTERNAL_URL=$API_INTERNAL_URL NEXT_PUBLIC_SUPPORT_EMAIL=$NEXT_PUBLIC_SUPPORT_EMAIL NEXT_TELEMETRY_DISABLED=1
 RUN npm run build --workspace @gymee/web
 
 FROM node:24-alpine

@@ -46,6 +46,7 @@ async function check(page: Page, paths: string[]): Promise<string[]> {
 
 test("Pages anyone can open meet WCAG 2.1 AA", async ({ page }) => {
   const problems = await check(page, [
+    "/",
     "/login",
     "/signup",
     "/forgot-password",

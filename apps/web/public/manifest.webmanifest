@@ -1,7 +1,7 @@
 {
   "name": "Gym App",
   "short_name": "Gym App",
-  "start_url": "/",
+  "start_url": "/login",
   "display": "standalone",
   "background_color": "#EEF2F7",
   "theme_color": "#14213D",
