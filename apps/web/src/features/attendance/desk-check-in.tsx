@@ -61,7 +61,7 @@ export function DeskCheckIn() {
       {notice && <Banner tone={notice.tone}>{notice.text}</Banner>}
       <FormError error={error} />
       <Card>
-        <form className="row" role="search" onSubmit={(e) => void search(e)}>
+        <form className="field-row" role="search" onSubmit={(e) => void search(e)}>
           <TextField
             label={t("desk.search")}
             type="search"

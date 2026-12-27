@@ -1,46 +1,59 @@
-/* Design tokens (B7). Components use these names, never raw values. */
+/* Design tokens (B7). Components use these names, never raw values: changing the theme
+   means changing this file (and the two web manifests, which cannot read it). */
 :root {
-  --ink: #14213d;
-  --muted: #4a5875;
-  --primary: #1746d1;
-  --primary-dark: #0f2f94;
-  --accent: #f2b705;
-  --ground: #eef2f7;
-  --surface: #ffffff;
-  --line: #dde4ee;
-  --field-border: #8492ad;
+  /* Brand */
+  --primary: #305746;
+  --primary-dark: #234234;
+  --accent: #ffac78;
+  --sage: #e3ece5;
+  --peach: #ffe9da;
 
-  --ok-text: #12613a;
-  --ok-bg: #e3f2ea;
-  --warn-text: #6b4800;
-  --warn-bg: #fff1c2;
+  /* Surfaces and text. Muted text is for white and cream only: on the tinted surfaces
+     (sage, peach, idle) it falls below 4.5:1, so use ink there. */
+  --ground: #fbf8f1;
+  --surface: #ffffff;
+  --ink: #202922;
+  --muted: #6b7369;
+  --line: #e8e5dd;
+  /* Darker than --line: the edge of a field needs 3:1 against its card. */
+  --field-border: #868d82;
+
+  /* Status: always with words, never colour alone. */
+  --ok-text: #24573c;
+  --ok-bg: #e1eee4;
+  --warn-text: #744700;
+  --warn-bg: #ffefcf;
   --bad-text: #9b1c15;
-  --bad-bg: #fbe4e2;
+  --bad-bg: #fce6e1;
   --bad-alone: #b3261e;
-  --idle-text: #43506b;
-  --idle-bg: #e6eaf1;
+  --idle-text: #535b51;
+  --idle-bg: #efece3;
+
   /* EXL-11: the one part to keep an eye on is yellow on the figure and in the text. */
   --watch: #facc15;
-  /* The 3D stage background (the owner's brief); keep in step with BACKGROUND in
+  /* The 3D stage background; keep in step with BACKGROUND in
      packages/exercise-3d/src/stage/lighting.ts. */
-  --stage: #0c1220;
+  --stage: #f3ede1;
   /* EXL-3: muscle colours on the body; keep in step with LOOK_COLOURS in
      packages/exercise-3d/src/player/perform.ts. */
   --muscle-stretch: #2f6bff;
   --muscle-squeeze: #e0262b;
   --muscle-helper: #f47a16;
 
-  --font-body: var(--font-anek), system-ui, sans-serif;
-  --text-body: 17px;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-dm-sans), system-ui, sans-serif;
+  --text-body: 16px;
   --text-small: 15px;
   --text-min: 14px;
-  --text-title: 38px;
-  --text-title-phone: 30px;
-  --text-heading: 22px;
+  --text-title: 36px;
+  --text-title-phone: 28px;
+  --text-heading: 20px;
 
-  --radius-card: 10px;
-  --radius-control: 6px;
-  --control-height: 48px;
+  --radius-card: 24px;
+  --radius-inner: 16px;
+  --radius-control: 14px;
+  --radius-pill: 999px;
+  --control-height: 50px;
   --control-min: 44px;
 
   --space-1: 4px;
@@ -50,8 +63,13 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
+  --space-8: 80px;
 
-  --shadow-card: 0 1px 2px rgb(20 33 61 / 8%);
-  --focus-ring: 0 0 0 3px rgb(23 70 209 / 45%);
-  --page-max: 1120px;
+  --shadow-card: 0 1px 2px rgb(48 60 50 / 4%), 0 8px 24px rgb(48 60 50 / 5%);
+  --shadow-float: 0 2px 6px rgb(48 60 50 / 8%), 0 16px 40px rgb(48 60 50 / 14%);
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 5px var(--primary);
+  --page-max: 1160px;
+  --bottom-nav-height: 68px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }

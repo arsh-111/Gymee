@@ -17,7 +17,7 @@ import { useApi } from "@/lib/use-api";
 import { SelectField, TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { StateView } from "@/components/ui/state-view";
-import { stillUrl } from "./still-url";
+import { stillUrl } from "@/lib/still-url";
 import styles from "./exercises.module.css";
 
 type Summary = components["schemas"]["ExerciseSummary"];
@@ -67,7 +67,7 @@ export function ExerciseList() {
             </button>
           ))}
         </div>
-        <div className="grid-2">
+        <div className="grid-tight">
           <SelectField
             label={t("exercise.muscle")}
             value={muscle}

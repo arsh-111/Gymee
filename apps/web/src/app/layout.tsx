@@ -1,20 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Latin } from "next/font/google";
+import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
+import { APP_NAME } from "@/lib/brand";
 import "./globals.css";
 
-// B7: Anek Latin, downloaded at build time and served from our own app.
-const anek = Anek_Latin({ variable: "--font-anek", subsets: ["latin"], display: "swap" });
+// B7: downloaded at build time and served from our own app.
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin", "latin-ext"] });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: process.env.NEXT_PUBLIC_APP_NAME ?? "Gym App",
+  title: APP_NAME,
+  description: "Track workouts, gym visits and memberships in one place.",
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport: Viewport = { themeColor: "#14213D", width: "device-width", initialScale: 1 };
+// `cover` lets the bottom menu reach the edge and pad itself past the phone's home bar.
+export const viewport: Viewport = {
+  themeColor: "#FBF8F1",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={anek.variable}>
+    <html lang="en" className={`${dmSans.variable} ${jakarta.variable}`}>
       <body>{children}</body>
     </html>
   );

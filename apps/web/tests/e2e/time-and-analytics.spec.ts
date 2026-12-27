@@ -7,6 +7,7 @@ import {
   shot,
   signInWithPassword,
   test,
+  openFromMenu,
 } from "./helpers";
 
 test("A member checks out and sees their time; the desk sees how long they stayed", async ({
@@ -45,7 +46,7 @@ test("A member checks out and sees their time; the desk sees how long they staye
 
 test("The owner sees analytics: money, renewals, retention, visits and time", async ({ page }) => {
   await signInWithPassword(page, SEED.owner.mobile, SEED.owner.password);
-  await page.getByRole("link", { name: "Analytics" }).first().click();
+  await openFromMenu(page, "Analytics");
   await expect(page.getByRole("heading", { name: "Analytics" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^In / })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Right now" })).toBeVisible();

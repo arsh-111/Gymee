@@ -5,7 +5,6 @@ import Link from "next/link";
 import { api, unwrap } from "@/lib/api";
 import { formatDate } from "@/lib/dates";
 import { t } from "@/lib/i18n";
-import { formatRupees } from "@/lib/money";
 import { useApi } from "@/lib/use-api";
 import { Card } from "@/components/ui/card";
 import { SelectField } from "@/components/ui/field";
@@ -15,63 +14,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useSession } from "@/features/session/use-session";
 import type { components } from "@gymee/api-client";
 import { BusyTimes } from "./busy-times";
+import { Figures } from "./figures";
 import styles from "./dashboard.module.css";
 
 type Dashboard = components["schemas"]["Dashboard"];
 const REFRESH_MS = 60_000; // MEM-12: what changes appears within a minute.
-
-function Tile({ figure, label, detail }: { figure: string; label: string; detail?: string }) {
-  return (
-    <div className={styles.tile}>
-      <span className={styles.label}>{label}</span>
-      <span className={styles.figure}>{figure}</span>
-      {detail && <span className="small muted">{detail}</span>}
-    </div>
-  );
-}
-
-/** DSH-1: the day's figures. The front desk sees today's collection in place of money. */
-function Figures({ data }: { data: Dashboard }) {
-  const isOwner = data.collected_this_month_paise !== null;
-  return (
-    <section className={styles.tiles} aria-label={t("dashboard.figures")}>
-      <Tile figure={String(data.active_members)} label={t("dashboard.active")} />
-      {isOwner ? (
-        <Tile
-          figure={formatRupees(data.collected_this_month_paise ?? 0)}
-          label={t("dashboard.collected_month")}
-          detail={t("dashboard.collected_today", {
-            amount: formatRupees(data.collected_today_paise),
-          })}
-        />
-      ) : (
-        <Tile
-          figure={formatRupees(data.collected_today_paise)}
-          label={t("dashboard.collected_today_label")}
-        />
-      )}
-      <Tile
-        figure={String(data.due_members)}
-        label={t("dashboard.due", { days: data.due_soon_days })}
-        detail={data.due_amount_paise !== null ? formatRupees(data.due_amount_paise) : undefined}
-      />
-      <Tile
-        figure={
-          data.overdue_paise !== null
-            ? formatRupees(data.overdue_paise)
-            : String(data.overdue_members)
-        }
-        label={t("dashboard.overdue")}
-        detail={
-          data.overdue_paise !== null
-            ? t("dashboard.overdue_members", { count: data.overdue_members })
-            : undefined
-        }
-      />
-      <Tile figure={String(data.visits_today)} label={t("dashboard.visits_today")} />
-    </section>
-  );
-}
 
 /** DSH-2: paying members who have not come for a while, to call. */
 function NotVisited({ data }: { data: Dashboard }) {

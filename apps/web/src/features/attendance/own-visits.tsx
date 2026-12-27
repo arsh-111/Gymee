@@ -1,7 +1,7 @@
 "use client";
 
 import { api, unwrap } from "@/lib/api";
-import { formatDate, formatDuration, formatTime } from "@/lib/dates";
+import { formatDate, formatDuration, formatTime, todayIso, weekOf } from "@/lib/dates";
 import { t } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { ProductivityDial } from "@/components/ui/productivity-dial";
 import { FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
 import type { components } from "@gymee/api-client";
+import { Figures, WeekCard } from "./week-card";
 import styles from "./attendance.module.css";
 
 type Visit = components["schemas"]["VisitOut"];
@@ -72,8 +73,23 @@ function monthGrid(monthIso: string): (string | null)[] {
   return cells;
 }
 
+/** This month, plus the end of last month while the week still reaches into it: the week
+ * strip would otherwise show those days as missed. */
+async function loadVisits() {
+  const month = unwrap(await api.GET("/api/v1/me/visits"));
+  const today = todayIso();
+  const monday = weekOf(today)[0];
+  const earlier =
+    monday < month.month
+      ? unwrap(await api.GET("/api/v1/me/visits", { params: { query: { month: monday } } }))
+          .visit_days
+      : [];
+  return { ...month, today_iso: today, visited: new Set([...earlier, ...month.visit_days]) };
+}
+
 /** The member's visits this month (APP-1), visits per week, streak and productivity rate
- * (APP-3, B9), and time in the gym (proposed ATT-22); `detailed` lists the month's visits. */
+ * (APP-3, B9). `detailed` adds the calendar, the time in the gym (proposed ATT-22) and the
+ * list of the month's visits. */
 export function OwnVisits({
   version = 0,
   detailed = false,
@@ -81,11 +97,25 @@ export function OwnVisits({
   version?: number;
   detailed?: boolean;
 }) {
-  const visits = useApi(async () => unwrap(await api.GET("/api/v1/me/visits")), [version]);
+  const visits = useApi(loadVisits, [version]);
   return (
     <StateView loadable={visits}>
       {(data) => {
-        const visited = new Set(data.visit_days);
+        const today = data.today?.is_counted && (
+          <TodayVisit visit={data.today} onChanged={visits.reload} />
+        );
+        if (!detailed) {
+          return (
+            <WeekCard
+              today={data.today_iso}
+              visited={data.visited}
+              percent={data.productivity.percent}
+              figures={data}
+            >
+              {today}
+            </WeekCard>
+          );
+        }
         const monthName = new Date(`${data.month}T00:00:00Z`).toLocaleDateString("en-IN", {
           month: "long",
           year: "numeric",
@@ -97,21 +127,8 @@ export function OwnVisits({
               <h2>{t("visits.this_month", { month: monthName })}</h2>
               <ProductivityDial percent={data.productivity.percent} />
             </div>
-            {data.today?.is_counted && <TodayVisit visit={data.today} onChanged={visits.reload} />}
-            <dl className={styles.figures}>
-              <div>
-                <dt>{t("visits.this_month_count")}</dt>
-                <dd>{data.visits_this_month}</dd>
-              </div>
-              <div>
-                <dt>{t("visits.per_week")}</dt>
-                <dd>{data.weekly_average ?? t("visits.not_yet")}</dd>
-              </div>
-              <div>
-                <dt>{t("visits.streak")}</dt>
-                <dd>{t("visits.streak_weeks", { count: data.streak_weeks })}</dd>
-              </div>
-            </dl>
+            {today}
+            <Figures figures={data} />
             <p className="small">
               {data.time.timed_visits === 0
                 ? t("visits.time_none")
@@ -129,15 +146,15 @@ export function OwnVisits({
                   <span
                     key={day}
                     role="listitem"
-                    className={visited.has(day) ? styles.visited : styles.day}
-                    aria-label={`${Number(day.slice(8))} ${visited.has(day) ? t("visits.visited") : ""}`}
+                    className={data.visited.has(day) ? styles.visited : styles.day}
+                    aria-label={`${Number(day.slice(8))} ${data.visited.has(day) ? t("visits.visited") : ""}`}
                   >
                     {Number(day.slice(8))}
                   </span>
                 ),
               )}
             </div>
-            {detailed && data.visits.length > 0 && (
+            {data.visits.length > 0 && (
               <ul
                 className={`stack ${styles.list} ${styles.timed}`}
                 aria-label={t("visits.recent")}

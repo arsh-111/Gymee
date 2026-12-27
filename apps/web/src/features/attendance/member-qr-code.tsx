@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Banner } from "@/components/ui/state-view";
 import { useSession } from "@/features/session/use-session";
-import styles from "./attendance.module.css";
+import { QrFace } from "./qr-face";
 
 type SavedKey = {
   credentialId: string;
@@ -120,20 +120,7 @@ export function MemberQrCode({ isOpen, onToggle }: { isOpen: boolean; onToggle: 
         </Button>
       </div>
       {isOpen &&
-        (problem ? (
-          <Banner tone="bad">{t("qr.problem")}</Banner>
-        ) : (
-          <div className={styles.qr}>
-            {image ? (
-              // A data URL made on this phone; next/image cannot optimise it.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={image} width={280} height={280} alt={t("qr.alt")} data-code-ready="true" />
-            ) : (
-              <div className={styles.qrPlaceholder} aria-busy="true" />
-            )}
-            <p className="muted">{t("qr.hint")}</p>
-          </div>
-        ))}
+        (problem ? <Banner tone="bad">{t("qr.problem")}</Banner> : <QrFace image={image} />)}
     </Card>
   );
 }

@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../../.env"), extra="ignore")
 
     APP_ENV: Literal["development", "test", "production"] = "development"
-    APP_NAME: str = "Gym App"
+    APP_NAME: str = "Gymee"
     APP_BASE_URL: str = "http://localhost:3000"
     API_BASE_URL: str = "http://localhost:8000"
 

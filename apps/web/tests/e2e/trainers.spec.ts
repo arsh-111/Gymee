@@ -10,6 +10,7 @@ import {
   signInWithPassword,
   waitForMessage,
   test,
+  openFromMenu,
 } from "./helpers";
 
 // A 1×1 picture: the server re-encodes whatever it gets (B11).
@@ -40,7 +41,7 @@ test("Owner adds a trainer, who takes a trainee, assigns a plan and sees it tick
   const trainerName = `Kiran More ${run}`;
   const trainerMobile = randomMobile();
   await signInWithPassword(page, SEED.owner.mobile, SEED.owner.password);
-  await page.getByRole("link", { name: "Trainers" }).first().click();
+  await openFromMenu(page, "Trainers");
   const before = await inboxMark(page.request);
   await page.getByLabel("Name").fill(trainerName);
   await page.getByLabel("Mobile number").fill(trainerMobile);

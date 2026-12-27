@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ExerciseStill } from "@/components/ui/exercise-swipe";
 import { TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
 import { Banner, StateView } from "@/components/ui/state-view";
@@ -172,7 +173,8 @@ function DayLog({ day }: { day: Day }) {
         <WaitingWorkouts waiting={waiting} onDiscard={(id) => void discard(id)} />
         {blocks.map(({ item, rows }, b) => (
           <Card key={`${item.exercise}-${b}`} className="stack">
-            <div className="spread">
+            <div className={styles.itemHead}>
+              <ExerciseStill slug={item.exercise} className={styles.itemStill} />
               <h2>{item.name}</h2>
               <Link href={`/exercises/${item.exercise}`}>{t("workout.show_me")}</Link>
             </div>

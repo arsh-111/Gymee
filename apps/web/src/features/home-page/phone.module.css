@@ -1,0 +1,125 @@
+/* Width of the glass on the page; the screens inside are laid out 390px wide, like a phone,
+   and scaled to fit, so app components look exactly as they do in the app. */
+.scene {
+  --glass: 288px;
+  --scale: 0.7385;
+  perspective: 1400px;
+  display: grid;
+  place-items: center;
+}
+
+.phone {
+  position: relative;
+  padding: 9px;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #59635b, #262e28 30%, #39433b 70%, #1d241f);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 22%),
+    0 30px 60px -12px rgb(48 60 50 / 38%),
+    0 12px 24px rgb(48 60 50 / 14%);
+  transform-style: preserve-3d;
+}
+
+/* The far edge of the case, seen because the phone is turned. */
+.phone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #171d19;
+  transform: translateZ(-16px);
+}
+
+.left .phone {
+  --turn: rotateY(-16deg) rotateX(5deg) rotateZ(2deg);
+  transform: var(--turn);
+  animation: float 7s ease-in-out infinite;
+}
+
+.right .phone {
+  --turn: rotateY(11deg) rotateX(4deg) rotateZ(-1deg);
+  transform: var(--turn);
+  animation: float 8s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-12px) var(--turn);
+  }
+}
+
+.glass {
+  position: relative;
+  width: var(--glass);
+  height: 612px;
+  overflow: hidden;
+  border-radius: 41px;
+  background: var(--ground);
+}
+
+.camera {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 50%;
+  width: 78px;
+  height: 21px;
+  margin-left: -39px;
+  border-radius: var(--radius-pill);
+  background: #171d19;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  height: calc(612px / var(--scale));
+  zoom: var(--scale);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 54px 20px var(--space-3);
+}
+
+.brand {
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.sample {
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--idle-bg);
+  color: var(--idle-text);
+  font-size: var(--text-min);
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: 0 var(--space-4);
+  overflow: hidden;
+}
+
+.menu {
+  padding-bottom: 14px;
+  background: var(--surface);
+}
+
+@media (max-width: 380px) {
+  .left .phone,
+  .right .phone {
+    --turn: rotateY(0) rotateX(0) rotateZ(0);
+  }
+}

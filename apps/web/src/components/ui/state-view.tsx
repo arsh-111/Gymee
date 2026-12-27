@@ -1,5 +1,6 @@
 "use client";
 
+import { CloudOff, Leaf } from "lucide-react";
 import { t } from "@/lib/i18n";
 import type { ApiError } from "@/lib/api";
 import type { Loadable } from "@/lib/use-api";
@@ -26,15 +27,28 @@ export function StateView<T>({
   const { data, error, isLoading, reload } = loadable;
   if (data === undefined && isLoading) {
     return (
-      <div className={styles.state} role="status" aria-live="polite">
-        {t("common.loading")}
+      <div role="status" aria-live="polite">
+        <span className="visually-hidden">{t("common.loading")}</span>
+        <div className={styles.skeletons} aria-hidden="true">
+          <div className={styles.skeleton} />
+          <div className={styles.skeleton} />
+        </div>
       </div>
     );
   }
   if (data === undefined && error)
     return <ErrorState error={error} onRetry={reload} offline={!isOnline} />;
   if (data === undefined) return null;
-  if (isEmpty?.(data)) return <div className={styles.state}>{empty}</div>;
+  if (isEmpty?.(data)) {
+    return (
+      <div className={styles.state}>
+        <span className={styles.stateMark} aria-hidden="true">
+          <Leaf size={26} />
+        </span>
+        {empty}
+      </div>
+    );
+  }
   return (
     <>
       {!isOnline && <Banner tone="warn">{t("common.offline_banner")}</Banner>}
@@ -54,6 +68,9 @@ export function ErrorState({
 }) {
   return (
     <div className={styles.state} role="alert">
+      <span className={styles.stateMark} aria-hidden="true">
+        <CloudOff size={26} />
+      </span>
       <p>{offline ? t("common.offline_error") : error.userMessage}</p>
       <Button onClick={onRetry}>{t("common.try_again")}</Button>
     </div>

@@ -9,6 +9,7 @@ import {
   signInWithPassword,
   test,
   waitForMessage,
+  openFromMenu,
 } from "./helpers";
 
 // Seeded: trainer Arjun Patil trains Rohan Mehta (apps/api/app/seed.py).
@@ -35,7 +36,7 @@ test("Owner sets a trainer's pay; the trainer sets a fee, records a payment and 
 
   // TRN-3: a fixed monthly amount, so the trainer still collects fees straight (UPI QR).
   await signInWithPassword(page, SEED.owner.mobile, SEED.owner.password);
-  await page.getByRole("link", { name: "Trainers" }).first().click();
+  await openFromMenu(page, "Trainers");
   const arjun = page.getByRole("row", { name: /Arjun Patil/ });
   await arjun.getByRole("button", { name: "Pay" }).click();
   await page.getByLabel("Arrangement").selectOption("fixed");

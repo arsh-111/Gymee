@@ -138,7 +138,7 @@ export function DevicesScreen() {
         </StateView>
         <Card>
           <h2>{t("devices.add_title")}</h2>
-          <form className="row" onSubmit={add} noValidate>
+          <form className="field-row" onSubmit={add} noValidate>
             <TextField
               label={t("devices.name")}
               value={name}

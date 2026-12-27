@@ -93,7 +93,12 @@ export function ImportScreen() {
             {check.errors.length > 0 ? (
               <>
                 <Banner tone="bad">{t("import.fix_rows", { count: check.errors.length })}</Banner>
-                <div className="table-wrap">
+                <div
+                  className="table-wrap"
+                  role="region"
+                  aria-label={t("import.problems")}
+                  tabIndex={0}
+                >
                   <table className="table">
                     <thead>
                       <tr>

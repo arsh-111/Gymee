@@ -1,18 +1,45 @@
 "use client";
 
+import {
+  Building2,
+  CalendarDays,
+  ChartColumn,
+  ChartLine,
+  ClipboardList,
+  Dumbbell,
+  Ellipsis,
+  House,
+  Inbox,
+  LogOut,
+  MessageCircle,
+  PhoneCall,
+  Plus,
+  ScanLine,
+  Settings,
+  Tags,
+  UserRound,
+  Users,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import { useState } from "react";
 import { reloadTo } from "@/lib/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api, setActiveGymId } from "@/lib/api";
+import { APP_NAME } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import { clearPersonalCopies, useOfflineCopies } from "@/lib/offline";
 import { ButtonLink } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { TabBar, TabButton } from "@/components/ui/tab-bar";
 import { useSession } from "./use-session";
 import styles from "./shells.module.css";
 
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "Gym App";
+type NavItem = { href: string; label: string; icon: LucideIcon; roles?: string[] };
 
-type NavItem = { href: string; label: string; roles?: string[] };
+/** The bottom menu holds five choices: with more, the fifth is "More". */
+const BOTTOM_CHOICES = 5;
 
 function isCurrent(pathname: string, href: string, exact: boolean): boolean {
   return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -47,160 +74,183 @@ function GymSwitcher() {
   );
 }
 
-function TopBar({ nav, action }: { nav: NavItem[]; action?: React.ReactNode }) {
+/** The frame of every signed-in screen: a light top bar, then the menu along the bottom on
+ * phones and tablets, or down the left side on wide screens. The first four choices of
+ * `nav` are the ones always in reach on a phone. */
+function AppShell({
+  nav,
+  action,
+  isNarrow = false,
+  children,
+}: {
+  nav: NavItem[];
+  action?: React.ReactNode;
+  isNarrow?: boolean;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const { activeGym } = useSession();
-  const visible = nav.filter(
-    (item) => !item.roles || item.roles.some((role) => activeGym?.roles.includes(role)),
-  );
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const visible = nav
+    .filter((item) => !item.roles || item.roles.some((role) => activeGym?.roles.includes(role)))
+    .map((item, index) => ({ ...item, isCurrent: isCurrent(pathname, item.href, index === 0) }));
+  const hasMore = visible.length > BOTTOM_CHOICES;
+  const inReach = hasMore ? visible.slice(0, BOTTOM_CHOICES - 1) : visible;
+  const rest = hasMore ? visible.slice(BOTTOM_CHOICES - 1) : [];
+  const links = (items: typeof visible) =>
+    items.map(({ href, label, icon: Icon, isCurrent: isHere }) => (
+      <Link
+        key={href}
+        href={href}
+        className={styles.navLink}
+        aria-current={isHere ? "page" : undefined}
+        onClick={() => setIsMoreOpen(false)}
+      >
+        <Icon size={20} aria-hidden="true" />
+        {label}
+      </Link>
+    ));
   return (
-    <header className={styles.topBar}>
-      <a href="#main" className={styles.skip}>
-        {t("shell.skip_to_content")}
-      </a>
-      <div className={styles.topInner}>
-        <Link href={visible[0]?.href ?? "/"} className={styles.brand}>
-          {APP_NAME}
-          {activeGym && <span className={styles.brandGym}>{activeGym.name}</span>}
-        </Link>
-        <GymSwitcher />
-        {action}
-        <button type="button" className={styles.signOut} onClick={() => void signOut()}>
-          {t("shell.sign_out")}
-        </button>
-      </div>
-      {visible.length > 1 && (
-        <nav className={styles.nav} aria-label={t("shell.main_menu")}>
-          {visible.map((item, index) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={styles.navLink}
-              aria-current={isCurrent(pathname, item.href, index === 0) ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
+    <>
+      <header className={styles.topBar}>
+        <a href="#main" className={styles.skip}>
+          {t("shell.skip_to_content")}
+        </a>
+        <div className={styles.topInner}>
+          <Link href={visible[0]?.href ?? "/"} className={styles.brand}>
+            {APP_NAME}
+            {activeGym && <span className={styles.brandGym}>{activeGym.name}</span>}
+          </Link>
+          <GymSwitcher />
+          {action}
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label={t("shell.sign_out")}
+            title={t("shell.sign_out")}
+            onClick={() => void signOut()}
+          >
+            <LogOut size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+      <div className={styles.body}>
+        <nav className={styles.sideNav} aria-label={t("shell.main_menu")}>
+          {links(visible)}
         </nav>
+        <main id="main" className={isNarrow ? styles.mainNarrow : styles.main}>
+          {children}
+        </main>
+      </div>
+      <nav className={styles.bottomNav} aria-label={t("shell.main_menu")}>
+        <TabBar items={inReach}>
+          {hasMore && (
+            <TabButton
+              icon={Ellipsis}
+              label={t("shell.more")}
+              isCurrent={rest.some((item) => item.isCurrent)}
+              onClick={() => setIsMoreOpen(true)}
+            />
+          )}
+        </TabBar>
+      </nav>
+      {hasMore && (
+        <Dialog open={isMoreOpen} onClose={() => setIsMoreOpen(false)} title={t("shell.more")}>
+          <nav className={styles.moreList} aria-label={t("shell.more")}>
+            {links(rest)}
+          </nav>
+        </Dialog>
       )}
-    </header>
+    </>
   );
 }
 
-/** Owner and front desk. The yellow "Add member" is always in reach (Screens rules). */
+/** Owner and front desk. The peach "Add member" is always in reach (Screens rules). */
 export function StaffShell({ children }: { children: React.ReactNode }) {
   const nav: NavItem[] = [
-    { href: "/staff", label: t("shell.home") },
-    { href: "/staff/members", label: t("shell.members") },
-    { href: "/staff/check-in", label: t("shell.check_in") },
-    { href: "/staff/requests", label: t("shell.requests"), roles: ["owner"] },
-    { href: "/staff/plans", label: t("shell.plans") },
-    { href: "/staff/trainers", label: t("shell.trainers"), roles: ["owner"] },
-    { href: "/staff/payments", label: t("shell.payments") },
-    { href: "/staff/analytics", label: t("shell.analytics"), roles: ["owner"] },
-    { href: "/staff/call-list", label: t("shell.call_list") },
-    { href: "/staff/messages", label: t("shell.messages"), roles: ["owner"] },
-    { href: "/staff/settings", label: t("shell.settings"), roles: ["owner"] },
+    { href: "/staff", label: t("shell.home"), icon: House },
+    { href: "/staff/members", label: t("shell.members"), icon: Users },
+    { href: "/staff/check-in", label: t("shell.check_in"), icon: ScanLine },
+    { href: "/staff/payments", label: t("shell.payments"), icon: Wallet },
+    { href: "/staff/requests", label: t("shell.requests"), icon: Inbox, roles: ["owner"] },
+    { href: "/staff/plans", label: t("shell.plans"), icon: Tags },
+    { href: "/staff/trainers", label: t("shell.trainers"), icon: Dumbbell, roles: ["owner"] },
+    { href: "/staff/analytics", label: t("shell.analytics"), icon: ChartColumn, roles: ["owner"] },
+    { href: "/staff/call-list", label: t("shell.call_list"), icon: PhoneCall },
+    { href: "/staff/messages", label: t("shell.messages"), icon: MessageCircle, roles: ["owner"] },
+    { href: "/staff/settings", label: t("shell.settings"), icon: Settings, roles: ["owner"] },
   ];
   return (
-    <>
-      <TopBar
-        nav={nav}
-        action={
-          <ButtonLink href="/staff/members/new" variant="accent">
-            {t("shell.add_member")}
-          </ButtonLink>
-        }
-      />
-      <main id="main" className={styles.main}>
-        {children}
-      </main>
-    </>
+    <AppShell
+      nav={nav}
+      action={
+        <ButtonLink href="/staff/members/new" variant="accent">
+          <Plus size={18} aria-hidden="true" />
+          {t("shell.add_member")}
+        </ButtonLink>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }
 
 export function PlatformShell({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <TopBar
-        nav={[
-          { href: "/platform", label: t("shell.gyms") },
-          { href: "/platform/exercises", label: t("shell.exercises") },
-        ]}
-      />
-      <main id="main" className={styles.main}>
-        {children}
-      </main>
-    </>
+    <AppShell
+      nav={[
+        { href: "/platform", label: t("shell.gyms"), icon: Building2 },
+        { href: "/platform/exercises", label: t("shell.exercises"), icon: Dumbbell },
+      ]}
+    >
+      {children}
+    </AppShell>
   );
 }
 
-function BottomNav({ items }: { items: NavItem[] }) {
-  const pathname = usePathname();
-  return (
-    <nav className={styles.bottomNav} aria-label={t("shell.main_menu")}>
-      {items.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className={styles.bottomLink}
-          aria-current={isCurrent(pathname, item.href, false) ? "page" : undefined}
-        >
-          {item.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-/** Members and personal accounts: phone first, with a bottom menu. */
+/** Members and personal accounts: phone first. */
 export function MemberShell({ children }: { children: React.ReactNode }) {
   const { activeGym } = useSession();
   useOfflineCopies();
-  const items: NavItem[] = [
-    { href: "/home", label: t("shell.home") },
-    { href: "/progress", label: t("shell.progress") },
-    { href: "/plan", label: t("shell.plan") },
-    { href: "/exercises", label: t("shell.moves") },
-  ];
   const isMember = activeGym?.roles.includes("member") ?? false;
-  if (isMember) items.push({ href: "/fees", label: t("shell.fees") });
-  else items.push({ href: "/account", label: t("shell.account") });
+  const nav: NavItem[] = [
+    { href: "/home", label: t("shell.home"), icon: House },
+    { href: "/progress", label: t("shell.progress"), icon: ChartLine },
+    { href: "/plan", label: t("shell.plan"), icon: CalendarDays },
+    { href: "/exercises", label: t("shell.moves"), icon: Dumbbell },
+    isMember
+      ? { href: "/fees", label: t("shell.fees"), icon: Wallet }
+      : { href: "/account", label: t("shell.account"), icon: UserRound },
+  ];
   return (
-    <>
-      <TopBar
-        nav={[]}
-        action={
-          // Members have Fees in the bottom menu, so Account moves up here.
-          isMember ? (
-            <Link href="/account" className={styles.signOut}>
-              {t("shell.account")}
-            </Link>
-          ) : undefined
-        }
-      />
-      <main id="main" className={styles.mainNarrow}>
-        {children}
-      </main>
-      <BottomNav items={items} />
-    </>
+    <AppShell
+      nav={nav}
+      isNarrow
+      action={
+        // Members have Fees in the menu, so Account moves up here.
+        isMember ? (
+          <Link href="/account" className={styles.iconButton} aria-label={t("shell.account")}>
+            <UserRound size={20} aria-hidden="true" />
+          </Link>
+        ) : undefined
+      }
+    >
+      {children}
+    </AppShell>
   );
 }
 
 export function TrainerShell({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <TopBar
-        nav={[
-          { href: "/trainer", label: t("shell.trainees") },
-          { href: "/trainer/templates", label: t("shell.templates") },
-          { href: "/exercises", label: t("shell.moves") },
-          { href: "/trainer/profile", label: t("shell.my_details") },
-        ]}
-      />
-      <main id="main" className={styles.main}>
-        {children}
-      </main>
-    </>
+    <AppShell
+      nav={[
+        { href: "/trainer", label: t("shell.trainees"), icon: Users },
+        { href: "/trainer/templates", label: t("shell.templates"), icon: ClipboardList },
+        { href: "/exercises", label: t("shell.moves"), icon: Dumbbell },
+        { href: "/trainer/profile", label: t("shell.my_details"), icon: UserRound },
+      ]}
+    >
+      {children}
+    </AppShell>
   );
 }
