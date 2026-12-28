@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same values as in apps/web/src/styles/tokens.css and public/icon.svg. -->
+<resources>
+    <color name="ground">#FBF8F1</color>
+    <color name="ink">#202922</color>
+    <color name="primary">#305746</color>
+    <color name="tile">#FFAC78</color>
+</resources>

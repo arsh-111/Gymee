@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">jymee</string>
+    <!-- AppLock. Every other text is in apps/web/src/messages. -->
+    <string name="lock_title">jymee is locked</string>
+    <string name="lock_open">Unlock</string>
+    <string name="lock_ask">Unlock jymee</string>
+</resources>

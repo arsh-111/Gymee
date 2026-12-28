@@ -6,7 +6,8 @@ COMPOSE := docker compose
 API_TOOL := $(COMPOSE) run --rm api-dev
 
 .PHONY: up down logs migrate migration seed client check check-api check-web check-client \
-        test-api test-web test-e2e format figures stills check-player load-test backup restore-test
+        test-api test-web test-e2e format figures stills check-player load-test backup restore-test \
+        app-files app
 
 up: ## Start database, API, worker and web
 	$(COMPOSE) up -d --build --wait
@@ -65,6 +66,13 @@ test-web:
 
 test-e2e: ## Needs `make up` and `make seed` first
 	cd $(WEB) && npx playwright test
+
+app-files: ## The screens the phone app carries, as plain files in apps/web/out
+	cd $(WEB) && BUILD_FOR=app npx next build && node tools/tidy-app-files.mjs
+
+app: app-files ## The Android app for testing, for the site at APP_BASE_URL. For Google Play: task=bundleRelease
+	cd $(WEB) && npx cap sync android
+	cd apps/android && ./gradlew $(or $(task),assembleDebug)
 
 load-test: ## NFR-3: 100 gyms, 50,000 members, 20 check-ins a second, in its own database
 	$(COMPOSE) run --rm loadtest

@@ -1,4 +1,6 @@
 * text=auto eol=lf
+# Windows reads its command files reliably only with its own line endings.
+*.bat text eol=crlf
 *.ico binary
 *.png binary
 *.webp binary

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in apps/web/public/icon.svg without its tile: Android draws only the shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.076"
+        android:scaleY="0.076"
+        android:translateX="-7.456"
+        android:translateY="-7.456">
+        <path
+            android:pathData="M243,135v158a56,56 0,0 1,-56 56h-30"
+            android:strokeWidth="56"
+            android:strokeColor="#FFFFFF" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M299,321h56v56h-56z" />
+    </group>
+</vector>

@@ -17,3 +17,16 @@ jobs:
         run: make check
       - name: Container builds
         run: docker compose build api worker web
+
+  # The phone app builds from a clean checkout. Nothing is signed or published here.
+  android-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - name: make app
+        run: make app
