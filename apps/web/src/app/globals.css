@@ -126,9 +126,14 @@ ol.stack {
   grid-template-columns: 1fr;
 }
 
-/* A field below a pair of fields, where no stack sets the gap. */
-:not(.stack) > .grid-2 + :is(div, fieldset) {
+/* A field or button below a pair of fields, where no stack sets the gap. */
+:not(.stack) > .grid-2 + :is(div, fieldset, button) {
   margin-top: var(--space-4);
+}
+
+/* A form's button beside a field lines up with the field, not with its label. */
+.grid-2 > div:has(> button:only-child) {
+  align-self: end;
 }
 
 /* Small figures or short fields side by side, on phones too. */

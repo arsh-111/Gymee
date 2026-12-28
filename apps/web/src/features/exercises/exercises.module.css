@@ -49,6 +49,7 @@
   grid-auto-rows: min-content;
   column-gap: var(--space-3);
   row-gap: var(--space-1);
+  height: 100%; /* Cards in a row are equally tall, whatever their labels. */
   min-height: var(--control-min);
   padding: var(--space-3);
   border: 1px solid var(--line);
