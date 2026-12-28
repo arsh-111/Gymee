@@ -68,3 +68,14 @@ test("A staff number cannot sign in with a code alone", async ({ page }) => {
   await signInWithCode(page, SEED.frontDesk.mobile);
   await expect(page.getByText("This number belongs to gym staff")).toBeVisible();
 });
+
+test("Someone who has left the gym they last used is not shut out", async ({ page }) => {
+  await signInWithCode(page, "9800000004");
+  await page.waitForURL("**/home");
+  // This device still holds the choice of a gym the person no longer belongs to.
+  await page.evaluate(() =>
+    window.localStorage.setItem("active-gym-id", "00000000-0000-7000-8000-000000000000"),
+  );
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible();
+});
