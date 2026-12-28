@@ -1,5 +1,5 @@
-import { APP_NAME } from "@/lib/brand";
 import { t } from "@/lib/i18n";
+import { Logo } from "@/components/ui/logo";
 import styles from "./phone.module.css";
 
 /** A phone drawn in CSS holding real app screens. The screen is `inert`: it shows the app
@@ -37,7 +37,9 @@ export function PhoneScreen({
   return (
     <div className={styles.screen}>
       <div className={styles.top}>
-        <span className={styles.brand}>{APP_NAME}</span>
+        <span className={styles.brand}>
+          <Logo />
+        </span>
         <span className={styles.sample}>{t("home.sample")}</span>
       </div>
       <div className={styles.content}>{children}</div>

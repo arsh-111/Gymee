@@ -85,11 +85,7 @@
 }
 
 .brand {
-  color: var(--primary);
-  font-family: var(--font-display);
   font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
 }
 
 .sample {

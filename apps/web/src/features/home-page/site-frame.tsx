@@ -1,8 +1,9 @@
 import { ANATOMY_CREDIT } from "@gymee/exercise-3d";
 import Link from "next/link";
-import { APP_NAME, SUPPORT_EMAIL } from "@/lib/brand";
+import { SUPPORT_EMAIL } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import { ButtonLink } from "@/components/ui/button";
+import { Logo } from "@/components/ui/logo";
 import styles from "./home-page.module.css";
 
 /** The header and footer of the public pages. No sign-in, cookies or outside scripts. */
@@ -14,7 +15,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       </a>
       <header className={styles.header}>
         <Link href="/" className={styles.brand}>
-          {APP_NAME}
+          <Logo />
         </Link>
         <nav aria-label={t("home.nav_label")} className={styles.nav}>
           <Link href="/#members" className={styles.section}>
@@ -33,7 +34,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       <footer className={styles.footer}>
         <div className={styles.footerRow}>
           <Link href="/" className={styles.brand}>
-            {APP_NAME}
+            <Logo />
           </Link>
           <nav aria-label={t("home.footer_label")} className={styles.footerLinks}>
             <Link href="/login">{t("home.sign_in")}</Link>

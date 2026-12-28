@@ -27,8 +27,8 @@ import { reloadTo } from "@/lib/navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api, setActiveGymId } from "@/lib/api";
-import { APP_NAME } from "@/lib/brand";
 import { t } from "@/lib/i18n";
+import { Logo } from "@/components/ui/logo";
 import { clearPersonalCopies, useOfflineCopies } from "@/lib/offline";
 import { ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -118,7 +118,7 @@ function AppShell({
         </a>
         <div className={styles.topInner}>
           <Link href={visible[0]?.href ?? "/"} className={styles.brand}>
-            {APP_NAME}
+            <Logo />
             {activeGym && <span className={styles.brandGym}>{activeGym.name}</span>}
           </Link>
           <GymSwitcher />

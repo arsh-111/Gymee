@@ -443,3 +443,19 @@ textarea.input {
   flex: none;
   scroll-snap-align: start;
 }
+
+.logo {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.logo::after {
+  content: "";
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.08em;
+  background: var(--accent);
+}

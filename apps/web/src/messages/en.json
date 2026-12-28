@@ -163,6 +163,7 @@
     "member": "Member"
   },
   "shell": {
+    "tagline": "Your gym. Your progress.",
     "home": "Home",
     "members": "Members",
     "check_in": "Check in",

@@ -47,11 +47,7 @@
 
 .brand {
   margin-right: auto;
-  color: var(--primary);
-  font-family: var(--font-display);
   font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
   text-decoration: none;
 }
 

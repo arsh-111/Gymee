@@ -37,7 +37,7 @@ function Menu({ current }: { current: "home" | "plan" | "fees" }) {
  * people go on from "Sign in": the sign-in screen sends each role to its own home. */
 export default async function RootPage() {
   // Drawn once when the site is built. The entrance refuses it: it is not a member's code.
-  const sampleCode = await QRCode.toDataURL("Gymee sample code", { margin: 2, width: 280 });
+  const sampleCode = await QRCode.toDataURL("jymee sample code", { margin: 2, width: 280 });
   const start = (
     <Button variant="primary" fullWidth>
       {t("plan.start")}
