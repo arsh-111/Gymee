@@ -1,5 +1,8 @@
 .page {
-  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(34rem 26rem at 100% 0, var(--peach), transparent 70%),
+    radial-gradient(34rem 26rem at 0 100%, var(--sage), transparent 70%), var(--ground);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -10,9 +13,21 @@
   max-width: 420px;
 }
 .brand {
-  font-weight: 700;
-  color: var(--primary);
-  margin-bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 44px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.tagline {
+  margin: var(--space-1) 0 var(--space-5);
+  color: var(--ink);
+  text-align: center;
+}
+.panel h1 {
+  font-size: var(--text-title-phone);
 }
 .links {
   display: flex;
@@ -37,7 +52,7 @@
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--field-border);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--surface);
   color: var(--ink);
   font-weight: 600;

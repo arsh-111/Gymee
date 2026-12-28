@@ -37,7 +37,7 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-/** What a scanned text is, or null if it is not a Gymee code. */
+/** What a scanned text is, or null if it is not a jymee code. */
 export function parseCode(raw: string): PhoneCode | CardCode | null {
   const text = raw.trim();
   if (CARD_PATTERN.test(text)) return { kind: "card", text };

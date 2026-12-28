@@ -31,7 +31,7 @@ export function TrainingStats() {
           const muscles = Object.entries(data.muscle_days);
           return (
             <>
-              <div className="grid-2">
+              <div className="grid-tight">
                 <Stat
                   value={`${data.week.done} / ${data.week.planned}`}
                   label={t("stats.this_week")}
@@ -65,7 +65,12 @@ export function TrainingStats() {
               {data.exercises.length === 0 ? (
                 <p className="muted">{t("stats.no_workouts")}</p>
               ) : (
-                <div className="table-wrap">
+                <div
+                  className="table-wrap"
+                  role="region"
+                  aria-label={t("stats.exercises")}
+                  tabIndex={0}
+                >
                   <table className="table">
                     <thead>
                       <tr>

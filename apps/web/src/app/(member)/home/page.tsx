@@ -9,17 +9,18 @@ import { TrainingPrompt } from "@/features/training/training-prompt";
 export default function MemberHomePage() {
   return (
     <MemberHomeScreen
-      prompts={
+      prompts={<TrainingPrompt />}
+      withoutGym={
         <>
-          <TrainingPrompt />
           <TodayWorkout />
+          <JoinPrompt />
         </>
       }
-      withoutGym={<JoinPrompt />}
     >
       <TrainerRequests />
-      <PlanSummary />
       <MemberAttendance />
+      <TodayWorkout />
+      <PlanSummary />
     </MemberHomeScreen>
   );
 }

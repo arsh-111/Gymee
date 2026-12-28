@@ -66,7 +66,10 @@ test("The body performs an exercise with its labels and every control works", as
   await expect(auto).not.toBeChecked();
   await auto.check();
   // Drag to turn the body: the camera is the person's now.
-  const box = (await lifter.locator("canvas").boundingBox())!;
+  const canvas = lifter.locator("canvas");
+  // Ticking the box scrolled the figure under the sticky top bar.
+  await canvas.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const box = (await canvas.boundingBox())!;
   await lifter.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await lifter.mouse.down();
   await lifter.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 5 });

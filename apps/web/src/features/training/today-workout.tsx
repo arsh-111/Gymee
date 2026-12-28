@@ -6,8 +6,9 @@ import { useApi } from "@/lib/use-api";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useSession } from "@/features/session/use-session";
-import { estimateMinutes, nextDayIndex } from "./schedule-math";
+import { nextDayIndex } from "./schedule-math";
 import { useWorkoutSync, WaitingWorkouts } from "./use-workout-sync";
+import { WeekProgress, WorkoutCard } from "./workout-card";
 
 /** Home (B6 "Home, no gym"): the next workout, this week's count, and workouts still
  * waiting on the phone. Once the five questions are answered and there is no schedule
@@ -42,32 +43,30 @@ export function TodayWorkout() {
   }
   const index = nextDayIndex(schedule.days, lastDayName);
   const day = schedule.days[index];
+  const isWaiting = waiting.length > 0;
   return (
-    <Card className="stack">
-      <WaitingWorkouts waiting={waiting} onDiscard={(id) => void discard(id)} />
+    <>
+      {isWaiting && (
+        <Card className="stack">
+          <WaitingWorkouts waiting={waiting} onDiscard={(id) => void discard(id)} />
+        </Card>
+      )}
       {day ? (
-        <>
-          <h2>{t("today.next", { name: day.name })}</h2>
-          <p className="muted">
-            {t("plan.day_summary", {
-              count: day.items.length,
-              minutes: estimateMinutes(day.items),
-            })}
-          </p>
-          <div>
-            <ButtonLink href={`/workout?day=${index}`} variant="primary">
+        <WorkoutCard
+          day={day}
+          week={stats.data?.week}
+          action={
+            <ButtonLink href={`/workout?day=${index}`} variant="primary" fullWidth>
               {t("plan.start")}
             </ButtonLink>
-          </div>
-        </>
+          }
+        />
       ) : (
-        <p>{t("today.no_training_days")}</p>
+        <Card className="stack">
+          <p>{t("today.no_training_days")}</p>
+          {stats.data && <WeekProgress {...stats.data.week} />}
+        </Card>
       )}
-      {stats.data && (
-        <p>
-          {t("today.this_week", { done: stats.data.week.done, planned: stats.data.week.planned })}
-        </p>
-      )}
-    </Card>
+    </>
   );
 }

@@ -7,11 +7,12 @@ import {
   signInWithPassword,
   signUp,
   test,
+  openFromMenu,
 } from "./helpers";
 
 async function ownerJoinCode(page: Page): Promise<string> {
   await signInWithPassword(page, SEED.owner.mobile, SEED.owner.password);
-  await page.getByRole("link", { name: "Requests" }).click();
+  await openFromMenu(page, "Requests");
   const code = page.locator("strong").filter({ hasText: /^[A-Z0-9]{6}$/ });
   await expect(code).toBeVisible();
   return (await code.textContent()) ?? "";

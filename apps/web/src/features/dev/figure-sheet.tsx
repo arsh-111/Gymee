@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { stillUrl } from "@/features/exercises/still-url";
+import { stillUrl } from "@/lib/still-url";
 
 type LibraryEntry = { slug: string; content: { name: string } };
 

@@ -1,13 +1,19 @@
+import Link from "next/link";
+import { t } from "@/lib/i18n";
 import { Card } from "@/components/ui/card";
+import { Logo } from "@/components/ui/logo";
 import styles from "./auth.module.css";
-
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME ?? "Gym App";
 
 export function AuthFrame({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <main className={styles.page} id="main">
       <div className={styles.panel}>
-        <p className={styles.brand}>{APP_NAME}</p>
+        <Link href="/" className={styles.brand}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a tiny SVG needs no resizing */}
+          <img src="/icon.svg" alt="" width={72} height={72} />
+          <Logo />
+        </Link>
+        <p className={styles.tagline}>{t("shell.tagline")}</p>
         <Card>
           <h1>{title}</h1>
           {children}

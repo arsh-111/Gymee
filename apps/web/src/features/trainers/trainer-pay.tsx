@@ -129,7 +129,12 @@ export function TrainerCollections() {
         empty={<p className="muted">{t("trainer_pay.no_collections")}</p>}
       >
         {(data) => (
-          <div className="table-wrap">
+          <div
+            className="table-wrap"
+            role="region"
+            aria-label={t("trainer_pay.collections_title")}
+            tabIndex={0}
+          >
             <table className="table">
               <thead>
                 <tr>

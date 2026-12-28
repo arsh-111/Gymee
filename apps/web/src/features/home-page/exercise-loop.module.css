@@ -1,0 +1,27 @@
+/* Shows the lower four fifths of each frame: the top is empty wall. */
+.loop {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--stage);
+}
+
+/* 30 frames side by side, each 320 by 400, scaled to the card. */
+.frames {
+  aspect-ratio: 4 / 5;
+  margin-top: -25%;
+  background-size: 3000% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frames {
+    animation: play 3.2s steps(30, jump-none) infinite;
+  }
+}
+
+@keyframes play {
+  to {
+    background-position-x: 100%;
+  }
+}

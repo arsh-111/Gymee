@@ -42,8 +42,7 @@
   margin: 0;
   display: flex;
   justify-content: center;
-  color: #fff;
-  text-shadow: 0 1px 2px #000;
+  color: var(--ink);
 }
 
 .lines {
@@ -61,7 +60,7 @@
 }
 
 .mainLine {
-  stroke: #fff;
+  stroke: var(--ink);
 }
 
 .watchLine {
@@ -83,9 +82,9 @@
   top: var(--space-2);
   display: grid;
   gap: 2px;
-  background: rgb(12 18 32 / 0.82);
-  color: #fff;
-  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.92);
+  color: var(--ink);
+  border: 1px solid var(--line);
 }
 
 .word {

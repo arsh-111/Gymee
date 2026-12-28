@@ -1,314 +1,565 @@
+/* The public pages: "/" and "/for-gyms". */
+.site {
+  overflow-x: clip;
+  background:
+    radial-gradient(46rem 34rem at 88% 4rem, var(--peach), transparent 70%),
+    radial-gradient(40rem 30rem at -6% 26rem, var(--sage), transparent 70%), var(--ground);
+}
+
 .skip {
   position: absolute;
-  left: var(--space-4);
   top: -100px;
-  background: var(--surface);
-  padding: var(--space-2) var(--space-4);
+  left: var(--space-4);
   z-index: 20;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface);
 }
 
 .skip:focus {
   top: var(--space-2);
 }
 
+/* Header */
 .header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-
-.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   max-width: var(--page-max);
   margin: 0 auto;
   padding: var(--space-3) var(--space-4);
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
+}
+
+/* The bar's glass reaches the screen's edges although its content is centred. */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ground) 84%, transparent);
+  backdrop-filter: blur(14px);
+  /* Melts into the page instead of ending in a line. */
+  mask-image: linear-gradient(#000 65%, transparent);
 }
 
 .brand {
-  font-weight: 700;
-  font-size: var(--text-heading);
-  color: var(--ink);
+  margin-right: auto;
+  font-size: 25px;
   text-decoration: none;
 }
 
 .nav {
-  display: none;
+  display: flex;
   gap: var(--space-5);
 }
 
-.nav a,
-.signIn {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-  min-height: var(--control-min);
+.nav a {
   display: inline-flex;
   align-items: center;
+  min-height: var(--control-min);
+  padding: 0 var(--space-1);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
 }
 
-.nav a:hover,
-.signIn:hover {
+.nav a:hover {
   color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
-.actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
+.nav .section {
+  display: none;
 }
 
-.hero,
-.section {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-7) var(--space-4);
-}
-
+/* Hero */
 .hero {
   display: grid;
   gap: var(--space-6);
-  align-items: center;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-7);
 }
 
-.title {
-  font-size: var(--text-title-phone);
-}
-
-.lead,
-.sectionLead {
-  color: var(--muted);
-  max-width: 60ch;
-}
-
-.ctaRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: var(--space-5) 0;
-}
-
-.facts {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-}
-
-.facts dt {
-  font-weight: 700;
-  font-size: var(--text-heading);
-}
-
-.facts dd {
-  margin: 0;
-  color: var(--muted);
-  font-size: var(--text-small);
-}
-
-.preview {
-  margin: 0;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-6);
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
+.heroText {
   text-align: center;
 }
 
-.preview figcaption {
-  color: var(--muted);
-  font-size: var(--text-small);
+.heroText h1 {
+  margin-bottom: var(--space-4);
+  font-size: clamp(42px, 11.5vw, 76px);
+  letter-spacing: -0.03em;
+  line-height: 1.02;
 }
 
-.example {
+.heroText p {
+  margin: 0 auto var(--space-5);
+  max-width: 26em;
+  color: var(--ink);
+  font-size: 18px;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-4) 0 var(--space-6);
+}
+
+.shapes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.shapes span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.disc {
+  width: 380px;
+  height: 380px;
+  margin: -200px 0 0 -170px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--accent), var(--peach) 75%);
+}
+
+.ring {
+  width: 150px;
+  height: 150px;
+  margin: 130px 0 0 -230px;
+  border: 26px solid color-mix(in srgb, var(--primary) 24%, var(--sage));
+  border-radius: 50%;
+}
+
+.tile {
+  width: 104px;
+  height: 104px;
+  margin: -290px 0 0 110px;
+  border-radius: 30px;
+  background: var(--primary);
+  transform: rotate(18deg);
+}
+
+.dots {
+  width: 96px;
+  height: 96px;
+  margin: 150px 0 0 130px;
+  background: radial-gradient(circle, var(--primary) 2.5px, transparent 3px) 0 0 / 16px 16px;
+}
+
+/* Showcase */
+.members {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-4);
+  scroll-margin-top: 64px;
+}
+
+.sectionTitle {
+  margin-bottom: var(--space-5);
+  font-size: clamp(30px, 7vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.members .sectionTitle {
+  text-align: center;
+}
+
+.showcase {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+}
+
+.tab {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 72px;
+  padding: var(--space-2) var(--space-1);
+  border: none;
+  border-radius: 21px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tab:hover {
+  background: var(--idle-bg);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.tabName {
+  font-size: var(--text-small);
+  line-height: 1.2;
+}
+
+.tabIcon {
+  display: grid;
+  place-items: center;
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.panelLine {
   margin: 0;
-  justify-self: start;
+  text-align: center;
+  font-size: 18px;
+}
+
+/* A chosen screen slides in; it never fades, so its text is readable at once. */
+.arriving {
+  animation: arrive 0.4s var(--ease);
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(48px);
+  }
+}
+
+/* Gym owners */
+.gyms {
+  display: grid;
+  gap: var(--space-6);
+  max-width: calc(var(--page-max) - 2 * var(--space-4));
+  margin: var(--space-6) var(--space-4) var(--space-7);
+  padding: var(--space-6) 20px;
+  overflow: hidden;
+  border-radius: 36px;
+  background: var(--primary);
+  color: var(--surface);
+  scroll-margin-top: 88px;
+}
+
+.abilities {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.abilities li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.abilityIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: rgb(255 255 255 / 13%);
+  color: var(--accent);
+}
+
+.board {
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 35%);
+}
+
+/* Five tiles in two columns: the last takes the whole row. */
+.board section {
+  grid-template-columns: 1fr 1fr;
+}
+
+.board section > :last-child {
+  grid-column: 1 / -1;
+}
+
+.sample {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-pill);
   background: var(--idle-bg);
   color: var(--idle-text);
   font-size: var(--text-min);
   font-weight: 600;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-control);
 }
 
-.sectionTitle {
-  font-size: var(--text-title-phone);
-}
-
-.grid,
-.steps,
-.stills {
-  list-style: none;
-  padding: 0;
-  margin: var(--space-5) 0 0;
-  display: grid;
-  gap: var(--space-4);
-}
-
-.card,
-.step {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  padding: var(--space-5);
-}
-
-.card p,
-.step p {
+/* Footer */
+.footer {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  margin: 0;
+  font-size: var(--text-min);
 }
 
-.number {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--surface);
-  font-weight: 700;
+.footer p {
+  margin-bottom: var(--space-1);
+}
+
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
   margin-bottom: var(--space-3);
 }
 
-.stills figure {
-  margin: 0;
-  background: var(--stage);
-  border-radius: var(--radius-card);
-  overflow: hidden;
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
 }
 
-.stills img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.stills figcaption {
-  color: var(--surface);
-  padding: var(--space-3) var(--space-4);
-  font-weight: 600;
-}
-
-.note {
-  color: var(--muted);
-  font-size: var(--text-min);
-  margin-top: var(--space-4);
-}
-
-.closing {
-  background: var(--ink);
-  color: var(--surface);
-  text-align: center;
-  padding: var(--space-7) var(--space-4);
-}
-
-.closing h2 {
-  font-size: var(--text-title-phone);
-}
-
-.closing p {
-  max-width: 60ch;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.closing a:not([class]) {
-  color: var(--surface);
-}
-
-.gyms {
-  margin-top: var(--space-5);
-  font-size: var(--text-small);
-}
-
-.footer {
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-}
-
-.footerGrid {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
-  display: grid;
-  gap: var(--space-5);
-}
-
-.footerGrid ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-
-.footerGrid p {
-  color: var(--muted);
-}
-
-.footerGrid .footerBrand {
-  font-weight: 700;
-  font-size: var(--text-heading);
+.footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min);
   color: var(--ink);
+  font-size: var(--text-small);
+  text-decoration: none;
 }
 
-.footerHeading {
-  font-size: var(--text-body);
+.footerLinks a:hover {
+  text-decoration: underline;
 }
 
-.copyright {
-  max-width: var(--page-max);
+/* "/for-gyms" */
+.details {
+  display: grid;
+  gap: var(--space-7);
+  max-width: 920px;
   margin: 0 auto;
-  padding: var(--space-4);
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: var(--text-min);
+  padding: var(--space-6) var(--space-4) var(--space-8);
 }
 
-@media (max-width: 479px) {
-  /* The header keeps the main action on small phones; sign in is also in the hero. */
-  .signIn {
-    display: none;
-  }
+.details h1 {
+  font-size: clamp(36px, 9vw, 60px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
 
-@media (min-width: 720px) {
-  .grid,
+.details header p {
+  margin: 0;
+  font-size: 18px;
+}
+
+.details h2 {
+  margin-bottom: var(--space-4);
+  font-size: 26px;
+}
+
+.steps,
+.abilityGrid {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: var(--accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.steps p,
+.abilityGrid p,
+.contact p {
+  margin: 0;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  font-size: 18px;
+}
+
+.abilityGrid li {
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+@media (min-width: 640px) {
   .steps,
-  .stills {
-    grid-template-columns: repeat(3, 1fr);
+  .abilityGrid {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 
-  .facts {
-    grid-template-columns: repeat(3, 1fr);
+  .steps li {
+    display: grid;
+    align-content: start;
+  }
+}
+
+@media (min-width: 760px) {
+  .header {
+    gap: var(--space-5);
   }
 
-  .footerGrid {
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+  .nav .section {
+    display: inline-flex;
   }
 }
 
 @media (min-width: 960px) {
-  .nav {
-    display: flex;
-  }
-
   .hero {
-    grid-template-columns: 3fr 2fr;
-    padding-top: var(--space-7);
-    padding-bottom: var(--space-7);
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    padding-top: var(--space-5);
   }
 
-  .title,
-  .sectionTitle,
-  .closing h2 {
-    font-size: var(--text-title);
+  .heroText {
+    text-align: left;
+  }
+
+  .heroText p {
+    margin-inline: 0;
+    font-size: 21px;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .members {
+    padding-block: var(--space-8);
+  }
+
+  .members .sectionTitle {
+    margin-bottom: var(--space-6);
+  }
+
+  .showcase {
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-8);
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  .tabs {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .tab {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 84px;
+    padding: 0 20px;
+    border-radius: 28px;
+    text-align: left;
+  }
+
+  .tabName {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .gyms {
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: var(--space-7);
+    margin: var(--space-6) auto var(--space-8);
+    padding: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring {
+    animation: drift 14s ease-in-out infinite;
+  }
+
+  .tile {
+    animation: drift 11s ease-in-out infinite reverse;
+  }
+
+  /* Sections rise a little as they come into view, where the browser can do it itself.
+     No fading: text stays at full contrast. */
+  @supports (animation-timeline: view()) {
+    .showcase,
+    .board {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes drift {
+  50% {
+    translate: 6px -16px;
+    rotate: 8deg;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(56px);
   }
 }

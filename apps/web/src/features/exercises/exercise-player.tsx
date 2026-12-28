@@ -14,7 +14,7 @@ import {
 } from "@gymee/exercise-3d";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { stillUrl } from "./still-url";
+import { stillUrl } from "@/lib/still-url";
 import styles from "./exercise-player.module.css";
 
 export type ExercisePlayerProps = {

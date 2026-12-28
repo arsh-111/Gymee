@@ -54,7 +54,7 @@
 .photo {
   width: 96px;
   height: 96px;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-inner);
   object-fit: cover;
   background: var(--idle-bg);
   display: grid;

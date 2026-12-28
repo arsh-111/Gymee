@@ -259,7 +259,7 @@ function HistoryDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
     <Dialog open onClose={onClose} title={t("plans.history_title", { name: plan.name })}>
       <StateView loadable={history}>
         {(rows) => (
-          <div className="table-wrap">
+          <div className="table-wrap" role="region" aria-label={t("plans.history")} tabIndex={0}>
             <table className="table">
               <thead>
                 <tr>

@@ -14,16 +14,27 @@ body {
 
 body {
   background: var(--ground);
+  min-height: 100dvh;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-body);
-  line-height: 1.45;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+  /* The display font sets words close together; this keeps them apart at small sizes. */
+  word-spacing: 0.06em;
+  text-wrap: balance;
 }
 
 h1 {
   font-size: var(--text-title-phone);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.15;
   margin: 0 0 var(--space-4);
 }
@@ -42,6 +53,10 @@ h3 {
 
 p {
   margin: 0 0 var(--space-3);
+}
+
+input {
+  accent-color: var(--primary);
 }
 
 a {
@@ -77,6 +92,13 @@ a {
   gap: var(--space-4);
 }
 
+/* The gap already spaces these; their own margins would double it. */
+.stack > :is(h1, h2, h3, p),
+.row > :is(h2, h3, p),
+.spread > :is(h2, h3, p) {
+  margin: 0;
+}
+
 ul.stack,
 ol.stack {
   list-style: none;
@@ -102,6 +124,35 @@ ol.stack {
   display: grid;
   gap: var(--space-4);
   grid-template-columns: 1fr;
+}
+
+/* A field or button below a pair of fields, where no stack sets the gap. */
+:not(.stack) > .grid-2 + :is(div, fieldset, button) {
+  margin-top: var(--space-4);
+}
+
+/* A form's button beside a field lines up with the field, not with its label. */
+.grid-2 > div:has(> button:only-child) {
+  align-self: end;
+}
+
+/* Small figures or short fields side by side, on phones too. */
+.grid-tight {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+
+/* A field and its button on one line: the field takes the room. */
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.field-row > :first-child {
+  flex: 1 1 12rem;
 }
 
 .table {
@@ -137,6 +188,8 @@ ol.stack {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* Endless animations would otherwise restart every frame. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -153,7 +206,13 @@ ol.stack {
   min-height: var(--control-min);
 }
 
-/* Wide tables scroll inside their card instead of widening the page on phones. */
+/* The page behind an open dialog stays still. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Wide tables scroll inside their card instead of widening the page on phones. A table with
+   no link or button in it also needs tabIndex={0} and a name, or the keyboard cannot scroll it. */
 .table-wrap {
   /* Contains absolutely placed children (visually hidden headers), which would otherwise
      widen the page on phones and make the browser zoom out. */

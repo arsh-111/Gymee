@@ -1,11 +1,19 @@
 import { expect } from "@playwright/test";
-import { randomMobile, SEED, shot, signInWithCode, signInWithPassword, test } from "./helpers";
+import {
+  randomMobile,
+  SEED,
+  shot,
+  signInWithCode,
+  signInWithPassword,
+  test,
+  openFromMenu,
+} from "./helpers";
 
 test("Front desk see the call list and note a call with a member whose plan ended", async ({
   page,
 }) => {
   await signInWithPassword(page, SEED.frontDesk.mobile, SEED.frontDesk.password);
-  await page.getByRole("link", { name: "Call list" }).click();
+  await openFromMenu(page, "Call list");
   await expect(page.getByRole("heading", { name: "Call list" })).toBeVisible();
   // Seed: Kavita Nair's plan ended 5 days ago, past the overdue message day.
   await expect(page.getByRole("link", { name: "Kavita Nair" })).toBeVisible();
@@ -41,7 +49,7 @@ test("The owner sees whether each message was sent, delivered or failed", async 
     await page.getByRole("button", { name: "Record ₹2,500" }).click();
     await expect(page.getByText(/Payment recorded/)).toBeVisible();
   }
-  await page.getByRole("link", { name: "Messages" }).click();
+  await openFromMenu(page, "Messages");
   await expect(page.getByRole("heading", { name: "Messages" })).toBeVisible();
   // The worker sends the receipts within seconds; reload until both are listed.
   await expect(async () => {

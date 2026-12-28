@@ -58,3 +58,12 @@ export function formatDuration(minutes: number): string {
     ? t("time.hours", { hours })
     : t("time.hours_minutes", { hours, minutes: rest });
 }
+
+/** The seven days, Monday first, of the week holding `isoDate`. */
+export function weekOf(isoDate: string): string[] {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const weekday = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
+  return Array.from({ length: 7 }, (_, index) =>
+    new Date(Date.UTC(year, month - 1, day - weekday + index)).toISOString().slice(0, 10),
+  );
+}

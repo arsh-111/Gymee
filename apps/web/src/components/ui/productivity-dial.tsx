@@ -28,13 +28,13 @@ export function ProductivityDial({
   return (
     <figure className={styles.dial} style={{ margin: 0 }}>
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={label}>
-        <circle cx={CENTER} cy={CENTER} r={CENTER - 2} fill="var(--ink)" />
+        <circle cx={CENTER} cy={CENTER} r={CENTER - 2} fill="var(--sage)" />
         <circle
           cx={CENTER}
           cy={CENTER}
           r={RADIUS}
           fill="none"
-          stroke="var(--muted)"
+          stroke="var(--idle-bg)"
           strokeWidth={STROKE}
         />
         {percent !== null && (
@@ -45,6 +45,7 @@ export function ProductivityDial({
             fill="none"
             stroke="var(--primary)"
             strokeWidth={STROKE}
+            strokeLinecap={percent > 0 ? "round" : "butt"}
             strokeDasharray={`${dialArc(percent)} ${CIRCUMFERENCE}`}
             transform={`rotate(-90 ${CENTER} ${CENTER})`}
           />

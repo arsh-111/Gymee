@@ -10,7 +10,7 @@
   display: grid;
   place-items: center;
   min-height: var(--control-min);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-control);
   font-size: var(--text-small);
 }
 
@@ -48,7 +48,7 @@
   width: 280px;
   height: 280px;
   max-width: 100%;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-inner);
   background: var(--surface);
 }
 
@@ -62,7 +62,7 @@
   gap: var(--space-2);
   padding: var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-inner);
   text-align: center;
 }
 
@@ -70,7 +70,11 @@
   width: 120px;
   height: 120px;
   object-fit: cover;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-inner);
+}
+
+.title {
+  margin: 0;
 }
 
 .figures {
@@ -80,6 +84,25 @@
   margin: var(--space-3) 0;
 }
 
+/* The plate with the figures stacked beside it. */
+.rate {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.rate svg {
+  width: 136px;
+  height: 136px;
+}
+
+.rate .figures {
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: 0;
+}
+
 .figures dt {
   color: var(--muted);
   font-size: var(--text-small);
@@ -87,6 +110,7 @@
 
 .figures dd {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -100,7 +124,7 @@
   gap: var(--space-3);
   margin-top: var(--space-3);
   padding: var(--space-3);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-inner);
   background: var(--ok-bg);
   color: var(--ok-text);
 }
@@ -133,7 +157,7 @@
   gap: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-inner);
   background: var(--surface);
 }
 

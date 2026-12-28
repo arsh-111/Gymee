@@ -45,7 +45,7 @@ def _b64url_decode(text: str) -> bytes:
 
 
 def parse_code(text: str) -> QrCode | CardCode | None:
-    """What a scanned text is, or None if it is not a Gymee code."""
+    """What a scanned text is, or None if it is not a jymee code."""
     text = text.strip()
     if _CARD.match(text):
         return CardCode(text)

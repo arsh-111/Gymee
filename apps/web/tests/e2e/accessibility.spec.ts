@@ -45,8 +45,10 @@ async function check(page: Page, paths: string[]): Promise<string[]> {
 }
 
 test("Pages anyone can open meet WCAG 2.1 AA", async ({ page }) => {
+  test.slow(); // eight pages, each checked in a fresh tab
   const problems = await check(page, [
     "/",
+    "/for-gyms",
     "/login",
     "/signup",
     "/forgot-password",

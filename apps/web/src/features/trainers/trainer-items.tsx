@@ -86,7 +86,7 @@ function ItemRow({ item, onChanged }: { item: Assignment; onChanged: () => void 
           {item.note && ` · ${item.note}`}
         </span>
         <FormError error={error} />
-        <div className="row">
+        <div className="field-row">
           <TextField
             label={t("coaching.comment")}
             value={comment}

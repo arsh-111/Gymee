@@ -90,7 +90,12 @@ export function BusyTimes() {
               </div>
               <details>
                 <summary>{t("dashboard.busy_table")}</summary>
-                <div className="table-wrap">
+                <div
+                  className="table-wrap"
+                  role="region"
+                  aria-label={t("dashboard.busy_title")}
+                  tabIndex={0}
+                >
                   <table className="table">
                     <caption className="visually-hidden">{t("dashboard.busy_title")}</caption>
                     <thead>

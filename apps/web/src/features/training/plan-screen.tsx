@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ExerciseStill } from "@/components/ui/exercise-swipe";
 import { PageHeader } from "@/components/ui/page-header";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
@@ -103,8 +104,11 @@ function ScheduleView({
               <ul className={styles.items}>
                 {day.items.map((item, position) => (
                   <li key={`${item.exercise}-${position}`} className={styles.item}>
-                    <Link href={`/exercises/${item.exercise}`}>{item.name}</Link>
-                    <span>{setsText(item)}</span>
+                    <ExerciseStill slug={item.exercise} className={styles.itemStill} />
+                    <span className={styles.itemText}>
+                      <Link href={`/exercises/${item.exercise}`}>{item.name}</Link>
+                      <span className="muted small">{setsText(item)}</span>
+                    </span>
                     {nextText(item) && <span className={styles.hint}>{nextText(item)}</span>}
                   </li>
                 ))}

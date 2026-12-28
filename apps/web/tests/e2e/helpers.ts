@@ -279,3 +279,12 @@ export async function answerFiveQuestions(person: Page): Promise<void> {
   await person.getByRole("button", { name: "Save my answers" }).click();
   await person.waitForURL("**/home");
 }
+
+/** Opens a staff screen from the menu. Phones keep the less used ones behind "More". */
+export async function openFromMenu(page: Page, name: string): Promise<void> {
+  const menu = page.getByRole("navigation").filter({ visible: true });
+  await expect(menu.first()).toBeVisible();
+  const link = page.getByRole("link", { name, exact: true }).filter({ visible: true }).first();
+  if (!(await link.isVisible())) await page.getByRole("button", { name: "More" }).click();
+  await link.click();
+}
