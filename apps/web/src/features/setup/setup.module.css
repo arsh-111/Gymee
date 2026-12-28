@@ -41,3 +41,47 @@
   padding: 0;
   margin: 0;
 }
+
+.outline {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  background: var(--ground);
+}
+
+/* Lines keep their width on screen: the drawing itself is in metres. */
+.outline * {
+  vector-effect: non-scaling-stroke;
+}
+
+.shape {
+  fill: var(--sage);
+  stroke: var(--primary);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.corner {
+  fill: var(--primary);
+}
+
+.cornerNumber {
+  fill: var(--surface);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.accuracy {
+  fill: var(--peach);
+  stroke: var(--accent);
+  stroke-width: 1px;
+}
+
+.me {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 2px;
+}

@@ -9,13 +9,11 @@ import { Card } from "@/components/ui/card";
 import { CheckboxField, TextField } from "@/components/ui/field";
 import { Banner, FormError } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
+import { OutlineEditor } from "./outline-editor";
+import type { Corner } from "./outline-picture";
 
 type GymSettings = components["schemas"]["GymSettings"];
-type Corner = [number, number];
 type Place = { latitude: number | null; longitude: number | null; outline: Corner[] | null };
-
-// ATT-19: the fewest corners that enclose an area. The most is the gym's setting.
-const MIN_CORNERS = 3;
 
 /** ATT-15, ATT-19: the owner sets the gym's position, either one point or an outline of
  * its corners, plus the check-in distance. The server validates the outline and refuses
@@ -30,15 +28,12 @@ export function LocationForm({
   const savedOutline = (settings.location_outline ?? []).map((c) => [c[0], c[1]] as Corner);
   const [radius, setRadius] = useState(String(settings.checkin_radius_m));
   const [isOn, setIsOn] = useState(settings.is_location_checkin_on);
-  const [corners, setCorners] = useState<Corner[]>(savedOutline);
-  const [typed, setTyped] = useState({ latitude: "", longitude: "" });
   const [notice, setNotice] = useState<string | null>(null);
   const { isBusy, error, run } = useFormAction();
   const hasPlace = settings.latitude !== null && settings.longitude !== null;
   const hasOutline = savedOutline.length > 0;
-  const maxCorners = settings.outline_max_points;
 
-  async function save(place: Place) {
+  async function save(place: Place): Promise<boolean> {
     const done = await run(async () =>
       unwrap(
         await api.PUT("/api/v1/gym/location", {
@@ -47,6 +42,7 @@ export function LocationForm({
       ),
     );
     if (done) onSaved(t("settings.location_saved"));
+    return Boolean(done);
   }
 
   function withHere(use: (latitude: number, longitude: number) => void) {
@@ -62,38 +58,16 @@ export function LocationForm({
     );
   }
 
-  function addCorner(corner: Corner) {
-    if (corners.length >= maxCorners) {
-      setNotice(t("settings.outline_full", { max: maxCorners }));
-      return;
-    }
-    setCorners([...corners, corner]);
-  }
-
-  function addTyped() {
-    const latitude = Number(typed.latitude);
-    const longitude = Number(typed.longitude);
-    if (
-      !typed.latitude ||
-      !typed.longitude ||
-      !Number.isFinite(latitude) ||
-      !Number.isFinite(longitude)
-    ) {
-      setNotice(t("settings.outline_typed_invalid"));
-      return;
-    }
-    setNotice(null);
-    addCorner([latitude, longitude]);
-    setTyped({ latitude: "", longitude: "" });
-  }
-
   // Saving only the distance keeps whatever the gym already has: its outline or its point.
   const current: Place = hasOutline
     ? { latitude: null, longitude: null, outline: savedOutline }
     : { latitude: settings.latitude, longitude: settings.longitude, outline: null };
 
+  const refusal =
+    error?.code === "invalid_outline" && error.details ? outlineProblem(error.details) : null;
+
   return (
-    <Card id="location">
+    <Card id="location" className="stack">
       <h2>{t("settings.location")}</h2>
       <p className="muted">
         {hasOutline
@@ -103,11 +77,12 @@ export function LocationForm({
             : t("settings.location_help")}
       </p>
       {notice && <Banner tone="warn">{notice}</Banner>}
-      {error?.code === "invalid_outline" && error.details ? (
-        <Banner tone="bad">{outlineProblem(error.details)}</Banner>
-      ) : (
-        <FormError error={error} />
-      )}
+      {!refusal && <FormError error={error} />}
+      <CheckboxField
+        label={t("settings.location_on")}
+        checked={isOn}
+        onChange={(e) => setIsOn(e.target.checked)}
+      />
       <div className="grid-2">
         <TextField
           label={t("settings.radius")}
@@ -117,11 +92,6 @@ export function LocationForm({
           max={300}
           value={radius}
           onChange={(e) => setRadius(e.target.value)}
-        />
-        <CheckboxField
-          label={t("settings.location_on")}
-          checked={isOn}
-          onChange={(e) => setIsOn(e.target.checked)}
         />
       </div>
       <div className="row">
@@ -143,74 +113,16 @@ export function LocationForm({
         )}
       </div>
 
-      <h3>{t("settings.outline")}</h3>
-      <p className="muted">{t("settings.outline_help", { min: MIN_CORNERS, max: maxCorners })}</p>
-      {corners.length > 0 && (
-        <ol aria-label={t("settings.outline_corners")}>
-          {corners.map(([latitude, longitude], index) => (
-            <li key={`${index}-${latitude}-${longitude}`} className="row">
-              <span>
-                {latitude.toFixed(6)}, {longitude.toFixed(6)}
-              </span>
-              <Button
-                variant="ghost"
-                onClick={() => setCorners(corners.filter((_, i) => i !== index))}
-              >
-                {t("settings.outline_remove_corner", { number: index + 1 })}
-              </Button>
-            </li>
-          ))}
-        </ol>
-      )}
-      <div className="row">
-        <Button
-          onClick={() => withHere((latitude, longitude) => addCorner([latitude, longitude]))}
-          disabled={isBusy || corners.length >= maxCorners}
-        >
-          {t("settings.outline_add_here")}
-        </Button>
-      </div>
-      <div className="grid-2">
-        <TextField
-          label={t("settings.outline_latitude")}
-          inputMode="decimal"
-          value={typed.latitude}
-          onChange={(e) => setTyped({ ...typed, latitude: e.target.value })}
-        />
-        <TextField
-          label={t("settings.outline_longitude")}
-          inputMode="decimal"
-          value={typed.longitude}
-          onChange={(e) => setTyped({ ...typed, longitude: e.target.value })}
-        />
-      </div>
-      <div className="row">
-        <Button onClick={addTyped} disabled={isBusy || corners.length >= maxCorners}>
-          {t("settings.outline_add_typed")}
-        </Button>
-        <Button
-          variant="primary"
-          onClick={() => void save({ latitude: null, longitude: null, outline: corners })}
-          disabled={isBusy || corners.length < MIN_CORNERS}
-        >
-          {t("settings.outline_save")}
-        </Button>
-        {hasOutline && (
-          <Button
-            variant="danger"
-            onClick={() =>
-              void save({
-                latitude: settings.latitude,
-                longitude: settings.longitude,
-                outline: null,
-              })
-            }
-            disabled={isBusy}
-          >
-            {t("settings.outline_clear")}
-          </Button>
-        )}
-      </div>
+      <OutlineEditor
+        saved={savedOutline}
+        maxCorners={settings.outline_max_points}
+        isBusy={isBusy}
+        problem={refusal}
+        onSave={(outline) => save({ latitude: null, longitude: null, outline })}
+        onClear={() =>
+          save({ latitude: settings.latitude, longitude: settings.longitude, outline: null })
+        }
+      />
     </Card>
   );
 }
