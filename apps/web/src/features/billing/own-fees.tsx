@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { api, unwrap } from "@/lib/api";
 import { formatDate } from "@/lib/dates";
 import { t } from "@/lib/i18n";
@@ -37,7 +37,7 @@ function ReceiptButton({ payment }: { payment: OwnPayment }) {
         <button
           type="button"
           className="link-button"
-          onClick={() => void run(() => openReceipt(payment.invoice_id as string, { isOwn: true }))}
+          onClick={() => void run(() => openReceipt(payment, { isOwn: true }))}
         >
           {payment.receipt_number}
         </button>
@@ -53,6 +53,13 @@ export function OwnFeesScreen() {
   const fees = useOwnFees();
   // The gateway sends the member back here; the payment counts once the bank confirms.
   const isBackFromGateway = useSearchParams().has("paid");
+  const router = useRouter();
+
+  function returnFromGateway() {
+    router.replace("/fees?paid=1");
+    fees.reload();
+  }
+
   return (
     <>
       <PageHeader title={t("fees.title")} />
@@ -77,7 +84,10 @@ export function OwnFeesScreen() {
               <NextPaymentCard next={data.next_payment}>
                 {data.can_pay_online ? (
                   <>
-                    <PayOnlineButton amountPaise={data.next_payment.amount_paise} />
+                    <PayOnlineButton
+                      amountPaise={data.next_payment.amount_paise}
+                      onReturn={returnFromGateway}
+                    />
                     <p className="muted small">{t("fees.or_at_desk")}</p>
                   </>
                 ) : (

@@ -140,9 +140,15 @@ export async function signInWithPassword(page: Page, mobile: string, password: s
   }
 }
 
+/** A picture of the whole page, to compare with the mockup. Chrome refuses very tall ones, and
+ * lists such as payments grow with every run of the tests, so a long page is cut off. */
 export async function shot(page: Page, name: string): Promise<void> {
   const project = test_info_project(page);
-  await page.screenshot({ path: `test-results/screens/${name}-${project}.png`, fullPage: true });
+  await page.screenshot({
+    path: `test-results/screens/${name}-${project}.png`,
+    fullPage: true,
+    clip: { x: 0, y: 0, width: 4000, height: 6000 },
+  });
 }
 
 function test_info_project(page: Page): string {

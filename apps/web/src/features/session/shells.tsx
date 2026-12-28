@@ -30,9 +30,11 @@ import { api, setActiveGymId } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { Logo } from "@/components/ui/logo";
 import { clearPersonalCopies, useOfflineCopies } from "@/lib/offline";
+import { isPhoneApp } from "@/lib/phone-app";
 import { ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TabBar, TabButton } from "@/components/ui/tab-bar";
+import { ThisPhone } from "./this-phone";
 import { useSession } from "./use-session";
 import styles from "./shells.module.css";
 
@@ -123,15 +125,19 @@ function AppShell({
           </Link>
           <GymSwitcher />
           {action}
-          <button
-            type="button"
-            className={styles.iconButton}
-            aria-label={t("shell.sign_out")}
-            title={t("shell.sign_out")}
-            onClick={() => void signOut()}
-          >
-            <LogOut size={20} aria-hidden="true" />
-          </button>
+          {isPhoneApp ? (
+            <ThisPhone className={styles.iconButton} onSignOut={() => void signOut()} />
+          ) : (
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={t("shell.sign_out")}
+              title={t("shell.sign_out")}
+              onClick={() => void signOut()}
+            >
+              <LogOut size={20} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </header>
       <div className={styles.body}>

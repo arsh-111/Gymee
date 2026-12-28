@@ -25,7 +25,7 @@ const ExercisePlayer = dynamic(() => import("./exercise-player"), {
   ),
 });
 
-/** `/exercises/[slug]` (EXL-2 to EXL-6, EXL-11 to EXL-13): the figure performs the
+/** `/exercises/view?slug=` (EXL-2 to EXL-6, EXL-11 to EXL-13): the figure performs the
  * exercise; the written steps work on their own when a phone cannot show 3D. */
 export function ExerciseDetail({ slug }: { slug: string }) {
   const exercise = useApi(

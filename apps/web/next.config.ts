@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import type { NextConfig } from "next";
 
 // The browser calls /api/* on the web app's own address, so session cookies stay
@@ -11,7 +12,7 @@ const isDevelopment = process.env.NODE_ENV === "development";
 // dynamic; add one in a proxy file if a page ever renders text React does not escape.
 // Photos can come straight from the storage bucket, hence https: for images. Receipts
 // open as blob: PDFs, which Chrome's viewer shows only when blob: objects are allowed.
-const contentSecurityPolicy = [
+const contentPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
@@ -20,11 +21,13 @@ const contentSecurityPolicy = [
   "object-src blob:",
   "base-uri 'none'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+];
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  {
+    key: "Content-Security-Policy",
+    value: [...contentPolicy, "frame-ancestors 'none'"].join("; "),
+  },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "same-origin" },
@@ -38,11 +41,14 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
 ];
 
-const nextConfig: NextConfig = {
+// The 3D player package ships TypeScript source.
+const transpilePackages = ["@gymee/exercise-3d"];
+
+const websiteConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  // The 3D player package ships TypeScript source.
-  transpilePackages: ["@gymee/exercise-3d"],
+  pageExtensions: ["web.tsx", "tsx"],
+  transpilePackages,
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
@@ -63,4 +69,18 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// The phone app carries the same screens as plain files (docs/decisions/0003), without the
+// pages named page.web.tsx. Files bring no headers, so the layout writes the policy into each.
+const phoneAppConfig: NextConfig = {
+  output: "export",
+  pageExtensions: ["app.tsx", "tsx"],
+  transpilePackages,
+  env: {
+    NEXT_PUBLIC_IS_PHONE_APP: "true",
+    // MSG-8: Firebase's file for this app. Asking for notifications without it ends the app.
+    NEXT_PUBLIC_CAN_NOTIFY: String(existsSync("../android/app/google-services.json")),
+    CONTENT_SECURITY_POLICY: contentPolicy.join("; "),
+  },
+};
+
+export default process.env.BUILD_FOR === "app" ? phoneAppConfig : websiteConfig;

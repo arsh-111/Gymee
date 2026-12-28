@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { api, setActiveGymId, unwrap } from "@/lib/api";
+import { saveFile } from "@/lib/files";
 import { t } from "@/lib/i18n";
 import { reloadTo } from "@/lib/navigation";
+import { clearPersonalCopies } from "@/lib/offline";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CheckboxField, TextField } from "@/components/ui/field";
@@ -156,12 +158,7 @@ function DataCard() {
   async function download() {
     await run(async () => {
       const file = unwrap(await api.GET("/api/v1/me/data", { parseAs: "blob" }));
-      const url = URL.createObjectURL(file);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "my-gym-app-data.json";
-      anchor.click();
-      URL.revokeObjectURL(url);
+      await saveFile(file, "my-gym-app-data.json");
       return true;
     });
   }
@@ -237,6 +234,7 @@ function DeleteAccountCard() {
     );
     if (!done) return;
     setActiveGymId(null);
+    await clearPersonalCopies();
     reloadTo("/login");
   }
 

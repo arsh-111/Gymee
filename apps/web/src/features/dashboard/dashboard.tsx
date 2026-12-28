@@ -35,7 +35,7 @@ function NotVisited({ data }: { data: Dashboard }) {
           {data.not_visited.map((m) => (
             <li key={m.id}>
               <span>
-                <Link href={`/staff/members/${m.id}`}>{m.name}</Link>{" "}
+                <Link href={`/staff/members/view?id=${m.id}`}>{m.name}</Link>{" "}
                 <StatusBadge status={m.status} />
               </span>
               <span className="small muted">

@@ -115,7 +115,7 @@ export function ExerciseList() {
 
 export function ExerciseEntry({ entry }: { entry: Summary }) {
   return (
-    <Link href={`/exercises/${entry.slug}`} className={styles.entry}>
+    <Link href={`/exercises/view?slug=${entry.slug}`} className={styles.entry}>
       {/* Decorative: the name beside it says what it shows. A plain img: small files in /public. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
       <img

@@ -14,6 +14,9 @@
   "errors": {
     "server_error": "Something went wrong. Please try again.",
     "network_error": "Could not reach the server. Check your connection and try again.",
+    "no_phone_lock": "Set a screen lock in the phone's settings first, then try again.",
+    "notifications_blocked": "Notifications are turned off for this app in the phone's settings. Allow them there, then try again.",
+    "notifications_unavailable": "This phone cannot get notifications right now. Check your connection and try again.",
     "not_found": "We could not find that.",
     "forbidden": "Your role cannot do this.",
     "not_signed_in": "Please sign in again.",
@@ -192,6 +195,13 @@
     "analytics": "Analytics",
     "more": "More"
   },
+  "phone": {
+    "title": "This phone",
+    "notifications": "Show my gym's messages as notifications too",
+    "lock": "Ask for my fingerprint, face or PIN when {app} opens",
+    "done": "Done",
+    "channel": "Messages from your gym"
+  },
   "login": {
     "title": "Sign in",
     "mobile": "Mobile number",
@@ -205,6 +215,8 @@
     "staff_password": "Owner or front desk? Sign in with password",
     "use_code_instead": "Sign in with a code instead",
     "forgot_password": "Forgot password?",
+    "paid_from_app": "Paid from the phone app? Your fees show there.",
+    "back_to_app": "Go back to the app",
     "new_here": "New here? Create a free account",
     "no_account": "No account uses this number yet.",
     "create_account": "Create a free account",
@@ -377,8 +389,8 @@
     "location_help": "Stand inside the gym and tap the button. Members can then check in by phone when they are this close.",
     "location_set": "The gym's location is saved. Save again from inside the gym to move it.",
     "location_saved": "Location saved.",
-    "location_denied": "Location permission was refused. Allow it in the browser and try again.",
-    "location_unavailable": "This browser cannot share its location.",
+    "location_denied": "Location permission was refused. Allow it in your phone or browser settings and try again.",
+    "location_unavailable": "This device cannot share its location.",
     "location_on": "Allow phone check-in by location",
     "radius": "Check-in distance (metres)",
     "radius_hint": "Between 50 and 300.",
@@ -676,8 +688,8 @@
     "result_closed": "The gym is closed now, so no visit was recorded.",
     "result_off": "Location check-in is off for you at this gym.",
     "result_undone": "You removed today's check-in, so you are not checked in.",
-    "result_denied": "Location is blocked for this site in your browser.",
-    "result_unavailable": "This browser can't share your location.",
+    "result_denied": "Location is blocked. You can allow it in your phone or browser settings.",
+    "result_unavailable": "This device can't share your location.",
     "fallback": "At the gym? Ask the front desk to check you in.",
     "turn_off": "Turn off location check-in"
   },
@@ -870,6 +882,7 @@
     "pay_online": "Pay {amount} online",
     "or_at_desk": "Or pay at the front desk.",
     "confirming": "Thank you. Your payment shows here once your bank confirms it, usually within a minute.",
+    "confirming_if_paid": "If you have paid, it shows here once your bank confirms it, usually within a minute.",
     "check_again": "Check again"
   },
   "join": {
@@ -1010,10 +1023,12 @@
     "gyms_body": "A gym sees only its own members. Nothing about a gym shows to you until it approves you.",
     "trainers_title": "Trainers",
     "trainers_body": "You choose what a trainer can see and can change it at any time.",
+    "notifications_title": "Notifications",
+    "notifications_body": "If you turn them on in the phone app, Google delivers them to your phone. They hold the same news as the WhatsApp messages from your gym. You can turn them off at any time.",
     "keep_title": "How long",
     "keep_body": "Payment and visit records are kept as the law requires. Everything else goes when you delete it or your account.",
     "rights_title": "Your choices",
-    "rights_body": "Download your data or delete it from the Account page at any time."
+    "rights_body": "On the Account page you can download your data, delete your training data or delete your whole account, at any time."
   },
   "library": {
     "body_chest": "Chest",

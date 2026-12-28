@@ -4,3 +4,6 @@
 **/__pycache__
 **/var
 .git
+# The phone app build, and the exercise library before trainers approve it (`make figures`).
+**/out
+apps/web/public/dev-library.json

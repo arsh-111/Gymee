@@ -215,7 +215,7 @@ function TopList({
           rows={rows.map((p, i) => ({
             key: p.member_id,
             rank: ranks[i],
-            name: <Link href={`/staff/members/${p.member_id}`}>{p.name}</Link>,
+            name: <Link href={`/staff/members/view?id=${p.member_id}`}>{p.name}</Link>,
             value: values[i],
             text:
               show === "time"

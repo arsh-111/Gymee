@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { api, unwrap } from "@/lib/api";
 import { formatDateTime } from "@/lib/dates";
 import { t } from "@/lib/i18n";
+import { isPhoneApp } from "@/lib/phone-app";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -70,9 +71,12 @@ export function DevicesScreen() {
             <img src={pairing.image} width={220} height={220} alt={t("devices.pair_qr_alt")} />
             <p className="small muted">{t("devices.pair_once")}</p>
             <div className="row">
-              <Button variant="primary" onClick={() => window.location.assign(pairing.link)}>
-                {t("devices.use_this_phone")}
-              </Button>
+              {/* The entrance screen runs in the browser (B8), so the phone app offers the link. */}
+              {!isPhoneApp && (
+                <Button variant="primary" onClick={() => window.location.assign(pairing.link)}>
+                  {t("devices.use_this_phone")}
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 onClick={() => void navigator.clipboard?.writeText(pairing.link)}

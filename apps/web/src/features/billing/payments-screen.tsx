@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, unwrap } from "@/lib/api";
 import { formatDate, todayIso } from "@/lib/dates";
+import { saveFile } from "@/lib/files";
 import { t } from "@/lib/i18n";
 import { formatRupees } from "@/lib/money";
 import { useApi } from "@/lib/use-api";
@@ -15,7 +16,7 @@ import { FormError, StateView } from "@/components/ui/state-view";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useFormAction } from "@/features/auth/use-form-action";
 import { useSession } from "@/features/session/use-session";
-import { openReceipt, saveFile } from "./open-receipt";
+import { openReceipt } from "./open-receipt";
 
 function monthStart(): string {
   return `${todayIso().slice(0, 8)}01`;
@@ -47,7 +48,7 @@ export function PaymentsScreen() {
           parseAs: "blob",
         }),
       ) as unknown as Blob;
-      saveFile(blob, `payments-${from}-to-${to}.xlsx`);
+      await saveFile(blob, `payments-${from}-to-${to}.xlsx`);
     });
   }
 
@@ -114,7 +115,9 @@ export function PaymentsScreen() {
                             </span>
                           </td>
                           <td>
-                            <Link href={`/staff/members/${p.member_id}`}>{p.member_name}</Link>
+                            <Link href={`/staff/members/view?id=${p.member_id}`}>
+                              {p.member_name}
+                            </Link>
                           </td>
                           <td>
                             {formatRupees(p.amount_paise)}{" "}
@@ -131,7 +134,7 @@ export function PaymentsScreen() {
                               <button
                                 type="button"
                                 className="link-button"
-                                onClick={() => void run(() => openReceipt(p.invoice_id as string))}
+                                onClick={() => void run(() => openReceipt(p))}
                               >
                                 {p.receipt_number}
                               </button>

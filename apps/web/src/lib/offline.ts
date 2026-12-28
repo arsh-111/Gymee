@@ -14,7 +14,8 @@ export function useOfflineCopies(): void {
   }, []);
 }
 
-/** On sign-out, no copy of the person's own data stays in the browser's caches. */
+/** On signing out or deleting the account, no copy of the person's own data stays on the
+ * device. The full page load that follows clears the phone app's files (PhoneApp). */
 export async function clearPersonalCopies(): Promise<void> {
   if ("caches" in window) await caches.delete(PERSONAL_CACHE);
 }

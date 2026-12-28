@@ -4,7 +4,7 @@ import { randomMobile, shot, signUp, test } from "./helpers";
 // The owner's brief for the anatomical player: controls, labels, reduced motion, no 3D,
 // offline, opening and closing many times, and 360, 390 and 1280 px widths.
 
-const BENCH = "/exercises/barbell-bench-press";
+const BENCH = "/exercises/view?slug=barbell-bench-press";
 
 async function person(browser: Browser): Promise<Page> {
   const mobile = randomMobile();
@@ -127,7 +127,7 @@ test("Opening and closing the player 20 times leaves no 3D view behind", async (
   const lifter = await person(browser);
   const errors = watchErrors(lifter);
   for (let round = 0; round < 20; round++) {
-    await openLive(lifter, round % 2 ? BENCH : "/exercises/barbell-back-squat");
+    await openLive(lifter, round % 2 ? BENCH : "/exercises/view?slug=barbell-back-squat");
     await lifter.goto("/exercises");
     await expect(lifter.locator("canvas")).toHaveCount(0);
   }

@@ -36,7 +36,7 @@ export function CallListScreen() {
                 <Card key={row.member_id}>
                   <div className="stack">
                     <div>
-                      <Link href={`/staff/members/${row.member_id}`}>
+                      <Link href={`/staff/members/view?id=${row.member_id}`}>
                         <strong>{row.name}</strong>
                       </Link>
                       <p className="muted small">

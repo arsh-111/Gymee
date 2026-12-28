@@ -23,7 +23,7 @@ type View = components["schemas"]["TraineeView"];
 type Shared = components["schemas"]["SharedOverview"];
 type Attendance = components["schemas"]["TraineeAttendance"];
 
-/** `/trainer/trainees/[id]` (TRN-6 Release 1 part, TRN-10 to TRN-12): one trainee.
+/** `/trainer/trainees/view?id=` (TRN-6 Release 1 part, TRN-10 to TRN-12): one trainee.
  * Before the member accepts, only the name shows (Part A). */
 export function TraineeDetail({ engagementId }: { engagementId: string }) {
   const path = { params: { path: { engagement_id: engagementId } } };
@@ -105,7 +105,9 @@ function ActiveTrainee({ view, onChanged }: { view: View; onChanged: () => void 
                         {t(`coaching.state_${item.state}`)}
                       </span>{" "}
                       {item.exercise ? (
-                        <Link href={`/exercises/${item.exercise}`}>{item.exercise_name}</Link>
+                        <Link href={`/exercises/view?slug=${item.exercise}`}>
+                          {item.exercise_name}
+                        </Link>
                       ) : (
                         item.title
                       )}

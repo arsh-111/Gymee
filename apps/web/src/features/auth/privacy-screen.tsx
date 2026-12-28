@@ -2,7 +2,16 @@ import { t } from "@/lib/i18n";
 import { Banner } from "@/components/ui/state-view";
 import { AuthFrame } from "./auth-frame";
 
-const SECTIONS = ["collect", "health", "location", "gyms", "trainers", "keep", "rights"] as const;
+const SECTIONS = [
+  "collect",
+  "health",
+  "location",
+  "gyms",
+  "trainers",
+  "notifications",
+  "keep",
+  "rights",
+] as const;
 
 /** B11: the privacy notice people agree to at sign-up. A draft until a lawyer checks it
  * (B14 "What this repository cannot do by itself"). */

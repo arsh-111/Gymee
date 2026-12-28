@@ -176,7 +176,7 @@ function DayLog({ day }: { day: Day }) {
             <div className={styles.itemHead}>
               <ExerciseStill slug={item.exercise} className={styles.itemStill} />
               <h2>{item.name}</h2>
-              <Link href={`/exercises/${item.exercise}`}>{t("workout.show_me")}</Link>
+              <Link href={`/exercises/view?slug=${item.exercise}`}>{t("workout.show_me")}</Link>
             </div>
             <p className="muted small">
               {setsText(item)}

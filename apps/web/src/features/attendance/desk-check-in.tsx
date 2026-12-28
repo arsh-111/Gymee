@@ -81,7 +81,7 @@ export function DeskCheckIn() {
             <li key={member.id} className={styles.deskRow}>
               <span className={styles.deskName}>{member.name}</span>
               <StatusBadge status={member.status} />
-              <ButtonLink href={`/staff/members/${member.id}`} variant="ghost">
+              <ButtonLink href={`/staff/members/view?id=${member.id}`} variant="ghost">
                 {t("desk.open")}
               </ButtonLink>
               <Button variant="primary" disabled={isBusy} onClick={() => void checkIn(member)}>

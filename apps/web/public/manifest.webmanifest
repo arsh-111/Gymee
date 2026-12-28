@@ -1,7 +1,7 @@
 {
   "name": "jymee",
   "short_name": "jymee",
-  "start_url": "/login",
+  "start_url": "/open",
   "display": "standalone",
   "background_color": "#FBF8F1",
   "theme_color": "#FBF8F1",
