@@ -387,9 +387,13 @@ def start_session(session: Session, user_id: UUID) -> Tokens:
     )
 
 
-def refresh_session(session: Session, refresh_token: str) -> Tokens | None:
+def refresh_session(session: Session, refresh_token: str, attempt_key: str | None = None) -> Tokens | None:
     """Rotate the refresh token (B11). Using an old one again means it was stolen, so
-    every session of that person ends and None is returned: the caller answers 401."""
+    every session of that person ends and None is returned: the caller answers 401.
+
+    The one exception is a repeat with the same `attempt_key`, which only the browser or
+    phone that asked knows: it never got the first answer, so it gets the same one again
+    (rule 4)."""
     try:
         user_text, session_text, secret = refresh_token.split(".", 2)
         user_id, session_id = UUID(user_text), UUID(session_text)
@@ -400,15 +404,18 @@ def refresh_session(session: Session, refresh_token: str) -> Tokens | None:
     if row is None or row.revoked_at is not None or row.expires_at <= clock.now():
         raise AppError("not_signed_in", "Please sign in again.", 401)
     presented = keyed_hash(secret)
+    # The same try always leads to the same next secret, which is how a repeat is recognised.
+    new_secret = keyed_hash(f"refresh:{secret}:{attempt_key}") if attempt_key else new_token()
     if row.previous_refresh_hash and constant_time_equal(presented, row.previous_refresh_hash):
-        # Returning (not raising) lets the request commit the revocation.
-        end_all_sessions(session, user_id)
-        return None
-    if not constant_time_equal(presented, row.refresh_hash):
+        if not constant_time_equal(keyed_hash(new_secret), row.refresh_hash):
+            # Returning (not raising) lets the request commit the revocation.
+            end_all_sessions(session, user_id)
+            return None
+    elif constant_time_equal(presented, row.refresh_hash):
+        row.previous_refresh_hash = row.refresh_hash
+        row.refresh_hash = keyed_hash(new_secret)
+    else:
         raise AppError("not_signed_in", "Please sign in again.", 401)
-    new_secret = new_token()
-    row.previous_refresh_hash = row.refresh_hash
-    row.refresh_hash = keyed_hash(new_secret)
     row.last_used_at = clock.now()
     return Tokens(
         access=issue_access_token(user_id, session_id),

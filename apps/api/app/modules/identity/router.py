@@ -1,10 +1,11 @@
 """Sign-in endpoints, and the person's data download and deletion. Tokens travel only in
 HTTP-only cookies (B11)."""
 
+from typing import Annotated
 from urllib.parse import urlencode
 from uuid import UUID
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Header, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, RedirectResponse
 
@@ -178,11 +179,17 @@ def reset_password(body: schemas.PasswordReset, session: DbSession) -> schemas.L
 
 
 @router.post("/auth/refresh", response_model=schemas.LoginResult, responses={401: {}})
-def refresh(request: Request, response: Response, session: DbSession) -> schemas.LoginResult | JSONResponse:
+def refresh(
+    request: Request,
+    response: Response,
+    session: DbSession,
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key", min_length=8, max_length=100)] = None,
+) -> schemas.LoginResult | JSONResponse:
+    """Renew the session. Sending the same Idempotency-Key again after a lost answer is safe."""
     token = request.cookies.get(REFRESH_COOKIE)
     if not token:
         raise AppError("not_signed_in", "Please sign in again.", 401)
-    tokens = identity.refresh_session(session, token)
+    tokens = identity.refresh_session(session, token, idempotency_key)
     if tokens is None:
         # A stolen refresh token: every session was ended; the transaction must commit.
         failed = JSONResponse(
