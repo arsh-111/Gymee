@@ -22,6 +22,8 @@ Created in phase 0. Keep this list true. Run make from a POSIX shell (Git Bash o
 | `make migrate` / `make migration name="add plan version"` | Apply or create a database change |
 | `make seed` | Sample gym, people and exercises. Development only |
 | `make client` | Regenerate the TypeScript client from the API |
+| `make app` | The Android app for testing (needs JDK 21 and the Android SDK; `docs/runbooks/android-app.md`) |
+| `make app-files` | The screens the app carries, as plain files in `apps/web/out` |
 | `make figures` | Development only: export the exercise library for the 3D viewing page and the player's tests |
 | `make stills` | Development only: render each exercise's still picture into `apps/web/public/exercise-stills` (shown at `/dev/figures`) and the home page's loop into `exercise-loops` |
 
@@ -42,6 +44,8 @@ Created in phase 0. Keep this list true. Run make from a POSIX shell (Git Bash o
 - `apps/api`: FastAPI, one application split into modules. `router` → `service` → `repository`. Pure calculations go in `rules.py`.
 - A module may import another module's `service` only. Never its models, tables or repository.
 - `apps/web`: Next.js and TypeScript. `src/app` holds routes only; the work lives in `src/features/<area>`. Features share code through `components/ui` and `lib`, not by importing each other.
+- `apps/android`: the Android app. It carries the web screens as files and holds only what a page cannot do. `page.web.tsx` is a page only the website has, `page.app.tsx` only the app, `page.tsx` both.
+- Old versions of the app stay on phones for months, so the API only adds. Do not remove or rename a path or a field that one of them still uses.
 - API types come from `packages/api-client`, which is generated. Never write them by hand.
 - Add an abstraction when a second real use appears, not before. The exception is outside services, which always sit behind an interface.
 

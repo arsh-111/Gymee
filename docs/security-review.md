@@ -139,3 +139,24 @@ Reviewed on 24 December 2026, before launch, as NFR-6 asks. The review covered t
 - **RFID.** Only `sha256("R1." + number)` is stored. A card number is short (8–20 hex digits), so the hash can be reversed by brute force. That is acceptable because the number only opens the gym door, which the physical card already does. It is never shown again after linking. A card in use by another member is refused. Cancelling a card frees it, and leaving the gym cancels it.
 - **Switches.** `FEATURE_TRAINER_FEES`, `FEATURE_DIET_PLANS` and `FEATURE_RFID` are checked on the server (409 `feature_off`), not only by hiding screens. The device list carries RFID hashes only while RFID is on.
 - **Privacy.** Diet answers and plans are in the personal data download and are erased with training data.
+
+## The Android app (28 December 2026)
+
+The app is the website's own screens, carried on the phone and shown under the website's address (`docs/decisions/0003-android-app-from-the-web-screens.md`). "Phone" below means checked by hand on an Android 16 emulator; the rest are tests.
+
+| Risk | How it is handled | Checked by |
+| --- | --- | --- |
+| A second way to sign in, weaker than the first | None was added. The app uses the same HTTP-only cookies as the website, so no script can read a session, and no other site may call the API. | Phone: of 527 requests for the API, none was for a screen, and no screen came from the network |
+| Someone else's page shown inside the app, where it could pose as ours | Only the app's own files are shown. Any other address, such as the payment page, opens in the phone's browser. | Phone: payment, AutoPay and links |
+| A session copied to another phone or a cloud backup | Backup and phone-to-phone transfer are switched off for everything the app keeps. | `AndroidManifest.xml`, `data_extraction_rules.xml` |
+| A stolen session kept alive by the new repeat rule for lost answers | A repeat is accepted only with the same random key as the first try, which never leaves the phone except in that request. An old token without it still ends every session. | `test_renewing_again_after_a_lost_answer_is_not_a_stolen_token`, `test_an_old_token_without_the_phones_own_key_ends_every_session` |
+| Another app reading receipts, downloads or photos | They sit in the app's own storage. One file at a time is lent to the app the person chooses. All are deleted at the next start and on signing in or out. | Phone: receipt, spreadsheet, camera |
+| Another app sending ours a harmful link or notification | The `jymee:` link only brings the app to the front; nothing in it is read. A notification can open only one of our own screens. | Phone: links and notifications with other addresses are ignored |
+| Private details on a locked phone | A notification has its own short wording, with no code or link. | `test_every_pop_up_can_be_written_from_its_message_and_shows_no_link_or_code` |
+| Notifications reaching the wrong person or gym | The phone's address sits on the signed-in session: signing out ends it, and one phone notifies one person. A gym can look up only its own members' phones, by a database function. | `test_nothing_pops_up_on_a_phone_the_person_no_longer_uses`, `test_a_gym_cannot_reach_the_phones_of_another_gyms_member` |
+| Google learning who uses the app | Google hears of a phone only after its owner turns notifications on there. The privacy notice says so. | Phone: nothing is sent before that |
+| Someone picking up the unlocked phone | The optional lock covers the screens before they are drawn, and blocks touch, keyboard and screen reader until the phone's own check is passed. The server does not know about it, so it is privacy on the phone and not a second sign-in step. | Phone |
+| Unencrypted traffic | Only the test build may use plain `http`. The build for the store refuses it. | `src/debug/AndroidManifest.xml` |
+| A tampered build tool | Gradle's starter matches Gradle's published checksum, and the download is refused unless it does too. The app's own libraries are pinned to exact versions. | `gradle-wrapper.properties`, `variables.gradle`, `package-lock.json` |
+
+Accepted: the app does not detect rooted phones or check that it is an unmodified copy. Neither protects anyone but the phone's own user, because the server decides everything. The libraries that Android's own libraries bring in are not locked by checksum.

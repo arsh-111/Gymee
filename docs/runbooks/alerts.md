@@ -13,6 +13,7 @@ Alerts and error reports never hold mobile numbers, codes, tokens, coordinates o
 | `N gateway payments for gym … are not in our records` | The daily comparison (`billing.compare_with_gateway`) found money at Razorpay that this system did not record. | Follow the last row of `failed-payments.md`. |
 | `gateway payment … is for a link not in our records` | A paid link that the app has no record of, which should not happen. | Find the payment in the Razorpay dashboard, then record it at the desk with the `pay_...` id as the reference. |
 | `payment messages are failing for gym …` | WhatsApp refused a payment message at sending. With SMS fallback on, the member gets an SMS within a minute. | Check the WhatsApp token and templates. If SMS also fails, check `SMS_TEMPLATE_IDS` and the DLT registration. |
+| `phone notifications are failing` | Google refused a phone notification, or `FIREBASE_SERVICE_ACCOUNT` is wrong. WhatsApp messages are not affected. | Read the reason in the alert. Check that the key is valid and comes from the same Firebase project as the app's `google-services.json` (`android-app.md`). |
 | `unhandled error` | An API request failed with a bug. | Read the stack trace in the error tracker, write a failing test, fix it. |
 
 ## Where the checks run
