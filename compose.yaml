@@ -37,6 +37,8 @@ services:
       FEATURE_RFID: ${FEATURE_RFID:-true}
       # AUTH-7: the pretend Google at /dev/google; set the real client in .env to try Google.
       GOOGLE_SIGN_IN_PROVIDER: ${GOOGLE_SIGN_IN_PROVIDER:-fake}
+      # MSG-8: notifications for the phone app, shown at /dev/inbox beside the messages.
+      PUSH_PROVIDER: ${PUSH_PROVIDER:-fake}
     volumes: [api-data:/data]
     ports: ["8000:8000"]
     depends_on: { db: { condition: service_healthy } }
@@ -61,6 +63,7 @@ services:
     environment:
       APP_ENV: test
       GOOGLE_SIGN_IN_PROVIDER: fake
+      PUSH_PROVIDER: fake
       DATABASE_URL: postgresql+psycopg://gymee_app:${GYMEE_APP_PASSWORD:-gymee_app}@db:5432/gymee_test
       DATABASE_MIGRATION_URL: postgresql+psycopg://gymee_owner:${GYMEE_OWNER_PASSWORD:-gymee_owner}@db:5432/gymee_test
       MYPY_CACHE_DIR: /tmp/mypy

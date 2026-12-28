@@ -24,9 +24,9 @@ from app.modules.audit import service as audit
 from app.modules.gyms import service as gyms
 from app.modules.members import service as members
 from app.modules.members.events import MemberLeft, on_member_left
+from app.modules.messages import service as messages
 from app.modules.trainers import assignments, diet, fees, profiles, rules
 from app.modules.trainers.models import Engagement, Trainer
-from app.modules.trainers.notices import notify_member
 from app.modules.training import service as training
 
 OPEN = ("proposed", "active")
@@ -129,7 +129,7 @@ def propose(session: Session, *, gym_id: UUID, user_id: UUID, member_id: UUID) -
         proposed_at=clock.now(),
     )
     session.add(engagement)
-    notify_member(
+    messages.notify_member(
         session,
         gym_id=gym_id,
         member_id=member.id,
@@ -385,7 +385,7 @@ def _ask_for_successor(session: Session, old: Engagement, successor: Trainer) ->
     )
     session.add(engagement)
     member = members.get_member(session, old.gym_id, old.member_id)
-    notify_member(
+    messages.notify_member(
         session,
         gym_id=old.gym_id,
         member_id=member.id,

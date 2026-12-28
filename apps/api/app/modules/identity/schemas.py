@@ -79,6 +79,11 @@ class ConsentIn(BaseModel):
     is_given: bool
 
 
+class PushToken(BaseModel):
+    # Google gives no fixed length; today's are under 200 characters.
+    token: str | None = Field(min_length=1, max_length=1000)
+
+
 class GoogleStatus(BaseModel):
     """AUTH-7: whether "Continue with Google" is offered, and the Google account waiting
     for the person to confirm their number, if any."""

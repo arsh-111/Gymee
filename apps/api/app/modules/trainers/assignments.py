@@ -21,9 +21,9 @@ from app.core.settings import get_settings
 from app.modules.gyms import service as gyms
 from app.modules.identity import service as identity
 from app.modules.members import service as members
+from app.modules.messages import service as messages
 from app.modules.trainers import profiles, rules
 from app.modules.trainers.models import Assignment, AssignmentTemplate, Engagement, Trainer
-from app.modules.trainers.notices import notify_member
 from app.modules.training import service as training
 
 
@@ -114,7 +114,7 @@ def _tell_trainee(session: Session, engagement: Engagement, trainer: Trainer, co
     """TRN-12: the trainee is told at most once a day per trainer, however many items or
     batches; the app shows them all."""
     member = members.get_member(session, engagement.gym_id, engagement.member_id)
-    notify_member(
+    messages.notify_member(
         session,
         gym_id=engagement.gym_id,
         member_id=member.id,

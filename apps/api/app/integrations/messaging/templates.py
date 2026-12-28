@@ -38,6 +38,24 @@ PAYMENT_TEMPLATES = frozenset(
     }
 )
 
+# MSG-8 (proposed): what also pops up on a member's phone for a message, and the screen a tap
+# opens. Shorter than the message, and without its link or any code: a locked phone shows it.
+# Codes and invitations are not here, so they never pop up.
+POP_UPS: dict[str, tuple[str, str]] = {
+    "receipt": ("We received {amount}. Receipt {number}.", "/fees"),
+    "reminder_before": ("Your membership ends on {due_date}. Renewal is {amount}.", "/fees"),
+    "reminder_due": ("Your membership ends today. Renewal is {amount}.", "/fees"),
+    "reminder_overdue": ("Your membership ended on {due_date}. Renewal is {amount}.", "/fees"),
+    "payment_link": ("{amount} is due. Tap to pay.", "/fees"),
+    "autopay_failed": ("Your AutoPay did not go through. {amount} is due.", "/fees"),
+    "join_approved": ("Your request is approved. Your plan: {plan}.", "/home"),
+    "trainer_request": ("{trainer_name} would like to be your trainer. Tap to answer.", "/home"),
+    "assignment_added": ("{trainer_name} added {count} items to your plan.", "/plan"),
+    "diet_plan_added": ("{trainer_name} shared a diet plan with you.", "/plan"),
+    "trainer_fee_receipt": ("{trainer_name} received {amount} for training. Receipt {number}.", "/fees"),
+    "trainer_fee_reminder": ("Your training fee of {amount} with {trainer_name} is due on {due_date}.", "/fees"),
+}
+
 
 def render(template: str, params: dict[str, str]) -> str:
     return TEMPLATES[template].format_map(params)

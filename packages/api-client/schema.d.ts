@@ -1421,6 +1421,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/push-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Push Token
+         * @description MSG-8: the phone app says where its notifications go, or null to turn them off.
+         */
+        put: operations["set_push_token_api_v1_me_push_token_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/qr-key": {
         parameters: {
             query?: never;
@@ -5424,6 +5444,11 @@ export interface components {
              */
             member_id: string;
         };
+        /** PushToken */
+        PushToken: {
+            /** Token */
+            token: string | null;
+        };
         /** QrKeyIn */
         QrKeyIn: {
             /** Public Key */
@@ -8846,6 +8871,37 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PromotionsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_push_token_api_v1_me_push_token_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushToken"];
             };
         };
         responses: {

@@ -166,6 +166,12 @@ def google_callback(
     return redirect
 
 
+@router.put("/me/push-token", status_code=204)
+def set_push_token(body: schemas.PushToken, user: CurrentUser) -> None:
+    """MSG-8: the phone app says where its notifications go, or null to turn them off."""
+    identity.set_push_token(user.session, user.session_id, body.token)
+
+
 @router.delete("/me/google", status_code=204)
 def unlink_google(user: CurrentUser) -> None:
     """AUTH-7: stop signing in with Google; the number and code still work."""

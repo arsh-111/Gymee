@@ -7970,6 +7970,28 @@
         "title": "ProposeIn",
         "type": "object"
       },
+      "PushToken": {
+        "properties": {
+          "token": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "PushToken",
+        "type": "object"
+      },
       "QrKeyIn": {
         "properties": {
           "public_key": {
@@ -14387,6 +14409,41 @@
         "summary": "Set Promotions",
         "tags": [
           "reminders"
+        ]
+      }
+    },
+    "/api/v1/me/push-token": {
+      "put": {
+        "description": "MSG-8: the phone app says where its notifications go, or null to turn them off.",
+        "operationId": "set_push_token_api_v1_me_push_token_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushToken"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Push Token",
+        "tags": [
+          "sign-in"
         ]
       }
     },

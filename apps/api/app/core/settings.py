@@ -115,6 +115,12 @@ class Settings(BaseSettings):
     SMS_API_KEY: str = ""
     SMS_SENDER_ID: str = ""
 
+    # MSG-8 (proposed): notifications on the phone app, beside the WhatsApp messages. fake
+    # writes them to DEV_INBOX_PATH; firebase needs the JSON key of a service account in the
+    # Firebase project the app was built with.
+    PUSH_PROVIDER: Literal["off", "fake", "firebase"] = "off"
+    FIREBASE_SERVICE_ACCOUNT: str = ""
+
     # AUTH-7: "Continue with Google". off hides it; fake is a development consent page at
     # /dev/google; google uses Google's OAuth client (Google Cloud console). Google must
     # list APP_BASE_URL + /api/v1/auth/google/callback as an authorised redirect address.
@@ -189,12 +195,14 @@ class Settings(BaseSettings):
             fakes.remove("SMS_PROVIDER")
         if not (self.FEATURE_ONLINE_PAYMENTS or self.FEATURE_AUTOPAY) and "PAYMENTS_PROVIDER" in fakes:
             fakes.remove("PAYMENTS_PROVIDER")
-        if self.GOOGLE_SIGN_IN_PROVIDER == "fake":
-            fakes.append("GOOGLE_SIGN_IN_PROVIDER")
+        # Both may also be off.
+        fakes += [name for name in ("GOOGLE_SIGN_IN_PROVIDER", "PUSH_PROVIDER") if getattr(self, name) == "fake"]
         if fakes:
             raise ValueError(f"Production cannot use fake providers: {', '.join(fakes)}")
         if self.GOOGLE_SIGN_IN_PROVIDER == "google" and not (self.GOOGLE_CLIENT_ID and self.GOOGLE_CLIENT_SECRET):
             raise ValueError("Google sign-in needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET")
+        if self.PUSH_PROVIDER == "firebase" and not self.FIREBASE_SERVICE_ACCOUNT:
+            raise ValueError("Phone notifications need FIREBASE_SERVICE_ACCOUNT")
         if self.PAYMENTS_PROVIDER == "razorpay" and (self.FEATURE_ONLINE_PAYMENTS or self.FEATURE_AUTOPAY):
             needed = ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "PAYMENTS_GYM_ID")
             missing = [name for name in needed if not getattr(self, name)]

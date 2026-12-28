@@ -24,11 +24,14 @@ from app.modules.members.events import MemberLeft, publish_member_left
 from app.modules.members.models import Member
 from app.modules.members.service import (
     create_period,
+    current_period,
     find_member_by_mobile,
     find_member_for_user,
     period_views,
     refresh_status,
 )
+from app.modules.messages import service as messages
+from app.modules.plans import service as plans
 
 
 @dataclass(frozen=True)
@@ -125,6 +128,17 @@ def approve_join_request(
     _admit(session, gym_id=gym_id, member=member, user_id=request.user_id, actor_id=actor_id, action="member.approved")
     gyms.record_decision(session, request, status="approved", actor_id=actor_id, member_id=member.id)
     refresh_status(session, gym_id, member.id)
+    period = current_period(session, member.id)
+    messages.notify_member(
+        session,
+        gym_id=gym_id,
+        member_id=member.id,
+        mobile=member.mobile,
+        name=member.name,
+        template="join_approved",
+        params={"plan": plans.get_plan(session, gym_id, period.plan_id if period else plan_id).name},
+        dedupe_key=f"approved:{request.id}",
+    )
     return member.id
 
 

@@ -57,6 +57,7 @@ ACCESS: dict[tuple[str, str], Access] = {
     ("POST", "/api/v1/auth/logout-all"): SIGNED_IN,
     ("GET", "/api/v1/me"): SIGNED_IN,
     ("DELETE", "/api/v1/me/google"): SIGNED_IN,
+    ("PUT", "/api/v1/me/push-token"): SIGNED_IN,
     ("GET", "/api/v1/invitations/{token}"): PUBLIC,
     ("POST", "/api/v1/invitations/{token}/send-code"): PUBLIC,
     ("POST", "/api/v1/invitations/{token}/accept"): PUBLIC,

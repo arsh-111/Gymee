@@ -20,10 +20,10 @@ from app.core.ids import new_id
 from app.core.money import format_rupees
 from app.modules.audit import service as audit
 from app.modules.members import service as members
+from app.modules.messages import service as messages
 from app.modules.trainers import profiles, rules
 from app.modules.trainers.assignments import active_engagement
 from app.modules.trainers.models import Engagement, Trainer, TrainerPayment, TrainerPaymentVoid
-from app.modules.trainers.notices import notify_member
 
 
 def require_fees(gym_id: UUID) -> None:
@@ -241,7 +241,7 @@ def record_payment(
     session.add(row)
     session.flush()
     member = members.get_member(session, gym_id, engagement.member_id)
-    notify_member(
+    messages.notify_member(
         session,
         gym_id=gym_id,
         member_id=member.id,

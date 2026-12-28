@@ -6,7 +6,7 @@ ADULT_AGE = 18
 CODE_LIFETIME_SECONDS = 300  # AUTH-4: one-time codes expire in 5 minutes.
 MAX_CODE_ATTEMPTS = 5  # AUTH-4: and lock after 5 wrong attempts.
 MIN_PASSWORD_LENGTH = 8
-NOTICE_VERSION = "2026-12-draft-2"  # Bump when the privacy notice text changes.
+NOTICE_VERSION = "2026-12-draft-3"  # Bump when the privacy notice text changes.
 
 CONSENT_PURPOSES = ("privacy_notice", "health_data", "promotional_messages", "location")
 

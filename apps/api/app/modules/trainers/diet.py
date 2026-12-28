@@ -16,10 +16,10 @@ from app.core.ids import new_id
 from app.core.settings import get_settings
 from app.modules.identity import service as identity
 from app.modules.members import service as members
+from app.modules.messages import service as messages
 from app.modules.trainers import profiles
 from app.modules.trainers.assignments import active_engagement
 from app.modules.trainers.models import DietPlan, DietPreference, Engagement
-from app.modules.trainers.notices import notify_member
 
 
 def is_on() -> bool:
@@ -111,7 +111,7 @@ def save_plan(
     session.flush()
     member = members.get_member(session, gym_id, engagement.member_id)
     today = clock.today_in(members.gym_facts(session, gym_id).timezone)
-    notify_member(
+    messages.notify_member(
         session,
         gym_id=gym_id,
         member_id=member.id,

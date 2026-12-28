@@ -424,6 +424,21 @@ def refresh_session(session: Session, refresh_token: str, attempt_key: str | Non
     )
 
 
+def set_push_token(session: Session, session_id: UUID | None, token: str | None) -> None:
+    """MSG-8: where notifications reach the phone this session is signed in on; None turns
+    them off. One phone notifies one person: whoever signed in on it last. Without a
+    session, the phone is forgotten: it no longer has the app."""
+    session.execute(text("SELECT set_push_token(:session_id, :token)"), {"session_id": session_id, "token": token})
+
+
+def phones_to_notify(session: Session, member_id: UUID) -> list[str]:
+    """MSG-8: the phones where this member of the acting gym is signed in with notifications on."""
+    found = session.scalars(
+        text("SELECT push_tokens_for_member(:member_id, :at)"), {"member_id": member_id, "at": clock.now()}
+    )
+    return list(found)
+
+
 def end_session(session: Session, user_id: UUID, session_id: UUID) -> None:
     session.execute(
         update(UserSession)
