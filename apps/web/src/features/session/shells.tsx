@@ -82,12 +82,10 @@ function GymSwitcher() {
 function AppShell({
   nav,
   action,
-  isNarrow = false,
   children,
 }: {
   nav: NavItem[];
   action?: React.ReactNode;
-  isNarrow?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -144,7 +142,7 @@ function AppShell({
         <nav className={styles.sideNav} aria-label={t("shell.main_menu")}>
           {links(visible)}
         </nav>
-        <main id="main" className={isNarrow ? styles.mainNarrow : styles.main}>
+        <main id="main" className={styles.main}>
           {children}
         </main>
       </div>
@@ -231,7 +229,6 @@ export function MemberShell({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
       nav={nav}
-      isNarrow
       action={
         // Members have Fees in the menu, so Account moves up here.
         isMember ? (

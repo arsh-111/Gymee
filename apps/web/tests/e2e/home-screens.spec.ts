@@ -59,6 +59,10 @@ test("A member sees their plan, fees with receipts and progress", async ({ page,
   // APP-2 on home: plan and days left.
   await expect(member.getByRole("link", { name: "See fees and receipts" })).toBeVisible();
   await expect(member.getByText(/Days left: \d+|starts on your first visit/)).toBeVisible();
+  // B1: the week comes before the QR code.
+  await expect(
+    member.locator("main h2").filter({ hasText: /^(This week|My QR code)$/ }),
+  ).toHaveText(["This week", "My QR code"]);
   await shot(member, "member-home");
 
   await member.getByRole("link", { name: "See fees and receipts" }).click();

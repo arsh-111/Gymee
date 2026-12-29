@@ -28,11 +28,15 @@ export function WeekCard({
   return (
     <Card className="stack">
       <h2 className={styles.title}>{t("visits.this_week")}</h2>
-      <WeekStrip today={today} visited={visited} />
-      {children}
-      <div className={styles.rate}>
-        <ProductivityDial percent={percent} />
-        <Figures figures={figures} />
+      <div className={styles.weekParts}>
+        <div className="stack">
+          <WeekStrip today={today} visited={visited} />
+          {children}
+        </div>
+        <div className={styles.rate}>
+          <ProductivityDial percent={percent} />
+          <Figures figures={figures} />
+        </div>
       </div>
     </Card>
   );

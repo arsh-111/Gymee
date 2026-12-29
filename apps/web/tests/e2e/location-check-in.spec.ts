@@ -42,7 +42,16 @@ test("A member opens the app at the gym and is checked in, then undoes it", asyn
   await expect(member.getByRole("heading", { name: "Check in by opening the app" })).toBeVisible();
   await expect(member.getByText(/never save it/)).toBeVisible();
   await shot(member, "location-ask");
+  // B1: opened again during a visit, the QR code stays one tap away. The answer is set here,
+  // so this part does not depend on the gym's opening hours.
+  await member.route("**/api/v1/visits/location", (route) =>
+    route.fulfill({ json: { result: "already_checked_in", visit: null } }),
+  );
   await member.getByRole("button", { name: "Allow location" }).click();
+  await expect(member.getByText("You're checked in.")).toBeVisible();
+  await expect(member.getByRole("button", { name: "Show my QR code" })).toBeVisible();
+  await member.unroute("**/api/v1/visits/location");
+  await member.reload();
 
   if (!isGymOpenNow()) {
     await expect(
