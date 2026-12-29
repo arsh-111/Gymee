@@ -234,6 +234,8 @@ textarea.input {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-control);
   font-weight: 600;
+  /* Brought into view clear of the header and the phone's menu. */
+  scroll-margin-block: 96px;
 }
 .bannerWarn {
   background: var(--warn-bg);
@@ -347,6 +349,62 @@ textarea.input {
   .dialog::before {
     display: none;
   }
+}
+
+/* The cookie question, along the bottom of the page until it is answered. */
+.cookies {
+  position: fixed;
+  inset: auto 0 var(--below, 0px);
+  z-index: 15;
+  max-height: 70dvh;
+  overflow-y: auto;
+  padding: var(--space-4) max(var(--space-4), calc((100vw - var(--page-max)) / 2 + var(--space-4)));
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+.cookies h2 {
+  margin-bottom: var(--space-1);
+}
+.cookieQuestion {
+  display: grid;
+  gap: var(--space-3);
+}
+.cookieQuestion p {
+  max-width: 74ch;
+  margin: 0;
+  font-size: var(--text-small);
+}
+.cookieAnswers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.cookieAnswers button {
+  padding: 0 var(--space-3);
+}
+@media (min-width: 768px) {
+  .cookies .cookieQuestion {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-6);
+    align-items: center;
+  }
+}
+
+/* The links every screen ends with. */
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-small);
+}
+.legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min);
 }
 
 /* One week at a glance: a filled, ticked circle for each day with a visit. */

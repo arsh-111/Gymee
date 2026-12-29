@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { Card } from "@/components/ui/card";
+import { LegalLinks } from "@/components/ui/cookie-choice";
 import { Logo } from "@/components/ui/logo";
 import styles from "./auth.module.css";
 
@@ -18,6 +19,7 @@ export function AuthFrame({ title, children }: { title: string; children: React.
           <h1>{title}</h1>
           {children}
         </Card>
+        <LegalLinks />
       </div>
     </main>
   );

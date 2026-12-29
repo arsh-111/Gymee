@@ -211,6 +211,32 @@ html:has(dialog[open]) {
   overflow: hidden;
 }
 
+/* While the cookie question is open along the bottom, the page ends above it and nothing
+   the keyboard reaches hides behind it. It sits above the phone's menu, never over it. */
+body:has([data-cookie-question]) {
+  padding-bottom: 300px;
+}
+
+html:has([data-cookie-question]) {
+  scroll-padding-bottom: 380px;
+}
+
+@media (max-width: 959px) {
+  body:has([data-bottom-menu]) {
+    --below: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 768px) {
+  body:has([data-cookie-question]) {
+    padding-bottom: 180px;
+  }
+
+  html:has([data-cookie-question]) {
+    scroll-padding-bottom: 180px;
+  }
+}
+
 /* Wide tables scroll inside their card instead of widening the page on phones. A table with
    no link or button in it also needs tabIndex={0} and a name, or the keyboard cannot scroll it. */
 .table-wrap {
@@ -231,6 +257,10 @@ html:has(dialog[open]) {
   body .print-area,
   body .print-area * {
     visibility: visible;
+  }
+
+  [data-cookie-question] {
+    display: none;
   }
 
   .print-area {

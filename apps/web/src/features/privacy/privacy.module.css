@@ -200,6 +200,10 @@
   padding: var(--space-2) var(--space-1);
 }
 
+.appEnd {
+  padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
 /* On paper: the text alone, across the sheet. */
 @media print {
   .layout,

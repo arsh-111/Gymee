@@ -5,6 +5,7 @@ import {
   type APIRequestContext,
   type Browser,
   type BrowserContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -288,6 +289,21 @@ export async function answerFiveQuestions(person: Page): Promise<void> {
   await shot(person, "five-questions");
   await person.getByRole("button", { name: "Save my answers" }).click();
   await person.waitForURL("**/home");
+}
+
+/** Two answers to one question look the same: neither is pushed (India's dark-pattern
+ * guidelines, California's CCPA rules). */
+export async function expectEqualWeight(yes: Locator, no: Locator): Promise<void> {
+  const look = (button: Locator) =>
+    button.evaluate((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      const { color, backgroundColor, borderColor, fontSize, fontWeight } =
+        getComputedStyle(element);
+      const size = [Math.round(width), Math.round(height)];
+      return { size, color, backgroundColor, borderColor, fontSize, fontWeight };
+    });
+  await expect(yes).toBeVisible();
+  expect(await look(no)).toEqual(await look(yes));
 }
 
 /** Opens a staff screen from the menu. Phones keep the less used ones behind "More". */

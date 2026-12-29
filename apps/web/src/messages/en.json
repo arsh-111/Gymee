@@ -193,7 +193,18 @@
     "skip_to_content": "Skip to content",
     "call_list": "Call list",
     "analytics": "Analytics",
-    "more": "More"
+    "more": "More",
+    "privacy_notice": "Privacy notice"
+  },
+  "cookies": {
+    "title": "Cookies on this device",
+    "body": "A few cookies are always needed: they sign you in and keep your account safe. If you accept, jymee also saves copies of your training pages on this device, so they open without internet. We use no cookies for ads or tracking.",
+    "more": "Read about each one",
+    "accept": "Accept cookies",
+    "reject": "Reject cookies",
+    "settings": "Cookie settings",
+    "now_accepted": "You accepted cookies on this device.",
+    "now_rejected": "You rejected cookies on this device. Only the needed ones are used."
   },
   "phone": {
     "title": "This phone",

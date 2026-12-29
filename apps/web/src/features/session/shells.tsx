@@ -32,6 +32,7 @@ import { Logo } from "@/components/ui/logo";
 import { clearPersonalCopies, useOfflineCopies } from "@/lib/offline";
 import { isPhoneApp } from "@/lib/phone-app";
 import { ButtonLink } from "@/components/ui/button";
+import { LegalLinks } from "@/components/ui/cookie-choice";
 import { Dialog } from "@/components/ui/dialog";
 import { TabBar, TabButton } from "@/components/ui/tab-bar";
 import { ThisPhone } from "./this-phone";
@@ -144,9 +145,10 @@ function AppShell({
         </nav>
         <main id="main" className={styles.main}>
           {children}
+          <LegalLinks />
         </main>
       </div>
-      <nav className={styles.bottomNav} aria-label={t("shell.main_menu")}>
+      <nav className={styles.bottomNav} aria-label={t("shell.main_menu")} data-bottom-menu>
         <TabBar items={inReach}>
           {hasMore && (
             <TabButton

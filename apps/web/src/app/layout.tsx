@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import { APP_NAME } from "@/lib/brand";
 import { isPhoneApp } from "@/lib/phone-app";
+import { CookieQuestion } from "@/components/ui/cookie-choice";
 import { PhoneApp } from "@/features/session/phone-app";
 import "./globals.css";
 
@@ -33,6 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </head>
       )}
       <body>
+        {/* First, so a keyboard or screen reader reaches the question before the page. */}
+        <CookieQuestion />
         {children}
         {isPhoneApp && <PhoneApp />}
       </body>

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { CookieSettings } from "@/components/ui/cookie-choice";
 import styles from "./privacy.module.css";
 
 /** The notice in the phone app. Sign-up and the account page both open it, signed in or not,
@@ -19,6 +20,9 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         </Button>
       </div>
       {children}
+      <div className={styles.appEnd}>
+        <CookieSettings />
+      </div>
     </main>
   );
 }
