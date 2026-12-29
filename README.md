@@ -104,8 +104,9 @@ apps/web/            Next.js app: src/app holds routes only, src/features/<area>
 apps/android/        The Android app: shows the web app's screens from files on the phone
 packages/api-client/ TypeScript types generated from the API (never edit by hand)
 infra/               Dockerfiles, PostgreSQL scripts, load test
-docs/                runbooks (deploy, Android app, alerts, restore, payments, lost device),
-                     decisions, security review, Release 1 acceptance list
+docs/                runbooks (deploy, Android app, alerts, restore, payments, lost device,
+                     data breach), decisions, security review, Release 1 acceptance list,
+                     and compliance.md: the Indian and US rules and what answers each
 ```
 
 Rules every change must keep are in `CLAUDE.md`: gyms never see each other's data

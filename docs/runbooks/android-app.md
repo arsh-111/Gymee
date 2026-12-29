@@ -68,6 +68,8 @@ Do this once the website has its final address: the app cannot move to another o
 | Privacy policy | `https://<web host>/privacy`, once a lawyer has checked it and the company's details are in it |
 | A web address for deleting an account ([required](https://support.google.com/googleplay/android-developer/answer/13327111)) | The same page, under "Your rights and choices". In the app: Account, Delete account |
 | What data is collected | The privacy notice lists it |
+| Who it is for (Target audience and content) | 13 and over (`MIN_ACCOUNT_AGE`). Not made for children |
+| [Health apps declaration](https://support.google.com/googleplay/android-developer/answer/14738291) | Activity and fitness. No medical features, and no data from Health Connect |
 | Why it needs location | Attendance: read once when a member opens the app at the gym, never saved, never in the background |
 | A sign-in for Google's reviewers | A member and an owner in a sample gym on the live site. Sign-in codes arrive on WhatsApp, so agree with Google's form how the reviewer gets one |
 

@@ -160,3 +160,16 @@ The app is the website's own screens, carried on the phone and shown under the w
 | A tampered build tool | Gradle's starter matches Gradle's published checksum, and the download is refused unless it does too. The app's own libraries are pinned to exact versions. | `gradle-wrapper.properties`, `variables.gradle`, `package-lock.json` |
 
 Accepted: the app does not detect rooted phones or check that it is an unmodified copy. Neither protects anyone but the phone's own user, because the server decides everything. The libraries that Android's own libraries bring in are not locked by checksum.
+
+## A parent's consent, and records that go (29 December 2026)
+
+| Risk | How it is handled | Checked by |
+| --- | --- | --- |
+| Someone makes up or changes a parent's link | The link carries what the child typed, encrypted and signed with `FIELD_ENCRYPTION_KEY`. A changed link is refused. It works for 72 hours; after a yes, it only takes that yes back. | `tests/integration/test_parents_consent.py` |
+| The link's contents end up in a log | They stand after the `#`, which browsers do not send. The page sends them in the body of a request, and bodies are not logged. | `parents.py`; A09 above |
+| A child agrees in place of the parent | The link goes to another number than the child's own, and only someone who enters an adult's birth date can agree. If that number has an account, the birth date of that account counts. | the same tests |
+| Using the link to send messages to strangers | Five links a day to one number and five from one number. The child's name in the message is cut to 40 characters, without digits, dots or slashes, so it cannot carry a link. | the same tests |
+| The worker deletes more than it should | It may see and delete only sign-ins that have ended (row policy `sessions_ended`), and it can write nothing there. | `test_security_records_go_after_a_year_and_not_before` |
+| The operator's commands reach someone's data | `export-person`, `erase-person` and `sign-out-person` run only on the server, with access to the API image. No web address does the same. | `app/admin.py` |
+
+Accepted: this shows that an adult with that phone agreed, not that they are the parent. A lawyer has to say whether that is enough for India's rule 10, or whether a service such as DigiLocker is needed (question 3 in `docs/compliance.md`).
