@@ -1012,23 +1012,305 @@
   },
   "privacy": {
     "title": "Privacy notice",
-    "draft": "Draft: a lawyer has not checked this notice yet.",
-    "collect_title": "What we keep",
-    "collect_body": "Your name, mobile number and, if you choose, your date of birth and email. If you sign in with Google, the id of that Google account and its email. Gyms you join keep your membership, payments and visits.",
-    "health_title": "Health answers",
-    "health_body": "Kept only with your separate consent, used only to shape your training plan, and never shown to gym staff. Withdrawing consent erases them.",
-    "location_title": "Location",
-    "location_body": "With your consent the app checks once whether you are at the gym. Coordinates are never saved or logged.",
-    "gyms_title": "Gyms",
-    "gyms_body": "A gym sees only its own members. Nothing about a gym shows to you until it approves you.",
-    "trainers_title": "Trainers",
-    "trainers_body": "You choose what a trainer can see and can change it at any time.",
-    "notifications_title": "Notifications",
-    "notifications_body": "If you turn them on in the phone app, Google delivers them to your phone. They hold the same news as the WhatsApp messages from your gym. You can turn them off at any time.",
-    "keep_title": "How long",
-    "keep_body": "Payment and visit records are kept as the law requires. Everything else goes when you delete it or your account.",
-    "rights_title": "Your choices",
-    "rights_body": "On the Account page you can download your data, delete your training data or delete your whole account, at any time."
+    "page_title": "Privacy notice and policy",
+    "page_description": "What personal data jymee collects, why, who can see it, how long it is kept, and your rights over it.",
+    "lead": "This is the privacy policy of jymee, for the website and the Android app. It explains what personal data we collect, why we use it, who can see it, how long we keep it, and your rights over it.",
+    "updated": "Last updated on 28 December 2026",
+    "draft": "Draft: a lawyer has not checked this notice yet, and some company details are still to be added.",
+    "contents": "On this page",
+    "open_account": "Open your account page",
+    "short": {
+      "title": "In short",
+      "points": {
+        "1": "We collect only the data that your gym membership and your training need.",
+        "2": "We do not sell your personal data, show advertisements or track you on other websites and apps.",
+        "3": "We keep health answers only with your separate consent. Gym owners and front desk staff never see them.",
+        "4": "If you turn on location check-in, your location is checked once when you open the app. It is never stored.",
+        "5": "You can download your data, withdraw a consent or delete your account yourself, at any time."
+      }
+    },
+    "who": {
+      "title": "Who we are",
+      "text": {
+        "1": "jymee is a service that gyms use to run memberships and that people use to train. In this notice, \"we\" and \"us\" mean the company that runs jymee, and \"you\" means anyone who uses the website or the app.",
+        "2": "We are responsible for the personal data in your jymee account and your training records. Your gym is responsible for its own records about you, such as your membership, payments and visits. We store those records for the gym and use them only to provide jymee.",
+        "3": "The company's registered name and address will be added here before jymee opens to the public."
+      }
+    },
+    "collect": {
+      "title": "The personal data we collect",
+      "text": {
+        "1": "Personal data is any information about you. You give us some of it, your gym or trainer adds some, and some is created when you use jymee. An account needs your name, mobile number and date of birth. The rest depends on what you and your gym use.",
+        "2": "A gym can add you as a member with your name and mobile number. We then ask you to read this notice and agree when you first sign in."
+      },
+      "rows": {
+        "1": {
+          "label": "Account",
+          "text": "Your name, mobile number and date of birth. Your email address, if you add it. Your password, if you set one. The ID and email address of your Google account, if you sign in with Google.",
+          "use": "We use it to create your account, sign you in, keep the account safe and know whether a parent or guardian must agree."
+        },
+        "2": {
+          "label": "Membership",
+          "text": "Your plan, its dates and price, any freezes, and when you joined or left. Your gym can also record your photo, address, gender, emergency contact and notes about calls with you.",
+          "use": "Your gym uses it to manage your membership and to reach someone in an emergency."
+        },
+        "3": {
+          "label": "Payments",
+          "text": "The amount, date, method and reference number of each payment, your receipts and any balance due. We never receive your full card number, CVV or UPI PIN.",
+          "use": "We use it to record fees, issue receipts and take online payments."
+        },
+        "4": {
+          "label": "Visits",
+          "text": "When you check in and out, how you did it, and any correction by staff.",
+          "use": "It shows you and your gym how often you train."
+        },
+        "5": {
+          "label": "Training",
+          "text": "Your goal, experience, training days and equipment, your schedule and workouts, and the measurements you enter.",
+          "use": "We use it to build your plan and show your progress."
+        },
+        "6": {
+          "label": "Health",
+          "text": "Injuries and medical conditions, only if you choose to tell us.",
+          "use": "We use it to leave out exercises that could harm you and to say when to see a doctor first."
+        },
+        "7": {
+          "label": "Food",
+          "text": "Your food preference, allergies and the foods you avoid, only if you fill them in.",
+          "use": "Your trainer uses it to write a diet plan that suits you."
+        },
+        "8": {
+          "label": "Trainer profile",
+          "text": "If you work as a trainer: your photo, speciality, experience, languages, certificates, working hours, gender, emergency contact, pay arrangement and UPI ID.",
+          "use": "Your gym uses it to show members who trains there and to settle training fees."
+        },
+        "9": {
+          "label": "Messages",
+          "text": "The messages we send you, the number they go to and whether they arrive.",
+          "use": "We use it to send sign-in codes, receipts and reminders and, if you agree, offers from your gym."
+        },
+        "10": {
+          "label": "Devices and security",
+          "text": "When you signed in and last used jymee, the address that brings notifications to your phone, and a scrambled form of your network (IP) address. For gym owners and front desk staff, also the devices they trust.",
+          "use": "We use it to keep you signed in, deliver notifications and stop misuse, such as someone guessing a code."
+        },
+        "11": {
+          "label": "Consents",
+          "text": "What you agreed to or withdrew, when, and which version of this notice applied. For someone under 18, also the name of the parent or guardian who agreed.",
+          "use": "We use it to respect your choices and to show that we did."
+        }
+      },
+      "after": {
+        "1": "We do not ask for an Aadhaar number. We do not read the contacts, messages or other apps on your phone."
+      }
+    },
+    "health": {
+      "title": "Health information",
+      "text": {
+        "1": "Health information is sensitive, so we ask for a separate consent before we keep it. You can choose \"Prefer not to say\" and still use jymee.",
+        "2": "The owner and front desk of your gym never see your health answers. A trainer sees them only after you accept that trainer and choose to share them.",
+        "3": "When you withdraw the consent, we erase the answers at once."
+      }
+    },
+    "location": {
+      "title": "Location",
+      "text": {
+        "1": "Location check-in is optional and has its own consent. While it is on, jymee reads your location once when you open the app, compares it with your gym's location and records a visit if you are there.",
+        "2": "We use the coordinates for that one check. We never store or log them, and we never read your location in the background.",
+        "3": "Location check-in stays off for anyone under 18. You can turn it off at any time on your account page or in your phone's settings."
+      }
+    },
+    "reasons": {
+      "title": "Your consent",
+      "text": {
+        "1": "We use your personal data because you agreed when you created your account, or because the law requires it, for example to keep payment records for tax.",
+        "2": "Health answers, location check-in and offers each need a separate consent. You can say no to any of them and still use the rest of jymee.",
+        "3": "We will not use your data for a new purpose without asking you first."
+      }
+    },
+    "sharing": {
+      "title": "Who can see your data",
+      "rows": {
+        "1": {
+          "label": "Your gym",
+          "text": "The owner and front desk see your membership, payments, visits and the other details your gym records. They do not see your workouts, measurements, health answers or diet."
+        },
+        "2": {
+          "label": "Other gyms",
+          "text": "A gym never sees another gym's records. When you ask to join a gym, it receives your name and mobile number, and your date of birth only if you choose to share it."
+        },
+        "3": {
+          "label": "Trainers",
+          "text": "Trainers at your gym can find you by name to send you a request. A trainer you accept sees your visits and training fees. You choose whether they also see your training, measurements, health answers and diet. You can change this, or stop, at any time."
+        },
+        "4": {
+          "label": "The entrance",
+          "text": "When you scan your code, the screen at the door shows your name, your photo and the state of your membership. The device keeps this list of members so that it works without internet."
+        },
+        "5": {
+          "label": "Our team",
+          "text": "The screens our team uses to manage gyms do not show their members. Technical staff open stored data only when that is needed to keep jymee running or to answer your request."
+        },
+        "6": {
+          "label": "Authorities",
+          "text": "We give personal data to a court, the police or a government body only when the law requires it."
+        }
+      }
+    },
+    "providers": {
+      "title": "Companies that help us",
+      "text": {
+        "1": "These companies process personal data for us. Each receives only what its job needs."
+      },
+      "rows": {
+        "1": {
+          "label": "Meta (WhatsApp)",
+          "text": "Delivers sign-in codes, receipts, reminders and other messages. It receives your mobile number and the words of the message, such as your name, gym, amounts and dates."
+        },
+        "2": {
+          "label": "MSG91",
+          "text": "Sends a message by SMS when WhatsApp could not deliver it. It receives your mobile number and the words of the message."
+        },
+        "3": {
+          "label": "Razorpay",
+          "text": "Takes online payments and AutoPay, if your gym offers them. It receives your name, mobile number, email address, the amount and what it is for. You give your card or UPI details to Razorpay, not to us."
+        },
+        "4": {
+          "label": "Google",
+          "text": "Signs you in, if you choose Google, and delivers notifications to your phone, if you turn them on. For notifications it receives their words and an address for your phone."
+        },
+        "5": {
+          "label": "Hosting company",
+          "text": "Stores our database, files and backups. Its name will be added here before jymee opens to the public."
+        }
+      },
+      "after": {
+        "1": "Some of these companies may process data outside India. We send it only where Indian law allows."
+      }
+    },
+    "retention": {
+      "title": "How long we keep it",
+      "rows": {
+        "1": {
+          "label": "Account and training",
+          "text": "Until you delete them. They stay with you when you leave a gym."
+        },
+        "2": {
+          "label": "Health answers",
+          "text": "Until you withdraw your consent or delete your training data."
+        },
+        "3": {
+          "label": "Membership, payments and visits",
+          "text": "Your gym keeps these, with your receipts, after you leave, for as long as tax and accounting law requires."
+        },
+        "4": {
+          "label": "Messages, call notes and changes",
+          "text": "Your gym keeps these after you leave or delete your account, so that a question or dispute can be checked later. The list of changes to your record holds the old and new details."
+        },
+        "5": {
+          "label": "Consents",
+          "text": "The record of what you agreed to stays after you delete your account, as proof. For someone under 18 it includes the name of the parent or guardian."
+        },
+        "6": {
+          "label": "Sign-ins",
+          "text": "A code stops working after 5 minutes. A sign-in ends after 30 days, and then you sign in again."
+        },
+        "7": {
+          "label": "Backups",
+          "text": "Deleted data can remain in backup copies until those copies are replaced. We use them only to repair the service."
+        }
+      },
+      "after": {
+        "1": "When you delete your account, we erase your account details, training data, health answers and diet. In your gym's member record we erase your photo, date of birth, email address, postal address, gender and emergency contact. Your name and mobile number stay with the records your gym keeps. If you worked as a trainer, your trainer profile also stays with the gym."
+      }
+    },
+    "rights": {
+      "title": "Your rights and choices",
+      "text": {
+        "1": "You have these rights over your personal data, free of charge."
+      },
+      "rows": {
+        "1": {
+          "label": "See and download",
+          "text": "Download your account, training and membership data from your account page. The app shows your visits and payments. Write to us for a copy of anything else, or to ask who has received your data."
+        },
+        "2": {
+          "label": "Correct",
+          "text": "Change your training answers yourself. To correct your name, mobile number or other details, ask your gym's front desk or write to us."
+        },
+        "3": {
+          "label": "Withdraw a consent",
+          "text": "Turn off health answers and location check-in on your account page, and offers from your gym on your home page. What was done before you turned them off stays valid."
+        },
+        "4": {
+          "label": "Delete",
+          "text": "Delete your training data or your whole account on your account page, in the app or on the website. If you own a gym or work at one, that role has to end first."
+        },
+        "5": {
+          "label": "Name someone",
+          "text": "You can name a person who may use these rights if you die or can no longer use them yourself. Write to us to do this."
+        }
+      }
+    },
+    "children": {
+      "title": "People under 18",
+      "text": {
+        "1": "Anyone under 18 needs the consent of a parent or guardian to use jymee. We record the name of the adult who agreed, and when.",
+        "2": "A parent or guardian can write to us to see, correct or delete the data of a child in their care."
+      }
+    },
+    "security": {
+      "title": "How we protect your data",
+      "text": {
+        "1": "Data is encrypted while it travels between your device and our servers. We store passwords only in a scrambled form that cannot be read back.",
+        "2": "Each gym's records are kept apart from every other gym's. Our servers check a person's role before they show or change anything, and gym owners and front desk staff confirm each new device with a code.",
+        "3": "No service can promise perfect security. If a breach affects your personal data, we will tell you and the authorities as the law requires."
+      }
+    },
+    "cookies": {
+      "title": "Cookies and your device",
+      "text": {
+        "1": "We use only the cookies that signing in needs. We use no advertising or analytics cookies."
+      },
+      "rows": {
+        "1": {
+          "label": "Staying signed in",
+          "text": "Two cookies. One lasts 15 minutes and is renewed while you use jymee. The other lasts 30 days."
+        },
+        "2": {
+          "label": "Trusted device",
+          "text": "One cookie, for gym owners and front desk staff. For 180 days it remembers that a code confirmed this device."
+        },
+        "3": {
+          "label": "Google sign-in",
+          "text": "One cookie that lasts 10 minutes, while Google signs you in."
+        },
+        "4": {
+          "label": "Kept on your device",
+          "text": "The gym you last opened, the key behind your QR code, workouts waiting to be sent, and copies of your pages for when you are offline. The copies are removed when you sign out."
+        },
+        "5": {
+          "label": "Phone permissions",
+          "text": "Location, only if you turn on location check-in. Notifications, only if you turn them on. If you lock the app, your phone checks your fingerprint, face or PIN and tells the app only whether it matched."
+        }
+      }
+    },
+    "changes": {
+      "title": "Changes to this notice",
+      "text": {
+        "1": "We update this notice when jymee or the law changes, and we change the date at the top. Your account records which version you agreed to."
+      }
+    },
+    "contact": {
+      "title": "Contact and complaints",
+      "text": {
+        "1": "Write to our Grievance Officer with any question, request or complaint about your personal data. We answer within one month.",
+        "2": "The officer's name, postal address and email address will be added here before jymee opens to the public."
+      },
+      "after": {
+        "1": "If our answer does not settle it, you can complain to the Data Protection Board of India. The rules for this start on 13 May 2027."
+      }
+    }
   },
   "library": {
     "body_chest": "Chest",

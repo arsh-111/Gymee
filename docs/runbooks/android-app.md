@@ -58,15 +58,15 @@ Do this once the website has its final address: the app cannot move to another o
 **For every version:**
 
 1. In `apps/android/app/build.gradle`, add 1 to `versionCode` and set `versionName`.
-2. `APP_BASE_URL=https://<web host> make app task=bundleRelease`
+2. `NEXT_PUBLIC_SUPPORT_EMAIL=<address> APP_BASE_URL=https://<web host> make app task=bundleRelease`. The address shows in the app's own copy of the privacy notice.
 3. Upload `apps/android/app/build/outputs/bundle/release/app-release.aab` to a test track first, and try it on a real phone: sign in, check in, pay, lock.
 
 **What the store forms ask, and where the answer is:**
 
 | Question | Answer |
 | --- | --- |
-| Privacy policy | `https://<web host>/privacy`, once a lawyer has checked it |
-| A web address for deleting an account ([required](https://support.google.com/googleplay/android-developer/answer/13327111)) | The same page, under "Your choices". In the app: Account, Delete account |
+| Privacy policy | `https://<web host>/privacy`, once a lawyer has checked it and the company's details are in it |
+| A web address for deleting an account ([required](https://support.google.com/googleplay/android-developer/answer/13327111)) | The same page, under "Your rights and choices". In the app: Account, Delete account |
 | What data is collected | The privacy notice lists it |
 | Why it needs location | Attendance: read once when a member opens the app at the gym, never saved, never in the background |
 | A sign-in for Google's reviewers | A member and an owner in a sample gym on the live site. Sign-in codes arrive on WhatsApp, so agree with Google's form how the reviewer gets one |

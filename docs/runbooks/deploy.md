@@ -6,7 +6,7 @@ There are three services, built from two images:
 | --- | --- | --- |
 | API | `infra/api.Dockerfile`, target `prod` | `uvicorn app.main:app` (the image's default) |
 | Worker | the same API image | `python -m app.worker` |
-| Web | `infra/web.Dockerfile` | the image's default (`node apps/web/server.js`, the standalone Next.js server), built with `API_INTERNAL_URL` pointing at the API |
+| Web | `infra/web.Dockerfile` | the image's default (`node apps/web/server.js`, the standalone Next.js server), built with `API_INTERNAL_URL` pointing at the API and `NEXT_PUBLIC_SUPPORT_EMAIL`, the address people write to |
 
 ## Settings
 
@@ -15,6 +15,7 @@ There are three services, built from two images:
 - Database connections: each API or worker process keeps up to 20 (a pool of 10, plus 10 more when busy). Keep processes × 20 under the database's connection limit, or put PgBouncer in front of the database.
 - Run more than one worker only if needed. Jobs are taken with `SKIP LOCKED`, so two workers never run the same job.
 - The API must be reachable only through the web app or the reverse proxy. It trusts `X-Forwarded-For` from private addresses only.
+- **Privacy notice** (`/privacy`): before jymee opens to the public, search the `privacy` part of `apps/web/src/messages/en.json` for "will be added here" and fill in the company's name and address, the Grievance Officer and the hosting company. Have a lawyer check the text, remove the draft line, then change the date on the page and `NOTICE_VERSION` (`apps/api/app/modules/identity/rules.py`).
 - **Online payments and AutoPay** (`FEATURE_ONLINE_PAYMENTS`, `FEATURE_AUTOPAY`): set `PAYMENTS_PROVIDER=razorpay`, the gym's own `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, and `PAYMENTS_GYM_ID` (that gym's id). Online payments are offered only at that gym, so money always goes to the gym that earned it; each further gym needs its own account first. In the Razorpay dashboard, add a webhook to `https://<web host>/api/v1/webhooks/razorpay` (the web app passes `/api` through to the API unchanged) for the events `payment_link.paid`, `payment_link.expired`, `payment_link.cancelled`, `payment.authorized`, `payment.captured`, `payment.failed`, `token.confirmed`, `token.rejected`, `token.paused` and `token.cancelled`, and put its secret in `RAZORPAY_WEBHOOK_SECRET`.
 - **Google sign-in** (AUTH-7): in Google Cloud console, set up the OAuth consent screen (app name, support email, scopes `openid`, `email`, `profile`), then create an OAuth client ID of type "Web application" with the authorised redirect URI `https://<web host>/api/v1/auth/google/callback` (the same host as `APP_BASE_URL`). Set `GOOGLE_SIGN_IN_PROVIDER=google`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Leave `GOOGLE_SIGN_IN_PROVIDER` unset (off) to hide the button. Production refuses `fake`.
 - **Notifications on phones** (`PUSH_PROVIDER`): set it to `firebase` with `FIREBASE_SERVICE_ACCOUNT`, or leave it unset (off). `android-app.md` says where the key comes from. Production refuses `fake`.
