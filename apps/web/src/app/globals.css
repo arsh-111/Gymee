@@ -221,14 +221,15 @@ html:has(dialog[open]) {
   -webkit-overflow-scrolling: touch;
 }
 
-/* MEM-8: printing a member card prints the card alone. */
+/* MEM-8: a page with a member's card prints the card alone. Every other page prints as it is,
+   because people must be able to print the privacy notice (CCPA rules, section 7011(c)). */
 @media print {
-  body * {
+  body:has(.print-area) * {
     visibility: hidden;
   }
 
-  .print-area,
-  .print-area * {
+  body .print-area,
+  body .print-area * {
     visibility: visible;
   }
 

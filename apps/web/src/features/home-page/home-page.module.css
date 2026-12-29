@@ -563,3 +563,10 @@
     transform: translateY(56px);
   }
 }
+
+@media print {
+  .header,
+  .footer {
+    display: none;
+  }
+}

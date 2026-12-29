@@ -52,6 +52,19 @@ test("The privacy notice shows every part, and its contents list leads to them",
   await expect(page).toHaveURL(/\/signup$/);
 });
 
+test("The privacy notice prints as a document, without the page's header and footer", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy notice" })).toBeVisible();
+  await expect(
+    page.getByText("The officer's name, postal address and email address"),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get started" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Create an account" })).toBeHidden();
+});
+
 test("Each feature tab changes the phone, by click and by arrow key", async ({ page }) => {
   await page.goto("/");
   const panel = page.getByRole("tabpanel");
