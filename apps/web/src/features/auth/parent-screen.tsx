@@ -31,6 +31,11 @@ export function ParentScreen() {
     () => window.location.hash.slice(1),
     () => null,
   );
+  // Another child's link can open in the same tab, and must not show the answer given for this one.
+  return <ParentLink key={token} token={token} />;
+}
+
+function ParentLink({ token }: { token: string | null }) {
   const link = useApi(
     // An address without its last part is no link: the API answers as for an expired one.
     async () =>

@@ -609,18 +609,19 @@ def complete_own_profile(
     identity.require_old_enough(birth)
     account = identity.get_user(session, user_id)
     today = clock.now().date()
-    # The account's birth date counts too: one a parent has confirmed cannot be typed away.
-    is_minor = identity.is_minor(birth, today) or identity.is_minor(account.date_of_birth, today)
-    if is_minor and not identity.has_parents_consent(session, user_id):
+    # The account's birth date counts too, and a parent's yes saves the date in the link: being
+    # under 18 cannot be typed away.
+    birth_under_18 = next((b for b in (birth, account.date_of_birth) if identity.is_minor(b, today)), None)
+    if birth_under_18 and not identity.has_parents_consent(session, user_id):
         identity.ask_parent(
             session,
             child_name=account.name,
             child_mobile=account.mobile,
-            date_of_birth=birth,
+            date_of_birth=birth_under_18,
             parent_mobile=identity.parents_number(raw_parent_mobile, account.mobile),
         )
         return None
-    allow_promotions = allow_promotions and not is_minor
+    allow_promotions = allow_promotions and birth_under_18 is None
     for key in OWN_PROFILE_FIELDS:
         if key in values:
             setattr(member, key, values[key])

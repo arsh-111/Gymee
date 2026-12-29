@@ -175,6 +175,16 @@ def test_a_parent_is_not_sent_message_after_message() -> None:
     assert sign_up(next_mobile(), 15, parent_mobile=parent).status_code == 429
 
 
+def test_a_child_who_asks_too_often_does_not_use_up_the_links_a_parent_may_get() -> None:
+    child, parent, limit = next_mobile(), next_mobile(), get_settings().CODE_REQUESTS_PER_NUMBER
+    for _ in range(limit):
+        assert sign_up(child, 15, parent_mobile=next_mobile()).status_code == 200
+    for _ in range(limit):
+        clock.freeze(clock.now() + timedelta(minutes=16))  # One more code may be asked for by then.
+        assert sign_up(child, 15, parent_mobile=parent).status_code == 429
+    assert sign_up(next_mobile(), 15, parent_mobile=parent).status_code == 200
+
+
 def test_nobody_under_the_lowest_age_gets_a_code_or_an_account(monkeypatch: pytest.MonkeyPatch) -> None:
     child = next_mobile()
     asked = client().post(
@@ -199,18 +209,33 @@ def gym_member(gym: GymWorld) -> UUID:
     return person
 
 
+DETAILS = {
+    "emergency_name": "Aunt",
+    "emergency_mobile": "9822222222",
+    "accepted_notice": True,
+    "allow_promotions": True,
+}
+
+
+def test_a_parents_yes_keeps_a_child_under_18_whatever_birth_date_the_child_typed() -> None:
+    gym = make_gym()
+    finish_setup(gym)
+    person, parent = gym_member(gym), next_mobile()
+    with scoped_session(user_id=person) as session:
+        identity.get_user(session, person).date_of_birth = date.fromisoformat(born(15))
+    mine = client(person, gym.gym_id)
+    typed = {**DETAILS, "date_of_birth": born(30), "parent_mobile": parent}
+    assert mine.put("/api/v1/me/member-profile", json=typed).json()["is_waiting_for_parent"] is True
+    assert agree(token_sent_to(parent)).status_code == 204
+    assert mine.get("/api/v1/me").json()["date_of_birth"] == born(15)
+
+
 def test_a_gyms_young_member_waits_for_a_parent_and_their_details_are_not_kept_meanwhile() -> None:
     gym = make_gym()
     finish_setup(gym)
     person, parent = gym_member(gym), next_mobile()
     mine = client(person, gym.gym_id)
-    details = {
-        "date_of_birth": born(15),
-        "emergency_name": "Aunt",
-        "emergency_mobile": "9822222222",
-        "accepted_notice": True,
-        "allow_promotions": True,
-    }
+    details = {**DETAILS, "date_of_birth": born(15)}
     assert mine.put("/api/v1/me/member-profile", json=details).json()["code"] == "parent_consent_required"
     waiting = mine.put("/api/v1/me/member-profile", json={**details, "parent_mobile": parent})
     assert waiting.status_code == 200 and waiting.json()["is_waiting_for_parent"] is True

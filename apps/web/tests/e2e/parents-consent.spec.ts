@@ -82,7 +82,11 @@ test("A child's account starts when a parent agrees, and closes when they take i
   await expect(page.getByRole("heading", { name: "Your consents" })).toBeVisible();
   await expect(page.getByLabel(/Send me offers/)).toHaveCount(0);
 
-  await phone.reload();
+  // Another link in the same tab does not show the answer given for this child.
+  await phone.goto("/parent#another-child");
+  await expect(phone.getByText("This link does not work any more")).toBeVisible();
+  await expect(phone.getByText("Thank you.")).toHaveCount(0);
+  await phone.goBack();
   await expect(phone.getByText("You agreed that Tara Shinde may use jymee.")).toBeVisible();
   await shot(phone, "parent-take-back");
   phone.on("dialog", (dialog) => void dialog.accept());

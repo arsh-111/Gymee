@@ -84,8 +84,9 @@ def ask_parent(
     """Send the link to the parent's phone. Raises 429 after CODE_REQUESTS_PER_NUMBER
     links to one parent, or from one child, in a day."""
     limit = get_settings().CODE_REQUESTS_PER_NUMBER
-    rate_limit.hit("parent_link", parent_mobile, limit, timedelta(days=1))
+    # The child's own first: a child who has used it up must not use up the parent's too.
     rate_limit.hit("parent_link_from", child_mobile, limit, timedelta(days=1))
+    rate_limit.hit("parent_link", parent_mobile, limit, timedelta(days=1))
     expires_at = clock.now() + timedelta(hours=rules.PARENT_LINK_HOURS)
     asked = _Asked(child_name.strip(), child_mobile, date_of_birth, parent_mobile, expires_at)
     params = {

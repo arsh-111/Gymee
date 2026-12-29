@@ -41,6 +41,7 @@ def downgrade() -> None:
     op.execute(
         """
         DROP POLICY sessions_ended ON sessions;
+        -- Nobody goes back to getting offers: the people upgrade() stopped them for never agreed.
         ALTER TABLE members ALTER COLUMN promo_opt_out SET DEFAULT false;
         ALTER TABLE consents DROP COLUMN given_by_parent_mobile;
         """
