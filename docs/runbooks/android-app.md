@@ -20,7 +20,7 @@ adb reverse tcp:3000 tcp:3000          # the phone's localhost:3000 is now this 
 
 The app belongs to one website, set when it is built: `APP_BASE_URL=https://test.example.com make app`. A plain `http` address works only in this test build.
 
-To run the browser tests against the app's own files: `make app-files`, then `npx vite preview -c tools/app-files.config.mjs` in `apps/web`, then `E2E_BASE_URL=http://localhost:3100 npx playwright test training home-screens`.
+To run the browser tests against the app's own files: `make app-files`, then `npx vite preview -c tools/app-files.config.mjs` in `apps/web`, then `E2E_BASE_URL=http://localhost:3100 npx playwright test training home-screens --grep-invert "fees with receipts"`. The test left out opens a receipt, which the app shows in the phone's own viewer: it passes only on the website.
 
 ## Turn on notifications
 
