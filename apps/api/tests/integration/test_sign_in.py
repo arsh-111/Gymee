@@ -1,6 +1,6 @@
 """AUTH-1 to AUTH-5, USR-1, USR-9."""
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -101,7 +101,7 @@ def test_owner_needs_password_and_a_code_on_a_new_device() -> None:
     assert refused.json()["code"] == "password_required"
 
     first = c.post("/api/v1/auth/login", json={"mobile": mobile, "password": "owner-pass-1"}).json()
-    assert first == {"signed_in": False, "second_factor_required": True}
+    assert first["signed_in"] is False and first["second_factor_required"] is True
     done = c.post("/api/v1/auth/login/second-factor", json={"mobile": mobile, "code": latest_code(mobile)})
     assert done.json()["signed_in"] is True
 
@@ -203,22 +203,6 @@ def test_sign_up_without_a_gym_and_one_account_per_number() -> None:
     body["code"] = latest_code(mobile)
     c2.post("/api/v1/auth/signup", json=body)
     assert c2.get("/api/v1/me").json()["user_id"] == me["user_id"]
-
-
-def test_under_18s_need_a_parent_to_agree() -> None:
-    mobile = next_mobile()
-    c = client()
-    _request_code(c, mobile, "signup")
-    birth = date(clock.now().year - 15, 1, 1).isoformat()
-    body = {
-        "mobile": mobile,
-        "code": latest_code(mobile),
-        "name": "Kid",
-        "date_of_birth": birth,
-        "accepted_notice": True,
-    }
-    response = c.post("/api/v1/auth/signup", json=body)
-    assert response.status_code == 422 and response.json()["code"] == "parent_consent_required"
 
 
 def test_changes_without_the_same_site_header_are_refused() -> None:

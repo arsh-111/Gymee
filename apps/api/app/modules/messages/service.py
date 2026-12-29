@@ -260,6 +260,17 @@ def list_messages(session: Session, gym_id: UUID, *, limit: int, before: datetim
     ]
 
 
+def messages_to(session: Session, gym_id: UUID, member_id: UUID) -> list[dict[str, Any]]:
+    """The messages a gym sent one member, oldest first, for their data download (USR-15)."""
+    rows = session.scalars(
+        select(Message).where(Message.gym_id == gym_id, Message.member_id == member_id).order_by(Message.created_at)
+    )
+    return [
+        {"sent_at": m.sent_at, "about": m.template, "by": m.channel, "to": m.to_mobile, "status": m.status}
+        for m in rows
+    ]
+
+
 def last_message_for(session: Session, gym_id: UUID, member_ids: list[UUID], template: str) -> dict[UUID, Message]:
     """The newest message of one template per member, for the call list."""
     if not member_ids:

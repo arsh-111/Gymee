@@ -387,6 +387,11 @@ class DietPreferences(BaseModel):
     foods_avoided: str = Field(default="", max_length=300)
 
 
+class DietPreferencesIn(DietPreferences):
+    # B11: allergies are kept only with the separate consent for health answers.
+    health_consent: bool = False
+
+
 class Meal(BaseModel):
     meal: Literal["early_morning", "breakfast", "mid_morning", "lunch", "evening", "dinner", "before_bed"]
     foods: str = Field(min_length=1, max_length=400)

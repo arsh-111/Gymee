@@ -5,6 +5,7 @@ Other modules import only this file from members.
 """
 
 import base64
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -15,6 +16,7 @@ from sqlalchemy import ColumnElement, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.core.clock import clock
+from app.core.db import acting_in_gym
 from app.core.errors import AppError, conflict, forbidden, not_found
 from app.core.ids import new_id
 from app.core.mobile import normalise_mobile
@@ -453,6 +455,9 @@ def update_member(
             raise conflict("member_exists", "Another member uses this number.", {"member_id": str(other.id)})
     if changes.get("emergency_mobile"):
         changes["emergency_mobile"] = normalise_mobile(changes["emergency_mobile"], field="emergency_mobile")
+    if changes.get("promo_opt_out") is False and member.promo_opt_out:
+        # MSG-7: staff may stop offers for a member who asks, never agree to them for one.
+        raise AppError("only_the_member", "Only the member can agree to offers.", 422, "promo_opt_out")
     before = {k: getattr(member, k) for k in changes}
     for key, value in changes.items():
         setattr(member, key, value)
@@ -585,9 +590,11 @@ def complete_own_profile(
     values: dict[str, Any],
     accepted_notice: bool,
     allow_promotions: bool,
-    parent_name: str | None,
-) -> Member:
-    """MEM-9: the member completes their details and consent from the link."""
+    raw_parent_mobile: str | None,
+) -> Member | None:
+    """MEM-9: the member completes their details and consent from the link. Under 18, a
+    parent agrees first: until they have, nothing is saved, the parent is asked on their
+    own phone, and None is returned."""
     member = find_member_for_user(session, gym_id, user_id)
     if member is None:
         raise forbidden()
@@ -599,16 +606,28 @@ def complete_own_profile(
     if not values.get("emergency_name") or not values.get("emergency_mobile"):
         raise AppError("invalid_input", "Add an emergency contact.", 422, "emergency_name")
     values["emergency_mobile"] = normalise_mobile(values["emergency_mobile"], field="emergency_mobile")
-    minor = identity.is_minor(birth, clock.now().date())
-    if minor and not (parent_name and parent_name.strip()):
-        raise AppError("parent_consent_required", "A parent or guardian must agree for under-18s.", 422, "parent_name")
+    identity.require_old_enough(birth)
+    account = identity.get_user(session, user_id)
+    today = clock.now().date()
+    # The account's birth date counts too: one a parent has confirmed cannot be typed away.
+    is_minor = identity.is_minor(birth, today) or identity.is_minor(account.date_of_birth, today)
+    if is_minor and not identity.has_parents_consent(session, user_id):
+        identity.ask_parent(
+            session,
+            child_name=account.name,
+            child_mobile=account.mobile,
+            date_of_birth=birth,
+            parent_mobile=identity.parents_number(raw_parent_mobile, account.mobile),
+        )
+        return None
+    allow_promotions = allow_promotions and not is_minor
     for key in OWN_PROFILE_FIELDS:
         if key in values:
             setattr(member, key, values[key])
     member.promo_opt_out = not allow_promotions
     member.profile_completed_at = clock.now()
     member.version += 1
-    identity.record_consent(session, user_id, "privacy_notice", parent_name if minor else None)
+    identity.record_consent(session, user_id, "privacy_notice")
     if allow_promotions:
         identity.record_consent(session, user_id, "promotional_messages")
     else:
@@ -840,12 +859,32 @@ def renewals_ending_between(session: Session, gym_id: UUID, first: date, last: d
     ]
 
 
-def set_promo_opt_out(session: Session, gym_id: UUID, user_id: UUID, opt_out: bool) -> None:
-    """MSG-7: the member's own choice. Payment notices are sent whatever it says."""
-    member = find_member_for_user(session, gym_id, user_id)
-    if member is None:
-        raise not_found("member")
-    member.promo_opt_out = opt_out
+def own_records(session: Session, user_id: UUID) -> Iterator[Member]:
+    """The signed-in person's record in each gym they belong or belonged to. While the
+    caller handles one, the session acts in that gym; it then flushes and moves on."""
+    for gym_id in gyms.member_gym_ids(session, user_id):
+        with acting_in_gym(session, gym_id):
+            member = find_member_for_user(session, gym_id, user_id)
+            if member is not None:
+                yield member
+                session.flush()
+
+
+def set_offers(session: Session, user_id: UUID, is_allowed: bool) -> None:
+    """MSG-7: the person's own choice about offers, for every gym they belong to; saying no
+    is as easy as saying yes. Payment notices are sent whatever it says. Raises 422
+    offers_need_adult: nobody under 18 gets offers (DPDP Act s. 9)."""
+    today = clock.now().date()
+    births = [identity.get_user(session, user_id).date_of_birth]
+    for member in own_records(session, user_id):
+        member.promo_opt_out = not is_allowed
+        births.append(member.date_of_birth)
+    if not is_allowed:
+        identity.withdraw_consent(session, user_id, "promotional_messages")
+    elif any(identity.is_minor(birth, today) for birth in births):
+        raise AppError("offers_need_adult", "Offers are only for people aged 18 or over.", 422)
+    else:
+        identity.record_consent(session, user_id, "promotional_messages")
 
 
 # --- Attendance -----------------------------------------------------------------

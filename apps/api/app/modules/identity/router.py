@@ -52,7 +52,7 @@ def clear_session_cookies(response: Response) -> None:
 
 @router.post("/auth/otp/request", response_model=schemas.CodeSent, status_code=202)
 def request_code(body: schemas.CodeRequest, request: Request, session: DbSession) -> schemas.CodeSent:
-    identity.request_code(session, body.mobile, body.purpose, client_ip(request))
+    identity.request_code(session, body.mobile, body.purpose, client_ip(request), body.date_of_birth)
     return schemas.CodeSent()
 
 
@@ -91,7 +91,7 @@ def second_factor(body: schemas.CodeLogin, response: Response, session: DbSessio
 
 @router.post("/auth/signup", response_model=schemas.LoginResult)
 def sign_up(body: schemas.SignUp, request: Request, response: Response, session: DbSession) -> schemas.LoginResult:
-    """USR-9: a free account with no gym."""
+    """USR-9: a free account with no gym. Under 18, a parent agrees first."""
     user_id = identity.sign_up(
         session,
         raw_mobile=body.mobile,
@@ -99,12 +99,33 @@ def sign_up(body: schemas.SignUp, request: Request, response: Response, session:
         name=body.name,
         date_of_birth=body.date_of_birth,
         accepted_notice=body.accepted_notice,
-        parent_name=body.parent_name,
+        raw_parent_mobile=body.parent_mobile,
         allow_promotions=body.allow_promotions,
     )
+    if user_id is None:
+        return schemas.LoginResult(signed_in=False, is_waiting_for_parent=True)
     _link_waiting_google(session, user_id, request, response)
     set_session_cookies(response, identity.start_session(session, user_id))
     return schemas.LoginResult(signed_in=True)
+
+
+@router.post("/parent-consent/open", response_model=schemas.ParentAsked)
+def open_parent_link(body: schemas.ParentLink, session: DbSession) -> schemas.ParentAsked:
+    """Part A "Privacy": what the link on a parent's phone asks. 410 once it has expired."""
+    child_name, has_agreed = identity.open_parent_link(session, body.token)
+    return schemas.ParentAsked(child_name=child_name, has_agreed=has_agreed)
+
+
+@router.post("/parent-consent/agree", status_code=204)
+def agree_as_parent(body: schemas.ParentAgrees, session: DbSession) -> None:
+    """Part A "Privacy": a parent agrees for their child."""
+    identity.agree_as_parent(session, body.token, name=body.name, date_of_birth=body.date_of_birth)
+
+
+@router.post("/parent-consent/withdraw", status_code=204)
+def take_back_as_parent(body: schemas.ParentLink, session: DbSession) -> None:
+    """Part A "Privacy": a parent takes their consent back, which closes the child's account."""
+    identity.take_back_as_parent(session, body.token)
 
 
 def _link_waiting_google(session: DbSession, user_id: UUID, request: Request, response: Response) -> None:

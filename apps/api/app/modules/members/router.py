@@ -129,16 +129,16 @@ def read_own_profile(ctx: MemberOnly) -> schemas.OwnProfile:
     return schemas.OwnProfile.model_validate(members.own_profile(ctx.session, ctx.gym_id, ctx.user_id))
 
 
-@router.put("/me/member-profile", response_model=schemas.InvitationSent)
-def complete_profile(body: schemas.OwnProfileIn, ctx: MemberOnly) -> schemas.InvitationSent:
-    values = body.model_dump(exclude={"accepted_notice", "allow_promotions", "parent_name"})
-    members.complete_own_profile(
+@router.put("/me/member-profile", response_model=schemas.ProfileSaved)
+def complete_profile(body: schemas.OwnProfileIn, ctx: MemberOnly) -> schemas.ProfileSaved:
+    values = body.model_dump(exclude={"accepted_notice", "allow_promotions", "parent_mobile"})
+    saved = members.complete_own_profile(
         ctx.session,
         gym_id=ctx.gym_id,
         user_id=ctx.user_id,
         values=values,
         accepted_notice=body.accepted_notice,
         allow_promotions=body.allow_promotions,
-        parent_name=body.parent_name,
+        raw_parent_mobile=body.parent_mobile,
     )
-    return schemas.InvitationSent(is_sent=True)
+    return schemas.ProfileSaved(is_sent=saved is not None, is_waiting_for_parent=saved is None)

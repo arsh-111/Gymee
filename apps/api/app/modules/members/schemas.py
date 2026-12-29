@@ -123,7 +123,8 @@ class OwnProfileIn(BaseModel):
     gender: str | None = Field(default=None, max_length=30)
     accepted_notice: bool
     allow_promotions: bool = False
-    parent_name: str | None = Field(default=None, max_length=120)
+    # Needed under 18, until a parent has agreed.
+    parent_mobile: str | None = Field(default=None, max_length=20)
 
 
 class OwnProfile(BaseModel):
@@ -141,6 +142,11 @@ class OwnProfile(BaseModel):
 
 class InvitationSent(BaseModel):
     is_sent: bool
+
+
+class ProfileSaved(InvitationSent):
+    # Under 18: nothing is saved yet. The parent has been asked; save again once they agree.
+    is_waiting_for_parent: bool = False
 
 
 class FreezeIn(BaseModel):

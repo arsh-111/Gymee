@@ -30,6 +30,7 @@ from app.modules.audit import service as audit
 from app.modules.billing import documents, rules
 from app.modules.billing.models import Invoice, InvoiceFile, Mandate, MandateDebit, Payment, PaymentAdjustment
 from app.modules.gyms import service as gyms
+from app.modules.identity import service as identity
 from app.modules.members import service as members
 from app.modules.messages import service as messages
 from app.modules.plans import service as plans
@@ -142,6 +143,34 @@ def member_payments(session: Session, gym_id: UUID, member_id: UUID) -> list[dic
         )
     )
     return _describe_many(session, rows, {member.id: member.name})
+
+
+@identity.privacy.exports("payments")
+def _export_payments(session: Session, user_id: UUID) -> list[dict[str, Any]]:
+    """USR-15: every gym fee paid and every AutoPay approval, gym by gym."""
+    kept = ("paid_on", "amount_paise", "method", "reference", "receipt_number", "status", "refunded_paise")
+    records = []
+    for member in members.own_records(session, user_id):
+        payments = member_payments(session, member.gym_id, member.id)
+        mandates = session.scalars(
+            select(Mandate).where(Mandate.member_id == member.id).order_by(Mandate.created_at)
+        ).all()
+        records.append(
+            {
+                "gym": gyms.get_gym(session, member.gym_id).name,
+                "fees": [{k: p[k] for k in kept} for p in payments],
+                "autopay": [
+                    {
+                        "amount_paise": m.amount_paise,
+                        "status": m.status,
+                        "started_at": m.activated_at,
+                        "ended_at": m.ended_at,
+                    }
+                    for m in mandates
+                ],
+            }
+        )
+    return records
 
 
 def list_payments(session: Session, gym_id: UUID, *, from_on: date, to_on: date) -> dict[str, Any]:

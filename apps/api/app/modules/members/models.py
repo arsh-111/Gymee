@@ -30,7 +30,8 @@ class Member(Base):
     is_removed: Mapped[bool] = mapped_column(default=False)
     removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     removed_reason: Mapped[str | None] = mapped_column(Text)
-    promo_opt_out: Mapped[bool] = mapped_column(default=False)
+    # MSG-7: no offers until the member says yes.
+    promo_opt_out: Mapped[bool] = mapped_column(default=True)
     # Moved by database triggers on any change an entrance device shows (ATT-10).
     sync_changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     created_by: Mapped[UUID | None]

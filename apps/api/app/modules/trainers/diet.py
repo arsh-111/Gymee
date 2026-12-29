@@ -7,11 +7,11 @@ the plans stay in the person's history after the trainer goes (B4).
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core.clock import clock
-from app.core.errors import conflict
+from app.core.errors import AppError, conflict
 from app.core.ids import new_id
 from app.core.settings import get_settings
 from app.modules.identity import service as identity
@@ -50,10 +50,16 @@ def _describe_plan(row: DietPlan | None) -> dict[str, Any] | None:
 
 
 def save_preferences(
-    session: Session, user_id: UUID, *, food_preference: str, allergies: str, foods_avoided: str
+    session: Session, user_id: UUID, *, food_preference: str, allergies: str, foods_avoided: str, health_consent: bool
 ) -> dict[str, Any] | None:
-    """APP-6, Part A "Member": the person's own answers, asked only for a diet plan."""
+    """APP-6, Part A "Member": the person's own answers, asked only for a diet plan.
+    Allergies are a health answer, so they need that separate consent (B11), given here or
+    before. Raises 422 health_consent_required."""
     require_diet()
+    if allergies.strip():
+        if not health_consent and "health_data" not in identity.active_consents(session, user_id):
+            raise AppError("health_consent_required", "Agree to share your allergies, or leave them out.", 422)
+        identity.record_consent(session, user_id, "health_data")
     row = session.get(DietPreference, user_id)
     if row is None:
         row = DietPreference(user_id=user_id, food_preference=food_preference)
@@ -143,3 +149,8 @@ def delete_own_diet(session: Session, user_id: UUID) -> None:
 
 
 identity.privacy.erases(delete_own_diet)
+
+
+@identity.privacy.erases_health_answers
+def _erase_allergies(session: Session, user_id: UUID) -> None:
+    session.execute(update(DietPreference).where(DietPreference.user_id == user_id).values(allergies=""))

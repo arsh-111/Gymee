@@ -62,28 +62,21 @@ test("The owner sees whether each message was sent, delivered or failed", async 
   await shot(page, "messages-owner");
 });
 
-test("A member stops promotional messages and is told payment notices still come", async ({
+test("A member stops offers on the account page, and is told payment notices still come", async ({
   page,
 }) => {
   await signInWithCode(page, "9800000004");
   await page.waitForURL(/\/home/);
-  await page.getByRole("heading", { level: 1, name: /Finish your profile|Rohan/ }).waitFor();
-  if (await page.getByRole("heading", { name: "Finish your profile" }).isVisible()) {
-    await page.getByLabel("Birth date").fill("1995-04-12");
-    await page.getByLabel("Emergency contact name").fill("Asha Mehta");
-    await page.getByLabel("Emergency contact number").fill("9811111111");
-    await page.getByLabel("I have read the privacy notice and agree to it").check();
-    await page.getByRole("button", { name: /Save/ }).click();
-  }
-  const promotions = page.getByLabel(/Send me offers from the gym on WhatsApp/);
-  await expect(page.getByText("You will still get payment reminders and receipts.")).toBeVisible();
-  const wasChecked = await promotions.isChecked();
+  await page.goto("/account");
+  const offers = page.getByLabel(/Send me offers on WhatsApp/);
+  await expect(page.getByText("Payment reminders and receipts still come")).toBeVisible();
+  const wasChecked = await offers.isChecked();
   // The box changes once the server has saved the choice, so click and then wait.
-  await promotions.click();
-  await expect(promotions).toBeChecked({ checked: !wasChecked });
+  await offers.click();
+  await expect(offers).toBeChecked({ checked: !wasChecked });
   await page.reload();
-  await expect(promotions).toBeChecked({ checked: !wasChecked });
-  await shot(page, "member-promotions");
-  await promotions.click();
-  await expect(promotions).toBeChecked({ checked: wasChecked });
+  await expect(offers).toBeChecked({ checked: !wasChecked });
+  await shot(page, "account-consents");
+  await offers.click();
+  await expect(offers).toBeChecked({ checked: wasChecked });
 });

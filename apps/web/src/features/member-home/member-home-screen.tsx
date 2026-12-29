@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { api, unwrap } from "@/lib/api";
 import { ageFrom } from "@/lib/dates";
 import { t } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useKeptState } from "@/lib/use-kept-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CheckboxField, TextField } from "@/components/ui/field";
@@ -55,7 +57,6 @@ export function MemberHomeScreen({
             <div className="stack">
               {prompts}
               {children}
-              <PromotionsCard isAllowed={!data.promo_opt_out} onSaved={profile.reload} />
             </div>
           </>
         ) : (
@@ -70,32 +71,9 @@ export function MemberHomeScreen({
   );
 }
 
-/** MSG-7: the member stops or allows offers. Payment notices go out either way. */
-function PromotionsCard({ isAllowed, onSaved }: { isAllowed: boolean; onSaved: () => void }) {
-  const { isBusy, error, run } = useFormAction();
-  async function change(allowed: boolean) {
-    const isSaved = await run(async () => {
-      unwrap(await api.PUT("/api/v1/me/promotions", { body: { allowed } }));
-      return true;
-    });
-    if (isSaved) onSaved();
-  }
-  return (
-    <Card>
-      <CheckboxField
-        label={t("profile.allow_promotions")}
-        checked={isAllowed}
-        disabled={isBusy}
-        onChange={(e) => void change(e.target.checked)}
-      />
-      <p className="muted small">{t("profile.payment_notices_always")}</p>
-      <FormError error={error} />
-    </Card>
-  );
-}
-
 /** `known` carries what the account already holds, so a person who joined by code
- * does not type their birth date twice. */
+ * does not type their birth date twice. Under 18, nothing is saved until a parent agrees on
+ * their own phone; the form stays as it was, to be saved then. */
 function ProfileForm({
   gymName,
   known,
@@ -105,13 +83,14 @@ function ProfileForm({
   known: { birth: string; email: string };
   onSaved: () => void;
 }) {
-  const [birth, setBirth] = useState(known.birth);
-  const [emergencyName, setEmergencyName] = useState("");
-  const [emergencyMobile, setEmergencyMobile] = useState("");
-  const [email, setEmail] = useState(known.email);
-  const [parentName, setParentName] = useState("");
-  const [acceptedNotice, setAcceptedNotice] = useState(false);
-  const [allowPromotions, setAllowPromotions] = useState(false);
+  const [birth, setBirth] = useKeptState("profile.birth", known.birth);
+  const [emergencyName, setEmergencyName] = useKeptState("profile.emergency_name", "");
+  const [emergencyMobile, setEmergencyMobile] = useKeptState("profile.emergency_mobile", "");
+  const [email, setEmail] = useKeptState("profile.email", known.email);
+  const [parentMobile, setParentMobile] = useKeptState("profile.parent", "");
+  const [acceptedNotice, setAcceptedNotice] = useKeptState("profile.notice", false);
+  const [allowPromotions, setAllowPromotions] = useKeptState("profile.offers", false);
+  const [isWaitingForParent, setIsWaitingForParent] = useState(false);
   const { isBusy, error, run } = useFormAction();
   const age = ageFrom(birth);
   const isMinor = age !== null && age < 18;
@@ -127,13 +106,14 @@ function ProfileForm({
             emergency_mobile: emergencyMobile,
             email: email || null,
             accepted_notice: acceptedNotice,
-            allow_promotions: allowPromotions,
-            parent_name: isMinor ? parentName : null,
+            allow_promotions: allowPromotions && !isMinor,
+            parent_mobile: isMinor ? parentMobile : null,
           },
         }),
       ),
     );
-    if (done) onSaved();
+    if (done) setIsWaitingForParent(done.is_waiting_for_parent);
+    if (done?.is_sent) onSaved();
   }
 
   return (
@@ -172,26 +152,34 @@ function ProfileForm({
             onChange={(e) => setEmail(e.target.value)}
           />
           {isMinor && (
-            <>
-              <Banner tone="warn">{t("profile.minor")}</Banner>
-              <TextField
-                label={t("profile.parent_name")}
-                value={parentName}
-                onChange={(e) => setParentName(e.target.value)}
-                required
-              />
-            </>
+            <TextField
+              label={t("signup.parent_mobile")}
+              hint={t("signup.parent_hint")}
+              type="tel"
+              inputMode="numeric"
+              value={parentMobile}
+              onChange={(e) => setParentMobile(e.target.value)}
+              required
+            />
           )}
           <CheckboxField
-            label={t("profile.accept_notice")}
+            label={
+              <>
+                {t("profile.accept_notice")} <Link href="/privacy">{t("signup.read_notice")}</Link>
+              </>
+            }
             checked={acceptedNotice}
             onChange={(e) => setAcceptedNotice(e.target.checked)}
           />
-          <CheckboxField
-            label={t("profile.allow_promotions")}
-            checked={allowPromotions}
-            onChange={(e) => setAllowPromotions(e.target.checked)}
-          />
+          {!isMinor && (
+            <CheckboxField
+              label={t("profile.allow_promotions")}
+              checked={allowPromotions}
+              onChange={(e) => setAllowPromotions(e.target.checked)}
+            />
+          )}
+          {/* Beside the button, where the person is looking. */}
+          {isWaitingForParent && <Banner tone="ok">{t("profile.waiting_for_parent")}</Banner>}
           <div>
             <Button type="submit" variant="primary" disabled={isBusy || !acceptedNotice}>
               {isBusy ? t("common.saving") : t("profile.save")}

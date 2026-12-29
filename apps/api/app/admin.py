@@ -5,11 +5,21 @@
     python -m app.admin create-platform-admin --name "Admin" --mobile +91XXXXXXXXXX
     python -m app.admin resend-invitation --code ironhouse-pune
     python -m app.admin load-library
+
+For someone who cannot sign in and wrote to us, or a child's parent. First make sure that
+the request really comes from them:
+
+    python -m app.admin export-person --mobile +91XXXXXXXXXX
+    python -m app.admin erase-person --mobile +91XXXXXXXXXX
+    python -m app.admin sign-out-person --mobile +91XXXXXXXXXX
 """
 
 import argparse
+import json
 import sys
+from uuid import UUID
 
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import text, update
 
 from app.core.db import acting_as_user, scoped_session
@@ -51,16 +61,44 @@ def create_platform_admin(args: argparse.Namespace) -> None:
     print(f"{args.name} is a platform administrator. They sign in with a one-time code.")
 
 
+def _person(args: argparse.Namespace) -> UUID:
+    with scoped_session(scope="platform") as session:
+        user_id = identity.find_user_id(session, normalise_mobile(args.mobile))
+    if user_id is None:
+        raise AppError("account_not_found", "No account uses this number.", 404)
+    return user_id
+
+
 def grant_reviewer(args: argparse.Namespace) -> None:
     """EXL-8: mark a qualified trainer as able to approve exercises."""
-    mobile = normalise_mobile(args.mobile)
-    with scoped_session(scope="platform") as session:
-        user_id = identity.find_user_id(session, mobile)
-        if user_id is None:
-            raise AppError("account_not_found", "No account uses this number.", 404)
-        with acting_as_user(session, user_id):
-            session.execute(update(User).where(User.id == user_id).values(is_exercise_reviewer=True))
+    user_id = _person(args)
+    with scoped_session(user_id=user_id) as session:
+        session.execute(update(User).where(User.id == user_id).values(is_exercise_reviewer=True))
     print("Done. They can now approve exercises.")
+
+
+def export_person(args: argparse.Namespace) -> None:
+    """USR-15: the same copy as the download on the account page."""
+    user_id = _person(args)
+    with scoped_session(user_id=user_id) as session:
+        copy = identity.export_personal_data(session, user_id)
+        print(json.dumps(jsonable_encoder(copy), ensure_ascii=False, indent=2))
+
+
+def erase_person(args: argparse.Namespace) -> None:
+    """USR-15: the same as deleting the account on the account page, without a code."""
+    user_id = _person(args)
+    with scoped_session(user_id=user_id) as session:
+        identity.erase_account(session, user_id)
+    print("Done. The account is deleted. Their gyms keep payment and visit records.")
+
+
+def sign_out_person(args: argparse.Namespace) -> None:
+    """A phone was lost or a sign-in stolen (docs/runbooks/data-breach.md)."""
+    user_id = _person(args)
+    with scoped_session(user_id=user_id) as session:
+        identity.end_all_sessions(session, user_id)
+    print("Done. They are signed out everywhere.")
 
 
 def load_library(args: argparse.Namespace) -> None:
@@ -96,9 +134,15 @@ def main(argv: list[str]) -> int:
     admin.add_argument("--mobile", required=True)
     admin.set_defaults(handler=create_platform_admin)
 
-    reviewer = commands.add_parser("grant-exercise-reviewer")
-    reviewer.add_argument("--mobile", required=True)
-    reviewer.set_defaults(handler=grant_reviewer)
+    for name, handler in (
+        ("grant-exercise-reviewer", grant_reviewer),
+        ("export-person", export_person),
+        ("erase-person", erase_person),
+        ("sign-out-person", sign_out_person),
+    ):
+        person = commands.add_parser(name)
+        person.add_argument("--mobile", required=True)
+        person.set_defaults(handler=handler)
 
     library = commands.add_parser("load-library", help="Store the exercise library for review")
     library.set_defaults(handler=load_library)

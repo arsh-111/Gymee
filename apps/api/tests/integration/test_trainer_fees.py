@@ -14,7 +14,7 @@ from sqlalchemy.exc import DBAPIError
 from app.core.db import scoped_session
 from app.core.settings import get_settings
 from app.modules.reminders import service as reminders
-from tests.factories import client, deliver_messages
+from tests.factories import client, deliver_messages, make_user
 from tests.integration.test_entrance import WEDNESDAY
 from tests.integration.test_trainers import sent, trainee, trainer_gym
 
@@ -210,7 +210,12 @@ def test_turning_training_fees_off_hides_them(monkeypatch: pytest.MonkeyPatch) -
 
 BREAKFAST = {"meal": "breakfast", "foods": "Poha with peanuts, one glass of milk"}
 DINNER = {"meal": "dinner", "foods": "Two rotis, dal, salad", "note": "Before 9 pm"}
-ANSWERS = {"food_preference": "vegetarian", "allergies": "Peanuts", "foods_avoided": "Mushrooms"}
+ANSWERS = {
+    "food_preference": "vegetarian",
+    "allergies": "Peanuts",
+    "foods_avoided": "Mushrooms",
+    "health_consent": True,
+}
 
 
 def test_a_trainer_writes_a_diet_plan_and_the_member_sees_it_with_their_own_answers() -> None:
@@ -250,6 +255,20 @@ def test_diet_is_in_the_data_download_and_goes_with_the_training_data() -> None:
     assert download["diet"]["preferences"]["allergies"] == "Peanuts" and len(download["diet"]["plans"]) == 1
     assert person.post("/api/v1/me/training-data/delete").status_code == 204
     assert person.get("/api/v1/me/diet").json() == {"plan": None, "preferences": None}
+
+
+def test_allergies_need_the_health_consent_and_go_when_it_is_withdrawn() -> None:
+    person = client(make_user())
+    without = {**ANSWERS, "health_consent": False}
+    refused = person.put("/api/v1/me/diet-preferences", json=without)
+    assert refused.status_code == 422 and refused.json()["code"] == "health_consent_required"
+    assert person.put("/api/v1/me/diet-preferences", json={**without, "allergies": " "}).status_code == 200
+    assert "health_data" not in person.get("/api/v1/me").json()["consents"]
+    assert person.put("/api/v1/me/diet-preferences", json=ANSWERS).status_code == 200
+    assert "health_data" in person.get("/api/v1/me").json()["consents"]
+    assert person.put("/api/v1/training/health-consent", json={"is_given": False}).status_code == 204
+    left = person.get("/api/v1/me/diet").json()["preferences"]
+    assert left == {"food_preference": "vegetarian", "allergies": "", "foods_avoided": "Mushrooms"}
 
 
 def test_turning_diet_plans_off_hides_them(monkeypatch: pytest.MonkeyPatch) -> None:

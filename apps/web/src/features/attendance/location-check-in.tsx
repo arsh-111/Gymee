@@ -123,7 +123,7 @@ export function LocationCheckIn({ onCheckedIn }: { onCheckedIn?: () => void }) {
         <p className="muted small">{t("checkin.ask_privacy")}</p>
         <FormError error={error} />
         <div className="row">
-          <Button variant="primary" disabled={isBusy} onClick={() => void setConsent(true)}>
+          <Button disabled={isBusy} onClick={() => void setConsent(true)}>
             {t("checkin.allow")}
           </Button>
           <Button

@@ -30,7 +30,13 @@
     "account_not_found": "No account uses this number yet.",
     "account_exists": "This number already has an account.",
     "consent_required": "Please read and accept the privacy notice.",
-    "parent_consent_required": "A parent or guardian must agree for under-18s.",
+    "parent_consent_required": "Enter the mobile number of a parent or guardian. They must agree for anyone under 18.",
+    "parent_number_is_own": "Enter your parent or guardian's own number, not yours.",
+    "parent_link_expired": "This link does not work any more. Ask your child to send a new one.",
+    "parent_not_adult": "Only a parent or guardian aged 18 or over can agree.",
+    "too_young": "With this birth date you cannot have an account yet. Your gym can still keep your membership at the front desk.",
+    "offers_need_adult": "Offers are only for people aged 18 or over.",
+    "only_the_member": "Only the member can say yes to offers, on their account page.",
     "weak_password": "Use at least 8 characters, with letters as well as numbers.",
     "invitation_expired": "This invitation has expired. Ask for a new one.",
     "invitation_used": "This invitation has already been used.",
@@ -85,7 +91,7 @@
     "batch_too_large": "Too many scans at once.",
     "name_required": "Give it a name.",
     "has_gym_roles": "You still run a gym here as owner, front desk or trainer. Hand that over before deleting your account.",
-    "health_consent_required": "Tick the health consent to save health answers, or choose \"Prefer not to say\".",
+    "health_consent_required": "Tick the health consent to save health answers, or leave them out.",
     "invitation_declined": "This invitation was declined. Ask the gym to send a new one.",
     "join_code_unknown": "No gym has this code. Check it with your gym.",
     "request_expired": "This request has expired. The person can send a new one.",
@@ -237,12 +243,15 @@
     "title": "Create your free account",
     "name": "Name",
     "birth_date": "Birth date",
-    "parent_name": "Parent or guardian's name",
-    "parent_hint": "Under 18: a parent or guardian must agree.",
+    "parent_mobile": "Parent or guardian's mobile number",
+    "parent_hint": "You are under 18, so they must agree first. We send them a message on WhatsApp.",
     "agree": "I agree.",
     "read_notice": "Read the privacy notice",
     "promotions": "Send me offers and news (you can stop any time)",
     "create": "Create account",
+    "waiting_title": "Your parent has to agree",
+    "waiting_body": "We sent a message to {mobile} on WhatsApp. When your parent or guardian opens the link and agrees, we tell you, and you can sign in with your number.",
+    "waiting_until": "The link works for 72 hours. Until they agree, you have no account.",
     "have_gym_code": "Have a gym code? Use it",
     "have_account": "Already have an account? Sign in"
   },
@@ -259,6 +268,29 @@
     "decline": "Decline invitation",
     "confirm_decline": "Decline this invitation? The gym can send a new one later.",
     "state_declined": "You declined this invitation."
+  },
+  "parent": {
+    "title": "Consent of a parent",
+    "intro": "{name} is under 18 and wants to use jymee, an app for training and gym memberships. A parent or guardian must agree first.",
+    "keeps_title": "What jymee keeps",
+    "keeps_account": "Name, mobile number and birth date, to run the account.",
+    "keeps_gym": "Membership, payments and gym visits, if {name} belongs to a gym. That gym sees them.",
+    "keeps_training": "Training, measurements and food choices that {name} enters. A trainer sees them only if {name} shares them.",
+    "keeps_health": "Injuries, medical conditions and allergies, only if {name} adds them, to leave out exercises and foods that could harm. A gym's owner and front desk never see them. A trainer does only if {name} shares them.",
+    "keeps_never": "People under 18 get no offers and no location check-in. Nobody gets advertisements.",
+    "name": "Your full name",
+    "birth_date": "Your birth date",
+    "birth_hint": "Only to check that you are an adult. We do not save it.",
+    "statement": "By choosing \"I agree\" you confirm that you are {name}'s parent or legal guardian. We keep your name and number as proof. You can take your consent back at any time with the same link.",
+    "agree": "I agree",
+    "refuse": "I do not agree",
+    "agreed": "Thank you. {name} can use jymee now, and we have told them. Keep the message with this link: it also takes your consent back.",
+    "refused": "You did not agree, so {name} cannot use jymee. You can close this page.",
+    "has_agreed": "You agreed that {name} may use jymee.",
+    "take_back_means": "You can take that back at any time. It closes {name}'s account and erases their details and training. A gym keeps its payment records, as tax law asks.",
+    "take_back": "Take back my consent",
+    "confirm_take_back": "Close {name}'s account? This cannot be undone.",
+    "withdrawn": "Your consent is taken back, and {name}'s account is closed."
   },
   "forgot": {
     "title": "Choose a new password",
@@ -580,12 +612,10 @@
     "emergency_name": "Emergency contact name",
     "emergency_mobile": "Emergency contact number",
     "email": "Email",
-    "minor": "You are under 18, so a parent or guardian must agree.",
-    "parent_name": "Parent or guardian's full name",
-    "accept_notice": "I have read the privacy notice and agree to it",
+    "waiting_for_parent": "We sent a message to your parent or guardian on WhatsApp. When they have agreed, press \"Save my profile\" again.",
+    "accept_notice": "I have read the privacy notice and agree to it.",
     "allow_promotions": "Send me offers from the gym on WhatsApp (you can stop any time)",
-    "save": "Save my profile",
-    "payment_notices_always": "You will still get payment reminders and receipts."
+    "save": "Save my profile"
   },
   "billing": {
     "title": "Payments",
@@ -1001,12 +1031,14 @@
     "leave_keeps": "Leaving keeps your training history in your account.",
     "consents": "Your consents",
     "health_consent": "Keep my health answers",
-    "health_consent_hint": "Turning this off erases your health answers.",
-    "confirm_health_off": "Turn off health consent? Your health answers are erased.",
+    "health_consent_hint": "Turning this off erases your health answers and allergies.",
+    "confirm_health_off": "Turn off health consent? Your health answers and allergies are erased.",
     "location_consent": "Check me in by location when I open the app",
     "location_consent_hint": "Your location is checked once and never stored.",
+    "offers_consent": "Send me offers on WhatsApp",
+    "offers_consent_hint": "Payment reminders and receipts still come when this is off.",
     "your_data": "Your data",
-    "your_data_body": "Download everything we keep about you, or delete your training data.",
+    "your_data_body": "Download a copy of what we keep about you, or delete your training data.",
     "download": "Download my data",
     "delete_training": "Delete training data",
     "confirm_delete_training": "Delete your answers, schedules and workout logs? This cannot be undone.",
@@ -1015,7 +1047,6 @@
     "delete_account_body": "Your account and personal details are erased. Gyms keep payment and visit records the law requires, without your contact details.",
     "confirm_delete_account": "Delete your account? We will send a code to confirm.",
     "delete_forever": "Delete my account",
-    "privacy_notice": "Privacy notice",
     "review_library": "Review the exercise library",
     "google": "Google sign-in",
     "google_on": "Google signs you in to this account. Your number and a code always work too.",
@@ -1026,7 +1057,7 @@
     "page_title": "Privacy notice and policy",
     "page_description": "What personal data jymee collects, why, who can see it, how long it is kept, and your rights over it.",
     "lead": "This is the privacy policy of jymee, for the website and the Android app. It explains what personal data we collect, why we use it, who can see it, how long we keep it, and your rights over it.",
-    "updated": "Last updated on 28 December 2026",
+    "updated": "Last updated and in effect from 29 December 2026",
     "draft": "Draft: a lawyer has not checked this notice yet, and some company details are still to be added.",
     "contents": "On this page",
     "open_account": "Open your account page",
@@ -1037,7 +1068,8 @@
         "2": "We do not sell your personal data, show advertisements or track you on other websites and apps.",
         "3": "We keep health answers only with your separate consent. Gym owners and front desk staff never see them.",
         "4": "If you turn on location check-in, your location is checked once when you open the app. It is never stored.",
-        "5": "You can download your data, withdraw a consent or delete your account yourself, at any time."
+        "5": "You can download your data, withdraw a consent or delete your account yourself, at any time.",
+        "6": "Under 18, a parent or guardian must agree first. Nobody under 13 can have an account."
       }
     },
     "who": {
@@ -1082,12 +1114,12 @@
         },
         "6": {
           "label": "Health",
-          "text": "Injuries and medical conditions, only if you choose to tell us.",
-          "use": "We use it to leave out exercises that could harm you and to say when to see a doctor first."
+          "text": "Injuries, medical conditions and allergies, only if you choose to tell us.",
+          "use": "We use it to leave out exercises that could harm you, to say when to see a doctor first and, if you share it, to help your trainer plan your meals."
         },
         "7": {
           "label": "Food",
-          "text": "Your food preference, allergies and the foods you avoid, only if you fill them in.",
+          "text": "Your food preference and the foods you avoid, only if you fill them in.",
           "use": "Your trainer uses it to write a diet plan that suits you."
         },
         "8": {
@@ -1107,7 +1139,7 @@
         },
         "11": {
           "label": "Consents",
-          "text": "What you agreed to or withdrew, when, and which version of this notice applied. For someone under 18, also the name of the parent or guardian who agreed.",
+          "text": "What you agreed to or withdrew, when, and which version of this notice applied. For someone under 18, also the name and mobile number of the parent or guardian who agreed.",
           "use": "We use it to respect your choices and to show that we did."
         }
       },
@@ -1118,9 +1150,9 @@
     "health": {
       "title": "Health information",
       "text": {
-        "1": "Health information is sensitive, so we ask for a separate consent before we keep it. You can choose \"Prefer not to say\" and still use jymee.",
+        "1": "Health information is sensitive, so we ask for a separate consent before we keep it. You can choose \"Prefer not to say\", or leave out your allergies, and still use jymee.",
         "2": "The owner and front desk of your gym never see your health answers. A trainer sees them only after you accept that trainer and choose to share them.",
-        "3": "When you withdraw the consent, we erase the answers at once."
+        "3": "When you withdraw the consent, we erase all of these answers at once."
       }
     },
     "location": {
@@ -1220,11 +1252,11 @@
         },
         "5": {
           "label": "Consents",
-          "text": "The record of what you agreed to stays after you delete your account, as proof. For someone under 18 it includes the name of the parent or guardian."
+          "text": "The record of what you agreed to stays after you delete your account, as proof. For someone under 18 it includes the name and mobile number of the parent or guardian."
         },
         "6": {
-          "label": "Sign-ins",
-          "text": "A code stops working after 5 minutes. A sign-in ends after 30 days, and then you sign in again."
+          "label": "Codes and sign-ins",
+          "text": "A code stops working after 5 minutes. A sign-in ends after 30 days, and then you sign in again. We keep the security records of both, with mobile numbers and network addresses only in scrambled form, for one year and then delete them."
         },
         "7": {
           "label": "Backups",
@@ -1238,12 +1270,12 @@
     "rights": {
       "title": "Your rights and choices",
       "text": {
-        "1": "You have these rights over your personal data, free of charge."
+        "1": "You have these rights over your personal data, free of charge. A parent or guardian has them for a child under 18."
       },
       "rows": {
         "1": {
           "label": "See and download",
-          "text": "Download your account, training and membership data from your account page. The app shows your visits and payments. Write to us for a copy of anything else, or to ask who has received your data."
+          "text": "Download your account, sign-ins, consents, gym records, visits, payments, messages and training from your account page. Write to us for anything else we keep, such as corrections by staff, or to ask who has received your data."
         },
         "2": {
           "label": "Correct",
@@ -1251,7 +1283,7 @@
         },
         "3": {
           "label": "Withdraw a consent",
-          "text": "Turn off health answers and location check-in on your account page, and offers from your gym on your home page. What was done before you turned them off stays valid."
+          "text": "Turn off health answers, location check-in and offers on your account page. Change your answer about cookies with \"Cookie settings\", at the end of every page. What was done before you turned them off stays valid."
         },
         "4": {
           "label": "Delete",
@@ -1266,8 +1298,39 @@
     "children": {
       "title": "People under 18",
       "text": {
-        "1": "Anyone under 18 needs the consent of a parent or guardian to use jymee. We record the name of the adult who agreed, and when.",
-        "2": "A parent or guardian can write to us to see, correct or delete the data of a child in their care."
+        "1": "Nobody under 13 can have a jymee account. If we learn that a younger child has one, we delete it.",
+        "2": "From 13 to 17, a parent or guardian must agree first. We send a link to their own mobile number, and there they confirm that they are an adult and agree. Until then we do not keep what the child typed: it travels inside the link, encrypted. We keep only a scrambled form of the two mobile numbers, to limit how many messages are sent.",
+        "3": "As proof, we keep the name and mobile number of the parent or guardian and the time they agreed. We check their date of birth but do not save it.",
+        "4": "The same link takes the consent back at any time. That closes the child's account and erases it. A parent or guardian can also write to us to see, correct or delete the child's data.",
+        "5": "People under 18 get no offers and no location check-in. We never use their data for advertising, and we do not track them on other websites and apps."
+      }
+    },
+    "usa": {
+      "title": "If you live in the United States",
+      "text": {
+        "1": "jymee is made for gyms in India, and an account needs an Indian mobile number. If you use it from the United States, this whole notice applies to you, with the same rights as everyone else."
+      },
+      "rows": {
+        "1": {
+          "label": "Your rights",
+          "text": "You can ask what personal information we have collected, used and disclosed, get a copy, correct it and have it deleted. We never treat you worse for asking."
+        },
+        "2": {
+          "label": "No selling or sharing",
+          "text": "We do not sell personal information or share it for advertising, and have not done so in the past 12 months. This includes people under 16. So there is no \"Do Not Sell or Share\" choice to make."
+        },
+        "3": {
+          "label": "Health information",
+          "text": "We use it only to give you what you asked for, as the section on health information explains."
+        },
+        "4": {
+          "label": "Do Not Track",
+          "text": "We do not track you across websites, and no other company may collect data on our pages to do that. jymee therefore works the same when your browser sends a \"Do Not Track\" or Global Privacy Control signal."
+        },
+        "5": {
+          "label": "Children",
+          "text": "We do not knowingly collect personal information from children under 13."
+        }
       }
     },
     "security": {
@@ -1275,32 +1338,42 @@
       "text": {
         "1": "Data is encrypted while it travels between your device and our servers. We store passwords only in a scrambled form that cannot be read back.",
         "2": "Each gym's records are kept apart from every other gym's. Our servers check a person's role before they show or change anything, and gym owners and front desk staff confirm each new device with a code.",
-        "3": "No service can promise perfect security. If a breach affects your personal data, we will tell you and the authorities as the law requires."
+        "3": "No service can promise perfect security. If a breach affects your personal data, we will tell you and the authorities without delay, as the law requires."
       }
     },
     "cookies": {
       "title": "Cookies and your device",
       "text": {
-        "1": "We use only the cookies that signing in needs. We use no advertising or analytics cookies."
+        "1": "jymee asks about cookies the first time you open it on a device, and again after one year. Some are always needed, because you cannot sign in or stay safe without them. The optional copies are kept only after you choose \"Accept cookies\".",
+        "2": "We use no advertising or analytics cookies, and no other company sets cookies through jymee. When you go to Google to sign in or to Razorpay to pay, their own websites use their own cookies."
       },
       "rows": {
         "1": {
           "label": "Staying signed in",
-          "text": "Two cookies. One lasts 15 minutes and is renewed while you use jymee. The other lasts 30 days."
+          "text": "Two cookies. One lasts 15 minutes and is renewed while you use jymee. The other lasts 30 days.",
+          "use": "Always needed."
         },
         "2": {
           "label": "Trusted device",
-          "text": "One cookie, for gym owners and front desk staff. For 180 days it remembers that a code confirmed this device."
+          "text": "One cookie, for gym owners and front desk staff. For 180 days it remembers that a code confirmed this device.",
+          "use": "Always needed."
         },
         "3": {
           "label": "Google sign-in",
-          "text": "One cookie that lasts 10 minutes, while Google signs you in."
+          "text": "Up to two cookies that last 10 minutes, while Google signs you in.",
+          "use": "Always needed, only if you choose Google."
         },
         "4": {
           "label": "Kept on your device",
-          "text": "The gym you last opened, the key behind your QR code, workouts waiting to be sent, and copies of your pages for when you are offline. The copies are removed when you sign out."
+          "text": "Your answer about cookies, the gym you last opened, the key behind your QR code, workouts waiting to be sent, and small notes: that you closed a hint, or that a birth date was too young at sign-up (not the date itself).",
+          "use": "Always needed."
         },
         "5": {
+          "label": "Copies for offline use",
+          "text": "Your training pages, the exercises and your training answers, so that they open without internet. Your own answers are removed when you sign out.",
+          "use": "Optional. All of them are removed when you choose \"Reject cookies\"."
+        },
+        "6": {
           "label": "Phone permissions",
           "text": "Location, only if you turn on location check-in. Notifications, only if you turn them on. If you lock the app, your phone checks your fingerprint, face or PIN and tells the app only whether it matched."
         }
@@ -1309,13 +1382,13 @@
     "changes": {
       "title": "Changes to this notice",
       "text": {
-        "1": "We update this notice when jymee or the law changes, and we change the date at the top. Your account records which version you agreed to."
+        "1": "We update this notice when jymee or the law changes, and we change the date at the top. If a change needs your consent, we ask you first. Your account records which version you agreed to."
       }
     },
     "contact": {
       "title": "Contact and complaints",
       "text": {
-        "1": "Write to our Grievance Officer with any question, request or complaint about your personal data. We answer within one month.",
+        "1": "Write to our Grievance Officer with any question, request or complaint about your personal data. We confirm within 48 hours that we have it, and answer within one month.",
         "2": "The officer's name, postal address and email address will be added here before jymee opens to the public."
       },
       "after": {
@@ -1881,6 +1954,7 @@
     "food_vegan": "Vegan",
     "allergies": "Allergies",
     "foods_avoided": "Foods you avoid",
+    "health_consent": "I agree to keep my allergies, which are health information. My trainer sees them only if I share my diet.",
     "save": "Save",
     "saved": "Saved.",
     "allergies_line": "allergies: {text}",

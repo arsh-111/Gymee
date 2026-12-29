@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { api, setActiveGymId, unwrap } from "@/lib/api";
+import { ageFrom } from "@/lib/dates";
 import { saveFile } from "@/lib/files";
 import { t } from "@/lib/i18n";
 import { reloadTo } from "@/lib/navigation";
@@ -27,7 +28,11 @@ export function AccountScreen({ children }: { children?: React.ReactNode }) {
       <div className="stack">
         <GymsCard />
         {children}
-        <ConsentsCard consents={me.data.consents} onChanged={me.reload} />
+        <ConsentsCard
+          consents={me.data.consents}
+          birthDate={me.data.date_of_birth}
+          onChanged={me.reload}
+        />
         {me.data.has_google && <GoogleCard onChanged={me.reload} />}
         <DataCard />
         <DeleteAccountCard />
@@ -36,9 +41,6 @@ export function AccountScreen({ children }: { children?: React.ReactNode }) {
             <Link href="/review">{t("account.review_library")}</Link>
           </p>
         )}
-        <p className="small">
-          <Link href="/privacy">{t("account.privacy_notice")}</Link>
-        </p>
       </div>
     </>
   );
@@ -99,8 +101,17 @@ function GymsCard() {
   );
 }
 
-function ConsentsCard({ consents, onChanged }: { consents: string[]; onChanged: () => void }) {
+function ConsentsCard({
+  consents,
+  birthDate,
+  onChanged,
+}: {
+  consents: string[];
+  birthDate: string | null;
+  onChanged: () => void;
+}) {
   const { isBusy, error, run } = useFormAction();
+  const isMinor = (ageFrom(birthDate ?? "") ?? 18) < 18;
 
   async function setHealth(isGiven: boolean) {
     if (!isGiven && !window.confirm(t("account.confirm_health_off"))) return;
@@ -114,6 +125,15 @@ function ConsentsCard({ consents, onChanged }: { consents: string[]; onChanged: 
   async function setLocation(isGiven: boolean) {
     const done = await run(async () => {
       unwrap(await api.PUT("/api/v1/me/consents/location", { body: { is_given: isGiven } }));
+      return true;
+    });
+    if (done) onChanged();
+  }
+
+  /** MSG-7: offers, from every gym at once. Payment notices go out either way. */
+  async function setOffers(allowed: boolean) {
+    const done = await run(async () => {
+      unwrap(await api.PUT("/api/v1/me/promotions", { body: { allowed } }));
       return true;
     });
     if (done) onChanged();
@@ -146,6 +166,20 @@ function ConsentsCard({ consents, onChanged }: { consents: string[]; onChanged: 
         disabled={isBusy}
         onChange={(e) => void setLocation(e.target.checked)}
       />
+      {!isMinor && (
+        <CheckboxField
+          label={
+            <>
+              {t("account.offers_consent")}
+              <br />
+              <span className="muted small">{t("account.offers_consent_hint")}</span>
+            </>
+          }
+          checked={consents.includes("promotional_messages")}
+          disabled={isBusy}
+          onChange={(e) => void setOffers(e.target.checked)}
+        />
+      )}
       <FormError error={error} />
     </Card>
   );

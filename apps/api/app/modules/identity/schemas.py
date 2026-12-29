@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 class CodeRequest(BaseModel):
     mobile: str = Field(max_length=20)
     purpose: Literal["login", "signup", "password_reset"] = "login"
+    # Sent when signing up, so someone too young is told before anything is sent or kept.
+    date_of_birth: date | None = None
 
 
 class CodeSent(BaseModel):
@@ -31,7 +33,8 @@ class SignUp(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     date_of_birth: date
     accepted_notice: bool
-    parent_name: str | None = Field(default=None, max_length=120)
+    # Needed under 18: the parent agrees on that phone.
+    parent_mobile: str | None = Field(default=None, max_length=20)
     allow_promotions: bool = False
 
 
@@ -44,6 +47,8 @@ class PasswordReset(BaseModel):
 class LoginResult(BaseModel):
     signed_in: bool
     second_factor_required: bool = False
+    # Under 18: the account starts once the parent agrees.
+    is_waiting_for_parent: bool = False
 
 
 class GymMembership(BaseModel):
@@ -77,6 +82,20 @@ class DeleteAccount(BaseModel):
 
 class ConsentIn(BaseModel):
     is_given: bool
+
+
+class ParentLink(BaseModel):
+    token: str = Field(min_length=1, max_length=2000)
+
+
+class ParentAsked(BaseModel):
+    child_name: str
+    has_agreed: bool
+
+
+class ParentAgrees(ParentLink):
+    name: str = Field(min_length=1, max_length=120)
+    date_of_birth: date
 
 
 class PushToken(BaseModel):

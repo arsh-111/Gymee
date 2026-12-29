@@ -330,7 +330,7 @@ export interface paths {
         put?: never;
         /**
          * Sign Up
-         * @description USR-9: a free account with no gym.
+         * @description USR-9: a free account with no gym. Under 18, a parent agrees first.
          */
         post: operations["sign_up_api_v1_auth_signup_post"];
         delete?: never;
@@ -1411,7 +1411,7 @@ export interface paths {
         get?: never;
         /**
          * Set Promotions
-         * @description MSG-7: stop or allow promotional messages. Payment notices still go out.
+         * @description MSG-7: stop or allow offers, in every gym at once. Payment notices still go out.
          */
         put: operations["set_promotions_api_v1_me_promotions_put"];
         post?: never;
@@ -1938,6 +1938,66 @@ export interface paths {
         get: operations["list_messages_api_v1_messages_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parent-consent/agree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Agree As Parent
+         * @description Part A "Privacy": a parent agrees for their child.
+         */
+        post: operations["agree_as_parent_api_v1_parent_consent_agree_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parent-consent/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Parent Link
+         * @description Part A "Privacy": what the link on a parent's phone asks. 410 once it has expired.
+         */
+        post: operations["open_parent_link_api_v1_parent_consent_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parent-consent/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Back As Parent
+         * @description Part A "Privacy": a parent takes their consent back, which closes the child's account.
+         */
+        post: operations["take_back_as_parent_api_v1_parent_consent_withdraw_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3306,6 +3366,8 @@ export interface components {
         };
         /** CodeRequest */
         CodeRequest: {
+            /** Date Of Birth */
+            date_of_birth?: string | null;
             /** Mobile */
             mobile: string;
             /**
@@ -3576,6 +3638,29 @@ export interface components {
              * @default
              */
             foods_avoided: string;
+        };
+        /** DietPreferencesIn */
+        DietPreferencesIn: {
+            /**
+             * Allergies
+             * @default
+             */
+            allergies: string;
+            /**
+             * Food Preference
+             * @enum {string}
+             */
+            food_preference: "vegetarian" | "eggetarian" | "non_vegetarian" | "vegan";
+            /**
+             * Foods Avoided
+             * @default
+             */
+            foods_avoided: string;
+            /**
+             * Health Consent
+             * @default false
+             */
+            health_consent: boolean;
         };
         /** Done */
         Done: {
@@ -4391,6 +4476,11 @@ export interface components {
         /** LoginResult */
         LoginResult: {
             /**
+             * Is Waiting For Parent
+             * @default false
+             */
+            is_waiting_for_parent: boolean;
+            /**
              * Second Factor Required
              * @default false
              */
@@ -4982,8 +5072,8 @@ export interface components {
             emergency_name: string;
             /** Gender */
             gender?: string | null;
-            /** Parent Name */
-            parent_name?: string | null;
+            /** Parent Mobile */
+            parent_mobile?: string | null;
         };
         /** OwnVisits */
         OwnVisits: {
@@ -5020,6 +5110,30 @@ export interface components {
             kind: "pad";
             /** Size */
             size: number[];
+        };
+        /** ParentAgrees */
+        ParentAgrees: {
+            /**
+             * Date Of Birth
+             * Format: date
+             */
+            date_of_birth: string;
+            /** Name */
+            name: string;
+            /** Token */
+            token: string;
+        };
+        /** ParentAsked */
+        ParentAsked: {
+            /** Child Name */
+            child_name: string;
+            /** Has Agreed */
+            has_agreed: boolean;
+        };
+        /** ParentLink */
+        ParentLink: {
+            /** Token */
+            token: string;
         };
         /** PasswordLogin */
         PasswordLogin: {
@@ -5422,6 +5536,16 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** ProfileSaved */
+        ProfileSaved: {
+            /** Is Sent */
+            is_sent: boolean;
+            /**
+             * Is Waiting For Parent
+             * @default false
+             */
+            is_waiting_for_parent: boolean;
+        };
         /** Progress */
         Progress: {
             /** Done */
@@ -5807,8 +5931,8 @@ export interface components {
             mobile: string;
             /** Name */
             name: string;
-            /** Parent Name */
-            parent_name?: string | null;
+            /** Parent Mobile */
+            parent_mobile?: string | null;
         };
         /** StaffInvitation */
         StaffInvitation: {
@@ -8617,7 +8741,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DietPreferences"];
+                "application/json": components["schemas"]["DietPreferencesIn"];
             };
         };
         responses: {
@@ -8847,7 +8971,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["InvitationSent"];
+                    "application/json": components["schemas"]["ProfileSaved"];
                 };
             };
             /** @description Validation Error */
@@ -9896,6 +10020,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MessageList"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agree_as_parent_api_v1_parent_consent_agree_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParentAgrees"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_parent_link_api_v1_parent_consent_open_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParentLink"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentAsked"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_back_as_parent_api_v1_parent_consent_withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParentLink"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

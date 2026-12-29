@@ -27,6 +27,7 @@ from app.modules.members.service import (
     current_period,
     find_member_by_mobile,
     find_member_for_user,
+    own_records,
     period_views,
     refresh_status,
 )
@@ -172,39 +173,37 @@ def leave_gym(session: Session, *, user_id: UUID, gym_id: UUID) -> None:
 
 @identity.privacy.exports("gym_records")
 def _export_gym_records(session: Session, user_id: UUID) -> list[dict[str, Any]]:
-    """Each gym's record of the person, as the gym holds it, with its periods."""
-    records = []
-    for gym_id in gyms.member_gym_ids(session, user_id):
-        with acting_in_gym(session, gym_id):
-            member = find_member_for_user(session, gym_id, user_id)
-            if member is None:
-                continue
-            records.append(
+    """Each gym's record of the person, as the gym holds it, with its periods and the
+    messages it sent them."""
+    return [
+        {
+            "gym": gyms.get_gym(session, member.gym_id).name,
+            "name": member.name,
+            "mobile": member.mobile,
+            "date_of_birth": member.date_of_birth,
+            "emergency_name": member.emergency_name,
+            "emergency_mobile": member.emergency_mobile,
+            "email": member.email,
+            "address": member.address,
+            "gender": member.gender,
+            "has_photo": member.photo_key is not None,
+            "gets_offers": not member.promo_opt_out,
+            "joined_on": member.joined_on,
+            "left_at": member.left_at,
+            "periods": [
                 {
-                    "gym": gyms.get_gym(session, gym_id).name,
-                    "name": member.name,
-                    "mobile": member.mobile,
-                    "date_of_birth": member.date_of_birth,
-                    "emergency_name": member.emergency_name,
-                    "emergency_mobile": member.emergency_mobile,
-                    "email": member.email,
-                    "address": member.address,
-                    "gender": member.gender,
-                    "joined_on": member.joined_on,
-                    "left_at": member.left_at,
-                    "periods": [
-                        {
-                            "starts_on": p.starts_on,
-                            "ends_on": p.ends_on,
-                            "price_paise": p.price_paise,
-                            "is_paid": p.is_activated,
-                            "balance_paise": p.balance_paise,
-                        }
-                        for p in period_views(session, member.id)
-                    ],
+                    "starts_on": p.starts_on,
+                    "ends_on": p.ends_on,
+                    "price_paise": p.price_paise,
+                    "is_paid": p.is_activated,
+                    "balance_paise": p.balance_paise,
                 }
-            )
-    return records
+                for p in period_views(session, member.id)
+            ],
+            "messages": messages.messages_to(session, member.gym_id, member.id),
+        }
+        for member in own_records(session, user_id)
+    ]
 
 
 @identity.privacy.erases

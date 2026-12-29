@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/brand";
 import { hasMessage, t } from "@/lib/i18n";
+import { CookieSettings } from "@/components/ui/cookie-choice";
 import { Banner } from "@/components/ui/state-view";
 import styles from "./privacy.module.css";
 
@@ -15,6 +16,7 @@ const SECTIONS = [
   "retention",
   "rights",
   "children",
+  "usa",
   "security",
   "cookies",
   "changes",
@@ -69,6 +71,7 @@ export function PrivacyNotice() {
                 <Link href="/account">{t("privacy.open_account")}</Link>
               </p>
             )}
+            {section === "cookies" && <CookieSettings />}
             {section === "contact" && SUPPORT_EMAIL && (
               <p>
                 <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>

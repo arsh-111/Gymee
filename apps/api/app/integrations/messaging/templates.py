@@ -6,6 +6,8 @@ promotional (Part A, "WhatsApp and SMS").
 
 TEMPLATES: dict[str, str] = {
     "login_code": "{code} is your sign-in code for {app_name}. It expires in 5 minutes. Do not share it.",
+    "parent_consent": "{child_name} is under 18 and wants to use {app_name}, an app for gym members. A parent or guardian must agree first. Read what it means and answer within 72 hours: {link}. Keep this message: the same link takes your consent back. If you do not know {child_name}, ignore it: no account is made.",
+    "parent_agreed": "Hi {name}, your parent or guardian has agreed. You can now use {app_name}: {link}",
     "staff_invitation": "Hi {name}, you have been invited to {gym_name} on {app_name}. Open {link} to set up your login. The link works once and expires in 72 hours.",
     "member_invitation": "Hi {name}, {gym_name} has added you as a member. Open {link} to accept and finish your details.",
     "member_signup_link": "Hi {name}, {gym_name} has added you as a member. Create your free account at {link} to see your visits and fees.",

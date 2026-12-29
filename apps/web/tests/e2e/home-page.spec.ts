@@ -33,13 +33,13 @@ test("The privacy notice shows every part, and its contents list leads to them",
   await expect(page.getByRole("heading", { level: 1, name: "Privacy notice" })).toBeVisible();
   // A sentence missing from the translation file would show its key.
   await expect(page.getByText(/privacy\.\w+/)).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(15);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(16);
 
   // Folded on a phone, always open beside the text on a wide screen.
   const folded = page.getByText("On this page").and(page.locator("summary"));
   if (await folded.isVisible()) await folded.click();
   await page.getByRole("link", { name: "Contact and complaints" }).click();
-  await expect(page.getByRole("heading", { name: "14. Contact and complaints" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "15. Contact and complaints" })).toBeInViewport();
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
