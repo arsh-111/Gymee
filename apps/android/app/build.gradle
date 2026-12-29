@@ -55,6 +55,15 @@ dependencies {
     implementation project(':capacitor-android')
 }
 
+// The exact version of every library in the app, with those the libraries bring in, as
+// package-lock.json has for the web. After changing one: ./gradlew :app:dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+    lockFile = file("$rootDir/gradle.lockfile")
+    // An empty part of kotlin-stdlib that Gradle counts only once the rest is locked, and then refuses.
+    ignoredDependencies.add('org.jetbrains.kotlin:kotlin-stdlib-common')
+}
+
 apply from: 'capacitor.build.gradle'
 
 try {

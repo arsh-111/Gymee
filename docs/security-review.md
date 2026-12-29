@@ -157,7 +157,7 @@ The app is the website's own screens, carried on the phone and shown under the w
 | Google learning who uses the app | Google hears of a phone only after its owner turns notifications on there. The privacy notice says so. | Phone: nothing is sent before that |
 | Someone picking up the unlocked phone | The optional lock covers the screens before they are drawn, and blocks touch, keyboard and screen reader until the phone's own check is passed. The server does not know about it, so it is privacy on the phone and not a second sign-in step. | Phone |
 | Unencrypted traffic | Only the test build may use plain `http`. The build for the store refuses it. | `plainHttp` in `app/build.gradle` |
-| A tampered build tool | Gradle's starter matches Gradle's published checksum, and the download is refused unless it does too. The app's own libraries are pinned to exact versions. | `gradle-wrapper.properties`, `variables.gradle`, `package-lock.json` |
+| A tampered build tool | Gradle's starter matches Gradle's published checksum, and the download is refused unless it does too. Every library in the app, with those the libraries bring in, is locked to an exact version. | `gradle-wrapper.properties`, `gradle.lockfile`, `package-lock.json` |
 
 Accepted: the app does not detect rooted phones or check that it is an unmodified copy. Neither protects anyone but the phone's own user, because the server decides everything. The libraries that Android's own libraries bring in are not locked by checksum.
 
