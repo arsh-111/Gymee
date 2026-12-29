@@ -23,14 +23,18 @@ export const test = base.extend<{ policyGuard: void }>({
         });
       };
       watch(context);
+      const opened: BrowserContext[] = [];
       const openContext = browser.newContext.bind(browser);
       browser.newContext = async (...options) => {
-        const opened = await openContext(...options);
-        watch(opened);
-        return opened;
+        const another = await openContext(...options);
+        watch(another);
+        opened.push(another);
+        return another;
       };
       await use();
       browser.newContext = openContext;
+      // Left open, these pages slow every later test, until some run out of time.
+      await Promise.all(opened.map((other) => other.close()));
       expect(violations, "pages broke the content security policy").toEqual([]);
     },
     { auto: true },
