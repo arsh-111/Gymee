@@ -79,7 +79,11 @@ def _run_one(
             },
         )
         return
-    session.execute(text("UPDATE outbox SET done_at = :now WHERE id = :id"), {"now": clock.now(), "id": job_id})
+    # B11: a finished job forgets its details, which can be a person's name, number or code.
+    session.execute(
+        text("UPDATE outbox SET done_at = :now, payload = '{}' WHERE id = :id"),
+        {"now": clock.now(), "id": job_id},
+    )
 
 
 def run_due_periodic_tasks(last_run: dict[str, float]) -> None:
