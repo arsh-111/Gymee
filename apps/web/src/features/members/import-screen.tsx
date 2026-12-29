@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { components } from "@gymee/api-client";
 import { api, fileBody, unwrap } from "@/lib/api";
+import { saveFile } from "@/lib/files";
 import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -45,7 +46,9 @@ export function ImportScreen() {
     }
   }
 
-  const sampleHref = `data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE)}`;
+  async function saveSample() {
+    await run(() => saveFile(new Blob([SAMPLE], { type: "text/csv" }), "ledger-sample.csv"));
+  }
 
   return (
     <>
@@ -59,9 +62,9 @@ export function ImportScreen() {
         )}
         <Card>
           <p>{t("import.columns")}</p>
-          <a href={sampleHref} download="ledger-sample.csv">
+          <button type="button" className="link-button" onClick={() => void saveSample()}>
             {t("import.sample")}
-          </a>
+          </button>
           <form onSubmit={runCheck} className="stack" noValidate>
             <TextField
               label={t("import.file")}

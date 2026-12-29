@@ -3,10 +3,11 @@ import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import { ButtonLink } from "@/components/ui/button";
+import { CookieSettings } from "@/components/ui/cookie-choice";
 import { Logo } from "@/components/ui/logo";
 import styles from "./home-page.module.css";
 
-/** The header and footer of the public pages. No sign-in, cookies or outside scripts. */
+/** The header and footer of the public pages. No sign-in, tracking or outside scripts. */
 export function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.site}>
@@ -41,6 +42,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
             <Link href="/signup">{t("home.create_account")}</Link>
             <Link href="/for-gyms">{t("home.nav_gyms")}</Link>
             <Link href="/privacy">{t("home.footer_privacy")}</Link>
+            <CookieSettings />
             {SUPPORT_EMAIL && <a href={`mailto:${SUPPORT_EMAIL}`}>{t("home.footer_support")}</a>}
           </nav>
         </div>

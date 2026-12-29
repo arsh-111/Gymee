@@ -133,7 +133,10 @@ export function MembersListScreen({ initialStatus = "" }: { initialStatus?: stri
                       {rows.map((member) => (
                         <tr key={member.id}>
                           <td>
-                            <Link href={`/staff/members/${member.id}`} className={styles.person}>
+                            <Link
+                              href={`/staff/members/view?id=${member.id}`}
+                              className={styles.person}
+                            >
                               <span>{member.name}</span>
                               <span className="muted small">{member.mobile}</span>
                             </Link>

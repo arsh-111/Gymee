@@ -9,8 +9,6 @@ export type TrainerPublic = components["schemas"]["TrainerPublic"];
 export type Share = "training" | "measurements" | "health" | "diet";
 
 export const SHARES: Share[] = ["training", "measurements", "health", "diet"];
-// USR-14: health stays private unless the person ticks it.
-export const DEFAULT_SHARES: Share[] = ["training", "measurements"];
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
 /** "3 × 12 · 8 kg": an exercise's targets in a few characters. */

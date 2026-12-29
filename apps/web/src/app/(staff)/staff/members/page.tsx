@@ -1,6 +1,12 @@
-import { MembersListScreen } from "@/features/members/members-list-screen";
+"use client";
 
-export default async function MembersPage({ searchParams }: PageProps<"/staff/members">) {
-  const { status } = await searchParams;
-  return <MembersListScreen initialStatus={typeof status === "string" ? status : ""} />;
+import { MembersListScreen } from "@/features/members/members-list-screen";
+import { FromAddress } from "@/lib/from-address";
+
+export default function MembersPage() {
+  return (
+    <FromAddress name="status">
+      {(status) => <MembersListScreen initialStatus={status} />}
+    </FromAddress>
+  );
 }

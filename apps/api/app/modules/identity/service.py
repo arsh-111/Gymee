@@ -4,6 +4,7 @@ and deletion (AUTH-1 to AUTH-5, USR-1, USR-9, USR-15).
 Other modules import only this file from identity.
 """
 
+import json
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
@@ -64,13 +65,17 @@ def _code_hash(mobile: str, purpose: str, code: str) -> str:
     return keyed_hash(f"{mobile}:{purpose}:{code}")
 
 
-def request_code(session: Session, raw_mobile: str, purpose: str, client_ip: str) -> str:
+def request_code(
+    session: Session, raw_mobile: str, purpose: str, client_ip: str, date_of_birth: date | None = None
+) -> str:
     """Create a one-time code and queue it for WhatsApp. Returns the normalised mobile.
 
     Raises 429 after CODE_REQUESTS_PER_NUMBER requests for a number in 15 minutes, or
-    CODE_REQUESTS_PER_ADDRESS from one address in an hour (B11). Never says whether the
-    number has an account.
+    CODE_REQUESTS_PER_ADDRESS from one address in an hour (B11), and 422 too_young for a
+    birth date that cannot have an account. Never says whether the number has one.
     """
+    if date_of_birth is not None:
+        require_old_enough(date_of_birth)
     if purpose not in CODE_PURPOSES:
         raise AppError("invalid_input", "Unknown code purpose.", 422, field="purpose")
     mobile = normalise_mobile(raw_mobile)
@@ -89,9 +94,15 @@ def request_code(session: Session, raw_mobile: str, purpose: str, client_ip: str
             created_at=now,
         )
     )
-    # The code waits in the queue encrypted; it is never stored in readable form.
-    enqueue(session, "identity.send_code", {"to": encrypt(mobile), "code": encrypt(code)}, gym_id=None)
+    queue_message(session, mobile, "login_code", {"code": code, "app_name": settings.APP_NAME})
     return mobile
+
+
+def queue_message(session: Session, mobile: str, template: str, params: dict[str, str]) -> None:
+    """Queue a message that belongs to no gym: a code, or a parent's link. The number and the
+    details wait in the queue encrypted; they are never stored in readable form."""
+    payload = {"to": encrypt(mobile), "template": template, "params": encrypt(json.dumps(params))}
+    enqueue(session, "identity.send_message", payload, gym_id=None)
 
 
 def check_code(mobile: str, purpose: str, code: str) -> None:
@@ -122,19 +133,19 @@ def check_code(mobile: str, purpose: str, code: str) -> None:
         raise failure
 
 
-def send_code_job(payload: dict[str, Any]) -> None:
-    """Worker job: send a queued code. Safe to repeat; a code sent twice is harmless."""
-    mobile, code = decrypt(payload["to"]), decrypt(payload["code"])
-    if mobile is None or code is None:
-        raise ValueError("queued code could not be decrypted")
-    message = OutgoingMessage(mobile, "login_code", {"code": code, "app_name": get_settings().APP_NAME})
+def send_message_job(payload: dict[str, Any]) -> None:
+    """Worker job: send a queued message. Safe to repeat; a code or link sent twice is harmless."""
+    mobile, params = decrypt(payload["to"]), decrypt(payload["params"])
+    if mobile is None or params is None:
+        raise ValueError("queued message could not be decrypted")
+    message = OutgoingMessage(mobile, payload["template"], json.loads(params))
     result = get_whatsapp().send(message)
     if result.status == "failed" and get_settings().FEATURE_SMS_FALLBACK:
         # MSG-6: at once, as the code lasts 5 minutes. A failure WhatsApp reports later
         # gets no SMS (the code is not kept); the person asks for a new code.
         result = get_sms().send(message)
     if result.status == "failed":
-        raise RuntimeError(f"code not sent: {result.error}")
+        raise RuntimeError(f"message not sent: {result.error}")
 
 
 # --- Accounts -------------------------------------------------------------------
@@ -189,8 +200,9 @@ def create_user(
     return user_id
 
 
-def record_consent(session: Session, user_id: UUID, purpose: str, parent_name: str | None = None) -> None:
-    """Store consent for one purpose with the notice version (B11). Idempotent."""
+def record_consent(session: Session, user_id: UUID, purpose: str, parent: tuple[str, str] | None = None) -> None:
+    """Store consent for one purpose with the notice version (B11), and the name and number
+    of the parent who gave it. Idempotent."""
     if purpose not in rules.CONSENT_PURPOSES:
         raise AppError("invalid_input", "Unknown consent purpose.", 422, "purpose")
     existing = session.scalars(
@@ -205,7 +217,8 @@ def record_consent(session: Session, user_id: UUID, purpose: str, parent_name: s
             purpose=purpose,
             notice_version=rules.NOTICE_VERSION,
             given_at=clock.now(),
-            given_by_parent_name=parent_name,
+            given_by_parent_name=parent[0] if parent else None,
+            given_by_parent_mobile=parent[1] if parent else None,
         )
     )
 
@@ -240,6 +253,12 @@ def has_staff_role(session: Session, user_id: UUID) -> bool:
     return bool(session.execute(text("SELECT user_has_staff_role(:u)"), {"u": user_id}).scalar_one())
 
 
+def require_old_enough(date_of_birth: date) -> None:
+    """MIN_ACCOUNT_AGE: nobody younger has an account, with or without a parent."""
+    if rules.age_on(date_of_birth, clock.now().date()) < get_settings().MIN_ACCOUNT_AGE:
+        raise AppError("too_young", "You cannot have an account yet.", 422, "date_of_birth")
+
+
 def sign_up(
     session: Session,
     *,
@@ -248,24 +267,21 @@ def sign_up(
     name: str,
     date_of_birth: date,
     accepted_notice: bool,
-    parent_name: str | None,
+    raw_parent_mobile: str | None,
     allow_promotions: bool,
-) -> UUID:
-    """USR-9: anyone can create a free account. Under-18s need a parent's consent (B11).
+) -> UUID | None:
+    """USR-9: a free account for anyone old enough (MIN_ACCOUNT_AGE). Under 18, a parent is
+    asked on their own phone instead, nothing typed here is kept until they agree, and None is
+    returned (B11).
 
     If the number already has an account, the person is simply signed in (USR-1).
     """
     mobile = normalise_mobile(raw_mobile)
     if not accepted_notice:
         raise AppError("consent_required", "Please read and accept the privacy notice.", 422, "accepted_notice")
-    minor = rules.is_minor(date_of_birth, clock.now().date())
-    if minor and not (parent_name and parent_name.strip()):
-        raise AppError(
-            "parent_consent_required",
-            "A parent or guardian must agree for under-18s.",
-            422,
-            "parent_name",
-        )
+    require_old_enough(date_of_birth)
+    is_minor = rules.is_minor(date_of_birth, clock.now().date())
+    parent_mobile = parents_number(raw_parent_mobile, mobile) if is_minor else None
     if not name.strip():
         raise AppError("invalid_input", "Enter your name.", 422, "name")
     check_code(mobile, "signup", code)
@@ -275,8 +291,13 @@ def sign_up(
             # AUTH-2: a code alone must not sign in an owner or front desk, here either.
             raise AppError("password_required", "Sign in with your password.", 403, "mobile")
         return existing
+    if parent_mobile:
+        ask_parent(
+            session, child_name=name, child_mobile=mobile, date_of_birth=date_of_birth, parent_mobile=parent_mobile
+        )
+        return None
     user_id = create_user(session, mobile=mobile, name=name, date_of_birth=date_of_birth)
-    record_consent(session, user_id, "privacy_notice", parent_name.strip() if minor and parent_name else None)
+    record_consent(session, user_id, "privacy_notice")
     if allow_promotions:
         record_consent(session, user_id, "promotional_messages")
     return user_id
@@ -387,9 +408,13 @@ def start_session(session: Session, user_id: UUID) -> Tokens:
     )
 
 
-def refresh_session(session: Session, refresh_token: str) -> Tokens | None:
+def refresh_session(session: Session, refresh_token: str, attempt_key: str | None = None) -> Tokens | None:
     """Rotate the refresh token (B11). Using an old one again means it was stolen, so
-    every session of that person ends and None is returned: the caller answers 401."""
+    every session of that person ends and None is returned: the caller answers 401.
+
+    The one exception is a repeat with the same `attempt_key`, which only the browser or
+    phone that asked knows: it never got the first answer, so it gets the same one again
+    (rule 4)."""
     try:
         user_text, session_text, secret = refresh_token.split(".", 2)
         user_id, session_id = UUID(user_text), UUID(session_text)
@@ -400,21 +425,39 @@ def refresh_session(session: Session, refresh_token: str) -> Tokens | None:
     if row is None or row.revoked_at is not None or row.expires_at <= clock.now():
         raise AppError("not_signed_in", "Please sign in again.", 401)
     presented = keyed_hash(secret)
+    # The same try always leads to the same next secret, which is how a repeat is recognised.
+    new_secret = keyed_hash(f"refresh:{secret}:{attempt_key}") if attempt_key else new_token()
     if row.previous_refresh_hash and constant_time_equal(presented, row.previous_refresh_hash):
-        # Returning (not raising) lets the request commit the revocation.
-        end_all_sessions(session, user_id)
-        return None
-    if not constant_time_equal(presented, row.refresh_hash):
+        if not constant_time_equal(keyed_hash(new_secret), row.refresh_hash):
+            # Returning (not raising) lets the request commit the revocation.
+            end_all_sessions(session, user_id)
+            return None
+    elif constant_time_equal(presented, row.refresh_hash):
+        row.previous_refresh_hash = row.refresh_hash
+        row.refresh_hash = keyed_hash(new_secret)
+    else:
         raise AppError("not_signed_in", "Please sign in again.", 401)
-    new_secret = new_token()
-    row.previous_refresh_hash = row.refresh_hash
-    row.refresh_hash = keyed_hash(new_secret)
     row.last_used_at = clock.now()
     return Tokens(
         access=issue_access_token(user_id, session_id),
         refresh=f"{user_id}.{session_id}.{new_secret}",
         session_id=session_id,
     )
+
+
+def set_push_token(session: Session, session_id: UUID | None, token: str | None) -> None:
+    """MSG-8: where notifications reach the phone this session is signed in on; None turns
+    them off. One phone notifies one person: whoever signed in on it last. Without a
+    session, the phone is forgotten: it no longer has the app."""
+    session.execute(text("SELECT set_push_token(:session_id, :token)"), {"session_id": session_id, "token": token})
+
+
+def phones_to_notify(session: Session, member_id: UUID) -> list[str]:
+    """MSG-8: the phones where this member of the acting gym is signed in with notifications on."""
+    found = session.scalars(
+        text("SELECT push_tokens_for_member(:member_id, :at)"), {"member_id": member_id, "at": clock.now()}
+    )
+    return list(found)
 
 
 def end_session(session: Session, user_id: UUID, session_id: UUID) -> None:
@@ -452,9 +495,12 @@ def end_all_sessions_for_staff(session: Session, target_user_id: UUID, gym_id: U
 
 def export_personal_data(session: Session, user_id: UUID) -> dict[str, Any]:
     """Everything kept about the signed-in person that they may take away: the account,
-    consents, and each module's part (gyms, requests, gym records, training answers)."""
+    consents, sign-ins, and each module's part (gyms, visits, payments, training...)."""
     user = get_user(session, user_id)
     consents = session.scalars(select(Consent).where(Consent.user_id == user_id).order_by(Consent.given_at)).all()
+    sign_ins = session.scalars(
+        select(UserSession).where(UserSession.user_id == user_id).order_by(UserSession.created_at)
+    ).all()
     return {
         "exported_at": clock.now(),
         "account": {
@@ -472,8 +518,18 @@ def export_personal_data(session: Session, user_id: UUID) -> dict[str, Any]:
                 "given_at": c.given_at,
                 "withdrawn_at": c.withdrawn_at,
                 "given_by_parent_name": c.given_by_parent_name,
+                "given_by_parent_mobile": c.given_by_parent_mobile,
             }
             for c in consents
+        ],
+        "sign_ins": [
+            {
+                "signed_in_at": s.created_at,
+                "last_used_at": s.last_used_at,
+                "ended_at": s.revoked_at,
+                "gets_phone_notifications": s.push_token is not None,
+            }
+            for s in sign_ins
         ],
         **privacy.collect(session, user_id),
     }
@@ -494,8 +550,16 @@ def delete_account(session: Session, user_id: UUID, code: str) -> None:
     Raises wrong_code or code_expired for a bad code.
     """
     user = get_user(session, user_id)
+    # Here too, so that a refusal does not use up the code.
     privacy.check_deletion_allowed(session, user_id)
     check_code(user.mobile, "delete_account", code)
+    erase_account(session, user_id)
+
+
+def erase_account(session: Session, user_id: UUID) -> None:
+    """The erasing itself, once the person, or their parent, has proved they may ask for it."""
+    set_scope(session, user_id=user_id)
+    privacy.check_deletion_allowed(session, user_id)
     privacy.erase_everywhere(session, user_id)
     set_scope(session, user_id=user_id)
     session.execute(
@@ -521,3 +585,31 @@ def delete_account(session: Session, user_id: UUID, code: str) -> None:
         )
     )
     end_all_sessions(session, user_id)
+
+
+def delete_old_records() -> None:
+    """Delete the codes, request limits, finished jobs and ended sign-ins that are older than
+    SECURITY_RECORD_DAYS. Nothing a person can see or use is among them. A code or a parent's
+    link that could not be sent loses its details as soon as it could no longer be used."""
+    now = clock.now()
+    before = now - timedelta(days=get_settings().SECURITY_RECORD_DAYS)
+    with scoped_session(scope="worker") as session:
+        session.execute(
+            text("UPDATE outbox SET payload = '{}' WHERE kind = 'identity.send_message' AND failed_at < :expired"),
+            {"expired": now - timedelta(hours=rules.PARENT_LINK_HOURS)},
+        )
+        for statement in (
+            "DELETE FROM otp_codes WHERE expires_at < :before",
+            "DELETE FROM rate_limit_hits WHERE created_at < :before",
+            "DELETE FROM outbox WHERE coalesce(done_at, failed_at) < :before",
+            "DELETE FROM sessions WHERE expires_at < :before",
+        ):
+            session.execute(text(statement), {"before": before})
+
+
+from app.modules.identity.parents import agree_as_parent as agree_as_parent  # noqa: E402
+from app.modules.identity.parents import ask_parent as ask_parent  # noqa: E402
+from app.modules.identity.parents import has_parents_consent as has_parents_consent  # noqa: E402
+from app.modules.identity.parents import open_parent_link as open_parent_link  # noqa: E402
+from app.modules.identity.parents import parents_number as parents_number  # noqa: E402
+from app.modules.identity.parents import take_back_as_parent as take_back_as_parent  # noqa: E402

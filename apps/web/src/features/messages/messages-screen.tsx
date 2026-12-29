@@ -45,7 +45,9 @@ export function MessagesScreen() {
                         <td>{formatDateTime(m.created_at)}</td>
                         <td>
                           {m.member_id ? (
-                            <Link href={`/staff/members/${m.member_id}`}>{m.member_name}</Link>
+                            <Link href={`/staff/members/view?id=${m.member_id}`}>
+                              {m.member_name}
+                            </Link>
                           ) : (
                             m.to_mobile
                           )}

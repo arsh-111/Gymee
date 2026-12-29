@@ -351,7 +351,7 @@
   gap: 0 var(--space-5);
 }
 
-.footerLinks a {
+.footerLinks :is(a, button) {
   display: inline-flex;
   align-items: center;
   min-height: var(--control-min);
@@ -360,7 +360,7 @@
   text-decoration: none;
 }
 
-.footerLinks a:hover {
+.footerLinks :is(a, button):hover {
   text-decoration: underline;
 }
 
@@ -561,5 +561,12 @@
 @keyframes rise {
   from {
     transform: translateY(56px);
+  }
+}
+
+@media print {
+  .header,
+  .footer {
+    display: none;
   }
 }

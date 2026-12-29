@@ -5,10 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, unwrap } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { isPhoneApp } from "@/lib/phone-app";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { FormError } from "@/components/ui/state-view";
 import { AuthFrame } from "./auth-frame";
+import { BackToAppNotice } from "./back-to-app-notice";
 import { GoogleButton, GoogleNotice, useGoogleStatus } from "./google-sign-in";
 import { goHome } from "./go-home";
 import { useFormAction } from "./use-form-action";
@@ -85,6 +87,7 @@ export function LoginScreen() {
     <AuthFrame title={t("login.title")}>
       <form className="stack" onSubmit={submit} noValidate>
         <GoogleNotice outcome={googleOutcome} status={google} />
+        {next && <BackToAppNotice next={next} />}
         {!isNewNumber && !isPasswordNeeded && <FormError error={error} />}
         {isNewNumber && (
           <p role="alert">
@@ -132,7 +135,8 @@ export function LoginScreen() {
         </Button>
       </form>
 
-      {step === "mobile" && !google?.is_waiting && (
+      {/* Google refuses to sign people in inside an app's own screens. */}
+      {step === "mobile" && !isPhoneApp && !google?.is_waiting && (
         <>
           <p className={styles.or}>{t("google.or")}</p>
           <GoogleButton next={next} status={google} />

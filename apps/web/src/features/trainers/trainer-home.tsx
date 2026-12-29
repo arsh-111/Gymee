@@ -61,7 +61,9 @@ export function TrainerHome() {
                       {trainees.map((row) => (
                         <li key={row.id} className={styles.row}>
                           <span className={styles.rowMain}>
-                            <Link href={`/trainer/trainees/${row.id}`}>{row.member_name}</Link>
+                            <Link href={`/trainer/trainees/view?id=${row.id}`}>
+                              {row.member_name}
+                            </Link>
                             {row.progress && (
                               <span className="muted small">{progressText(row.progress)}</span>
                             )}
@@ -72,7 +74,7 @@ export function TrainerHome() {
                               </span>
                             )}
                           </span>
-                          <ButtonLink href={`/trainer/trainees/${row.id}`}>
+                          <ButtonLink href={`/trainer/trainees/view?id=${row.id}`}>
                             {t("trainer.open")}
                           </ButtonLink>
                         </li>

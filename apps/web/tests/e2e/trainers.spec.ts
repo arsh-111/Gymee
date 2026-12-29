@@ -87,14 +87,15 @@ test("Owner adds a trainer, who takes a trainee, assigns a plan and sees it tick
   await expect(trainer.getByText(`Request sent to ${memberName} on WhatsApp.`)).toBeVisible();
   await expect(trainer.getByRole("heading", { name: "Waiting for an answer" })).toBeVisible();
 
-  // USR-14: the member sees who is asking and chooses what the trainer can see.
+  // USR-14: the member sees who is asking, and shares only what they tick themselves.
   await member.goto("/home");
   await expect(
     member.getByRole("heading", { name: `${trainerName} would like to be your trainer` }),
   ).toBeVisible();
-  await expect(member.getByLabel("My plan, workouts and stats")).toBeChecked();
-  await expect(member.getByLabel("My answers and health details")).not.toBeChecked();
+  for (const share of ["My plan, workouts and stats", "My measurements", "My answers and health"])
+    await expect(member.getByLabel(share)).not.toBeChecked();
   await shot(member, "member-trainer-request");
+  await member.getByLabel("My plan, workouts and stats").check();
   await member.getByRole("button", { name: "Accept" }).click();
   await expect(member.getByText(`${trainerName} is now your trainer.`)).toBeVisible();
 

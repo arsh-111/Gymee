@@ -16,6 +16,7 @@ Blocker = Callable[[Session, UUID], None]
 
 _exporters: dict[str, Exporter] = {}
 _erasers: list[Eraser] = []
+_health_erasers: list[Eraser] = []
 _blockers: list[Blocker] = []
 
 
@@ -32,6 +33,12 @@ def exports(section: str) -> Callable[[Exporter], Exporter]:
 def erases(eraser: Eraser) -> Eraser:
     """Register what a module erases when the person deletes their account."""
     _erasers.append(eraser)
+    return eraser
+
+
+def erases_health_answers(eraser: Eraser) -> Eraser:
+    """Register the health answers a module erases when the person withdraws that consent."""
+    _health_erasers.append(eraser)
     return eraser
 
 
@@ -52,4 +59,9 @@ def check_deletion_allowed(session: Session, user_id: UUID) -> None:
 
 def erase_everywhere(session: Session, user_id: UUID) -> None:
     for eraser in _erasers:
+        eraser(session, user_id)
+
+
+def erase_health_answers(session: Session, user_id: UUID) -> None:
+    for eraser in _health_erasers:
         eraser(session, user_id)

@@ -6,6 +6,8 @@ promotional (Part A, "WhatsApp and SMS").
 
 TEMPLATES: dict[str, str] = {
     "login_code": "{code} is your sign-in code for {app_name}. It expires in 5 minutes. Do not share it.",
+    "parent_consent": "{child_name} is under 18 and wants to use {app_name}, an app for gym members. A parent or guardian must agree first. Read what it means and answer within 72 hours: {link}. Keep this message: the same link takes your consent back. If you do not know {child_name}, ignore it: no account is made.",
+    "parent_agreed": "Hi {name}, your parent or guardian has agreed. You can now use {app_name}: {link}",
     "staff_invitation": "Hi {name}, you have been invited to {gym_name} on {app_name}. Open {link} to set up your login. The link works once and expires in 72 hours.",
     "member_invitation": "Hi {name}, {gym_name} has added you as a member. Open {link} to accept and finish your details.",
     "member_signup_link": "Hi {name}, {gym_name} has added you as a member. Create your free account at {link} to see your visits and fees.",
@@ -37,6 +39,24 @@ PAYMENT_TEMPLATES = frozenset(
         "trainer_fee_reminder",
     }
 )
+
+# MSG-8 (proposed): what also pops up on a member's phone for a message, and the screen a tap
+# opens. Shorter than the message, and without its link or any code: a locked phone shows it.
+# Codes and invitations are not here, so they never pop up.
+POP_UPS: dict[str, tuple[str, str]] = {
+    "receipt": ("We received {amount}. Receipt {number}.", "/fees"),
+    "reminder_before": ("Your membership ends on {due_date}. Renewal is {amount}.", "/fees"),
+    "reminder_due": ("Your membership ends today. Renewal is {amount}.", "/fees"),
+    "reminder_overdue": ("Your membership ended on {due_date}. Renewal is {amount}.", "/fees"),
+    "payment_link": ("{amount} is due. Tap to pay.", "/fees"),
+    "autopay_failed": ("Your AutoPay did not go through. {amount} is due.", "/fees"),
+    "join_approved": ("Your request is approved. Your plan: {plan}.", "/home"),
+    "trainer_request": ("{trainer_name} would like to be your trainer. Tap to answer.", "/home"),
+    "assignment_added": ("{trainer_name} added {count} items to your plan.", "/plan"),
+    "diet_plan_added": ("{trainer_name} shared a diet plan with you.", "/plan"),
+    "trainer_fee_receipt": ("{trainer_name} received {amount} for training. Receipt {number}.", "/fees"),
+    "trainer_fee_reminder": ("Your training fee of {amount} with {trainer_name} is due on {due_date}.", "/fees"),
+}
 
 
 def render(template: str, params: dict[str, str]) -> str:

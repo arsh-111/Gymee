@@ -15,9 +15,13 @@ from app.core.crypto import decrypt, encrypt
 from app.core.db import scoped_session
 from app.core.ids import new_id
 from app.core.monitoring import alert
+from app.core.outbox import enqueue
 from app.core.settings import get_settings
 from app.integrations.messaging import MessagingProvider, OutgoingMessage, get_sms, get_whatsapp
-from app.integrations.messaging.templates import PAYMENT_TEMPLATES
+from app.integrations.messaging.templates import PAYMENT_TEMPLATES, POP_UPS
+from app.integrations.push import Notification, get_push
+from app.modules.gyms import service as gyms
+from app.modules.identity import service as identity
 from app.modules.messages import rules
 from app.modules.messages.models import Message
 
@@ -32,6 +36,37 @@ class Delivery:
     message: OutgoingMessage
     purpose: Purpose
     dedupe_key: str
+
+
+def notify_member(
+    session: Session,
+    *,
+    gym_id: UUID,
+    member_id: UUID,
+    mobile: str,
+    name: str,
+    template: str,
+    params: dict[str, Any],
+    dedupe_key: str,
+    purpose: str = "account",
+) -> None:
+    """Queue one WhatsApp notice to a member in the caller's transaction (USR-4, TRN-3, TRN-7,
+    TRN-12, APP-6). The worker sends it, never the request (B3). The same `dedupe_key` is
+    sent once however often it is queued."""
+    enqueue(
+        session,
+        "messages.notify_member",
+        {
+            "member_id": str(member_id),
+            "to_mobile": mobile,
+            "template": template,
+            "params": {"name": name, "gym_name": gyms.get_gym(session, gym_id).name, **params},
+            "dedupe_key": dedupe_key,
+            "purpose": purpose,
+        },
+        gym_id=gym_id,
+        dedupe_key=f"notice:{dedupe_key}",
+    )
 
 
 def sending_hours_open(timezone: str) -> bool:
@@ -88,7 +123,8 @@ def _fallback_params(delivery: Delivery, channel: Channel) -> str | None:
 
 def deliver(gym_id: UUID, delivery: Delivery, *, channel: Channel = "whatsapp") -> str:
     """Send one message once and record the result. Returns the message status, or
-    "duplicate" when it was already sent. Never raises for a provider refusal."""
+    "duplicate" when it was already sent. Never raises for a provider refusal. The first
+    try also pops up on the member's phones (MSG-8)."""
     message_id = _claim(gym_id, delivery, channel)
     if message_id is None:
         return "duplicate"
@@ -111,7 +147,37 @@ def deliver(gym_id: UUID, delivery: Delivery, *, channel: Channel = "whatsapp") 
         else:
             row.sent_at = now
             row.delivered_at = now if result.status == "delivered" else None
+        is_first_try = row.attempts == 1 and channel == "whatsapp"
+    if is_first_try:
+        try:
+            _pop_up(gym_id, delivery)
+        except Exception as exc:
+            # The message itself is sent. A wrong Firebase key must not stop the ones after it.
+            alert("phone-notifications", f"phone notifications are failing: {exc!r}")
     return result.status
+
+
+def _pop_up(gym_id: UUID, delivery: Delivery) -> None:
+    """MSG-8: show the message on the phones where the member uses the app. The WhatsApp
+    message is the one that counts, so a phone that misses this is not tried again."""
+    provider = get_push()
+    wording = POP_UPS.get(delivery.message.template)
+    if provider is None or wording is None or delivery.member_id is None:
+        return
+    with scoped_session(gym_id=gym_id) as session:
+        phones = identity.phones_to_notify(session, delivery.member_id)
+    text, path = wording
+    params = delivery.message.params
+    notification = Notification(
+        title=params.get("gym_name", get_settings().APP_NAME),
+        body=text.format_map(params),
+        path=path,
+        gym_id=str(gym_id),
+    )
+    for phone in phones:
+        if not provider.send(phone, notification):
+            with scoped_session(gym_id=gym_id) as session:
+                identity.set_push_token(session, None, phone)
 
 
 def send_sms_fallbacks(gym_id: UUID) -> int:
@@ -190,6 +256,17 @@ def list_messages(session: Session, gym_id: UUID, *, limit: int, before: datetim
             "delivered_at": m.delivered_at,
             "read_at": m.read_at,
         }
+        for m in rows
+    ]
+
+
+def messages_to(session: Session, gym_id: UUID, member_id: UUID) -> list[dict[str, Any]]:
+    """The messages a gym sent one member, oldest first, for their data download (USR-15)."""
+    rows = session.scalars(
+        select(Message).where(Message.gym_id == gym_id, Message.member_id == member_id).order_by(Message.created_at)
+    )
+    return [
+        {"sent_at": m.sent_at, "about": m.template, "by": m.channel, "to": m.to_mobile, "status": m.status}
         for m in rows
     ]
 

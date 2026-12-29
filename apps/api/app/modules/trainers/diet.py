@@ -7,19 +7,19 @@ the plans stay in the person's history after the trainer goes (B4).
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core.clock import clock
-from app.core.errors import conflict
+from app.core.errors import AppError, conflict
 from app.core.ids import new_id
 from app.core.settings import get_settings
 from app.modules.identity import service as identity
 from app.modules.members import service as members
+from app.modules.messages import service as messages
 from app.modules.trainers import profiles
 from app.modules.trainers.assignments import active_engagement
 from app.modules.trainers.models import DietPlan, DietPreference, Engagement
-from app.modules.trainers.notices import notify_member
 
 
 def is_on() -> bool:
@@ -50,10 +50,16 @@ def _describe_plan(row: DietPlan | None) -> dict[str, Any] | None:
 
 
 def save_preferences(
-    session: Session, user_id: UUID, *, food_preference: str, allergies: str, foods_avoided: str
+    session: Session, user_id: UUID, *, food_preference: str, allergies: str, foods_avoided: str, health_consent: bool
 ) -> dict[str, Any] | None:
-    """APP-6, Part A "Member": the person's own answers, asked only for a diet plan."""
+    """APP-6, Part A "Member": the person's own answers, asked only for a diet plan.
+    Allergies are a health answer, so they need that separate consent (B11), given here or
+    before. Raises 422 health_consent_required."""
     require_diet()
+    if allergies.strip():
+        if not health_consent and "health_data" not in identity.active_consents(session, user_id):
+            raise AppError("health_consent_required", "Agree to share your allergies, or leave them out.", 422)
+        identity.record_consent(session, user_id, "health_data")
     row = session.get(DietPreference, user_id)
     if row is None:
         row = DietPreference(user_id=user_id, food_preference=food_preference)
@@ -111,7 +117,7 @@ def save_plan(
     session.flush()
     member = members.get_member(session, gym_id, engagement.member_id)
     today = clock.today_in(members.gym_facts(session, gym_id).timezone)
-    notify_member(
+    messages.notify_member(
         session,
         gym_id=gym_id,
         member_id=member.id,
@@ -143,3 +149,8 @@ def delete_own_diet(session: Session, user_id: UUID) -> None:
 
 
 identity.privacy.erases(delete_own_diet)
+
+
+@identity.privacy.erases_health_answers
+def _erase_allergies(session: Session, user_id: UUID) -> None:
+    session.execute(update(DietPreference).where(DietPreference.user_id == user_id).values(allergies=""))

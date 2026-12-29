@@ -36,12 +36,16 @@
   border-radius: var(--radius-card);
 }
 
+/* At the top: every still picture has its credit at the bottom. */
 .overlayNote {
   position: absolute;
-  inset: auto var(--space-3) var(--space-3);
+  inset: var(--space-3) var(--space-3) auto;
   margin: 0;
+  padding: var(--space-2);
   display: flex;
   justify-content: center;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--stage) 85%, transparent);
   color: var(--ink);
 }
 

@@ -38,7 +38,7 @@ export function AddMemberScreen() {
       if (photo) await uploadPhoto(created.id, photo);
       return created;
     });
-    if (member) router.push(`/staff/members/${member.id}?added=1`);
+    if (member) router.push(`/staff/members/view?id=${member.id}&added=1`);
   }
 
   const existingId =
@@ -74,7 +74,9 @@ export function AddMemberScreen() {
                   <FormError error={error} />
                 )}
                 {existingId && (
-                  <Link href={`/staff/members/${existingId}`}>{t("add_member.open_existing")}</Link>
+                  <Link href={`/staff/members/view?id=${existingId}`}>
+                    {t("add_member.open_existing")}
+                  </Link>
                 )}
                 <TextField
                   label={t("add_member.name")}

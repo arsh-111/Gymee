@@ -68,3 +68,33 @@ test("A staff number cannot sign in with a code alone", async ({ page }) => {
   await signInWithCode(page, SEED.frontDesk.mobile);
   await expect(page.getByText("This number belongs to gym staff")).toBeVisible();
 });
+
+test("Someone who has left the gym they last used is not shut out", async ({ page }) => {
+  await signInWithCode(page, "9800000004");
+  await page.waitForURL("**/home");
+  // This device still holds the choice of a gym the person no longer belongs to.
+  await page.evaluate(() =>
+    window.localStorage.setItem("active-gym-id", "00000000-0000-7000-8000-000000000000"),
+  );
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { name: /^Hello/ })).toBeVisible();
+});
+
+test("The installed app opens on signing in, or on the person's home", async ({ page }) => {
+  await page.goto("/open");
+  await page.waitForURL("**/login");
+  await signInWithCode(page, "9800000004");
+  await page.waitForURL("**/home");
+  await page.goto("/open");
+  await page.waitForURL("**/home");
+});
+
+test("Someone who paid from the phone app is led back to it (PAY-6)", async ({
+  page,
+}, testInfo) => {
+  // The app opens the payment page in the phone's browser, where the person is not signed in.
+  await page.goto("/fees?paid=1");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  const back = page.getByRole("link", { name: "Go back to the app" });
+  await expect(back).toHaveCount(testInfo.project.name === "phone" ? 1 : 0);
+});

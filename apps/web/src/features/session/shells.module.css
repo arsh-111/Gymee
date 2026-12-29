@@ -2,6 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  /* The phone app draws behind the phone's status bar. */
+  padding-top: env(safe-area-inset-top);
   background: color-mix(in srgb, var(--ground) 92%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -63,17 +65,12 @@
   border-radius: 50%;
 }
 
-.main,
-.mainNarrow {
+.main {
   width: 100%;
   min-width: 0;
-  margin: 0 auto;
   /* Room for the bottom menu, so it never covers the last button. */
   padding: var(--space-3) var(--space-4)
     calc(var(--bottom-nav-height) + var(--space-6) + env(safe-area-inset-bottom));
-}
-.mainNarrow {
-  max-width: 640px;
 }
 
 .sideNav {
@@ -139,8 +136,7 @@
   .sideNav .navLink {
     min-height: var(--control-min);
   }
-  .main,
-  .mainNarrow {
+  .main {
     padding: var(--space-3) 0 var(--space-7);
   }
   .bottomNav {

@@ -19,11 +19,12 @@ from app.core.features import features_for
 from app.core.ids import new_id
 from app.core.money import format_rupees
 from app.modules.audit import service as audit
+from app.modules.identity import service as identity
 from app.modules.members import service as members
+from app.modules.messages import service as messages
 from app.modules.trainers import profiles, rules
 from app.modules.trainers.assignments import active_engagement
 from app.modules.trainers.models import Engagement, Trainer, TrainerPayment, TrainerPaymentVoid
-from app.modules.trainers.notices import notify_member
 
 
 def require_fees(gym_id: UUID) -> None:
@@ -241,7 +242,7 @@ def record_payment(
     session.add(row)
     session.flush()
     member = members.get_member(session, gym_id, engagement.member_id)
-    notify_member(
+    messages.notify_member(
         session,
         gym_id=gym_id,
         member_id=member.id,
@@ -311,6 +312,37 @@ def own_training_fees(session: Session, gym_id: UUID, user_id: UUID) -> list[dic
         )
     ).all()
     return [fee_view(session, gym_id, engagement, trainer) for engagement, trainer in rows]
+
+
+@identity.privacy.exports("trainers")
+def _export_trainers(session: Session, user_id: UUID) -> list[dict[str, Any]]:
+    """USR-15: who trained the person, what they shared with them, and the fees they paid."""
+    records = []
+    for member in members.own_records(session, user_id):
+        rows = session.execute(
+            select(Engagement, Trainer.name)
+            .join(Trainer, Trainer.id == Engagement.trainer_id)
+            .where(Engagement.member_id == member.id)
+            .order_by(Engagement.proposed_at)
+        ).all()
+        for engagement, trainer_name in rows:
+            payments = session.execute(
+                select(TrainerPayment, TrainerPaymentVoid)
+                .outerjoin(TrainerPaymentVoid, TrainerPaymentVoid.payment_id == TrainerPayment.id)
+                .where(TrainerPayment.engagement_id == engagement.id)
+                .order_by(TrainerPayment.created_at)
+            ).all()
+            records.append(
+                {
+                    "trainer": trainer_name,
+                    "status": engagement.status,
+                    "shares": list(engagement.shares),
+                    "accepted_at": engagement.accepted_at,
+                    "ended_at": engagement.ended_at,
+                    "fees": [_describe_payment(payment, void) for payment, void in payments],
+                }
+            )
+    return records
 
 
 def collections(session: Session, gym_id: UUID, month: date) -> dict[str, Any]:

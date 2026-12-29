@@ -4,7 +4,9 @@ import type { components } from "@gymee/api-client";
 import { api, unwrap } from "@/lib/api";
 import { t } from "@/lib/i18n";
 import { formatRupees } from "@/lib/money";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { visitSite } from "@/lib/navigation";
+import { isPhoneApp } from "@/lib/phone-app";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Banner, FormError } from "@/components/ui/state-view";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -14,11 +16,19 @@ type Autopay = components["schemas"]["AutopayOut"];
 
 /** PAY-6: hands the member to the gateway to pay what they owe. The server decides the
  * amount and counts the payment only on the gateway's signed confirmation. */
-export function PayOnlineButton({ amountPaise }: { amountPaise: number }) {
+export function PayOnlineButton({
+  amountPaise,
+  onReturn,
+}: {
+  amountPaise: number;
+  onReturn: () => void;
+}) {
   const { isBusy, error, run } = useFormAction();
   async function pay() {
-    const link = await run(async () => unwrap(await api.POST("/api/v1/payment-links")));
-    if (link) window.location.assign(link.url);
+    await run(async () => {
+      const link = unwrap(await api.POST("/api/v1/payment-links"));
+      await visitSite(link.url, onReturn);
+    });
   }
   return (
     <>
@@ -30,11 +40,12 @@ export function PayOnlineButton({ amountPaise }: { amountPaise: number }) {
   );
 }
 
-/** Back from the gateway (`?paid=1`): nothing shows as paid until the bank confirms. */
+/** Back from the gateway (`?paid=1`): nothing shows as paid until the bank confirms. The
+ * phone app is told only that the payment page was closed, which may be without paying. */
 export function ConfirmingBanner({ onCheck }: { onCheck: () => void }) {
   return (
     <Banner tone="ok">
-      {t("fees.confirming")}{" "}
+      {t(isPhoneApp ? "fees.confirming_if_paid" : "fees.confirming")}{" "}
       <button type="button" className="link-button" onClick={onCheck}>
         {t("fees.check_again")}
       </button>
@@ -76,8 +87,10 @@ export function AutopayCard({
   const isOpen = autopay !== null && ["pending", "active", "paused"].includes(autopay.status);
 
   async function turnOn() {
-    const view = await run(async () => unwrap(await api.POST("/api/v1/mandates")));
-    if (view?.approval_url) window.location.assign(view.approval_url);
+    await run(async () => {
+      const view = unwrap(await api.POST("/api/v1/mandates"));
+      if (view.approval_url) await visitSite(view.approval_url, onChanged);
+    });
   }
   async function turnOff(mandateId: string) {
     const view = await run(async () =>
@@ -109,9 +122,12 @@ export function AutopayCard({
           </Button>
         )}
         {autopay?.status === "pending" && autopay.approval_url && (
-          <ButtonLink href={autopay.approval_url} variant="primary">
+          <Button
+            variant="primary"
+            onClick={() => void visitSite(autopay.approval_url as string, onChanged)}
+          >
             {t("autopay.approve")}
-          </ButtonLink>
+          </Button>
         )}
         {autopay && isOpen && (
           <Button disabled={isBusy} onClick={() => void turnOff(autopay.id)}>

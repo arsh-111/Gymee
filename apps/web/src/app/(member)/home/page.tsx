@@ -18,9 +18,10 @@ export default function MemberHomePage() {
       }
     >
       <TrainerRequests />
-      <MemberAttendance />
-      <TodayWorkout />
-      <PlanSummary />
+      <MemberAttendance>
+        <TodayWorkout />
+        <PlanSummary />
+      </MemberAttendance>
     </MemberHomeScreen>
   );
 }

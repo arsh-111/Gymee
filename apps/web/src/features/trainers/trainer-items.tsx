@@ -70,7 +70,7 @@ function ItemRow({ item, onChanged }: { item: Assignment; onChanged: () => void 
           </span>{" "}
           {item.exercise ? (
             <Link
-              href={`/exercises/${item.exercise}`}
+              href={`/exercises/view?slug=${item.exercise}`}
               aria-label={`${label}: ${t("coaching.watch")}`}
             >
               {label}

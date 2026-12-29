@@ -203,7 +203,7 @@ function PaymentRow({
           <button
             type="button"
             className="link-button"
-            onClick={() => void run(() => openReceipt(payment.invoice_id as string))}
+            onClick={() => void run(() => openReceipt(payment))}
           >
             {payment.receipt_number}
           </button>

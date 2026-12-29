@@ -3,6 +3,7 @@
 Replaces a gym's paper ledger and gives everyone a free training account. One API
 (FastAPI, PostgreSQL) and one installable web app (Next.js) serve the owner, front desk,
 trainers, members, personal accounts, the entrance device and the platform administrator.
+The same screens are also built into an Android app.
 
 ## What you need
 
@@ -46,6 +47,17 @@ http://localhost:3000/dev/inbox.
 These are sample values for development only. The entrance device is set up from the
 owner's Settings → Devices and then opened on any browser at the link it gives.
 
+## The Android app
+
+```bash
+make up && make migrate && make seed
+make app                               # needs JDK 21 and the Android SDK
+```
+
+This makes `apps/android/app/build/outputs/apk/debug/app-debug.apk`, which signs in with the
+people above. Putting it on a phone, turning on notifications and publishing it are in
+`docs/runbooks/android-app.md`.
+
 ## What is fake in development
 
 Outside services sit behind an interface, and development and tests use a fake:
@@ -54,6 +66,7 @@ Outside services sit behind an interface, and development and tests use a fake:
 | --- | --- | --- |
 | WhatsApp | Messages go to `/dev/inbox` | Meta WhatsApp Cloud API, approved templates |
 | SMS fallback | Messages go to `/dev/inbox` | An Indian SMS provider with DLT templates |
+| Notifications on phones | Shown in `/dev/inbox` beside the message they go with | Google Firebase, or off (`PUSH_PROVIDER`) |
 | Payments | A test checkout at `/dev/pay/...` that sends signed webhooks | Razorpay (payment links, UPI AutoPay) |
 | File storage | A local folder in the `api-data` volume | S3-compatible object storage |
 
@@ -72,6 +85,8 @@ Release 2 features are behind switches (`FEATURE_ONLINE_PAYMENTS`, `FEATURE_AUTO
 | `make migrate` / `make migration name="add plan version"` | Apply or create a database change |
 | `make seed` | Sample gym, people and exercises. Development only |
 | `make client` | Regenerate the TypeScript client from the API after changing an endpoint |
+| `make app` | The Android app for testing. `make app task=bundleRelease` makes the file for Google Play |
+| `make app-files` | Only the screens the app carries, as plain files in `apps/web/out` |
 | `make format` | Fix formatting in both apps |
 | `make logs` | Follow the containers' logs |
 | `make load-test` | 100 gyms, 50,000 members, 20 check-ins a second, in its own database |
@@ -86,10 +101,12 @@ apps/api/            FastAPI app: app/modules/<area>/ router → service → rep
 apps/web/            Next.js app: src/app holds routes only, src/features/<area> holds the work
   src/messages/      All text on screen (en.json)
   tests/             unit (vitest) and e2e (Playwright)
+apps/android/        The Android app: shows the web app's screens from files on the phone
 packages/api-client/ TypeScript types generated from the API (never edit by hand)
 infra/               Dockerfiles, PostgreSQL scripts, load test
-docs/                runbooks (deploy, alerts, restore, payments, lost device), decisions,
-                     security review, Release 1 acceptance list
+docs/                runbooks (deploy, Android app, alerts, restore, payments, lost device,
+                     data breach), decisions, security review, Release 1 acceptance list,
+                     and compliance.md: the Indian and US rules and what answers each
 ```
 
 Rules every change must keep are in `CLAUDE.md`: gyms never see each other's data

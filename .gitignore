@@ -21,6 +21,7 @@ node_modules/
 dist/
 build/
 .next/
+apps/web/out/
 .vite/
 
 # IDE

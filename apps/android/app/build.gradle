@@ -1,0 +1,76 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+android {
+    namespace = "com.jymee.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.jymee.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode 1
+        versionName "1.0"
+        // Said here for Android 8, which allows plain http unless an app forbids it.
+        manifestPlaceholders = [plainHttp: false]
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildTypes {
+        debug {
+            // Test builds talk to a server on this computer over plain http.
+            manifestPlaceholders = [plainHttp: true]
+        }
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    // Google Play takes only signed files. The key stays outside the project
+    // (docs/runbooks/android-app.md).
+    if (project.hasProperty('JYMEE_UPLOAD_KEY_FILE')) {
+        signingConfigs {
+            release {
+                storeFile = file(JYMEE_UPLOAD_KEY_FILE)
+                storePassword = JYMEE_UPLOAD_KEY_PASSWORD
+                keyAlias = 'jymee'
+                keyPassword = JYMEE_UPLOAD_KEY_PASSWORD
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.release
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // AppLock. Versions before 1.4.0 miss the fingerprint reader on Android 9 and older.
+    implementation "androidx.biometric:biometric:1.4.0"
+    implementation project(':capacitor-android')
+}
+
+// The exact version of every library in the app, with those the libraries bring in, as
+// package-lock.json has for the web. After changing one: ./gradlew :app:dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+    lockFile = file("$rootDir/gradle.lockfile")
+    // An empty part of kotlin-stdlib that Gradle counts only once the rest is locked, and then refuses.
+    ignoredDependencies.add('org.jetbrains.kotlin:kotlin-stdlib-common')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

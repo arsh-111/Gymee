@@ -22,6 +22,11 @@ type Result =
 
 const DISMISSED_KEY = "gymee.location-asked";
 
+/** Checked in by this opening of the app, or by an earlier one during the same visit. */
+function isCheckedIn(result: Result | null): boolean {
+  return result === "checked_in" || result === "already_checked_in";
+}
+
 /** One reading with a 10-second limit, then dropped (B8, ATT-20). */
 function readLocationOnce(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) =>
@@ -73,7 +78,7 @@ export function LocationCheckIn({ onCheckedIn }: { onCheckedIn?: () => void }) {
     if (!answer) return;
     setResult(answer.result);
     setVisitId(answer.visit?.id ?? null);
-    if (answer.result === "checked_in") onCheckedIn?.();
+    if (isCheckedIn(answer.result)) onCheckedIn?.();
   }
 
   useEffect(() => {
@@ -118,7 +123,7 @@ export function LocationCheckIn({ onCheckedIn }: { onCheckedIn?: () => void }) {
         <p className="muted small">{t("checkin.ask_privacy")}</p>
         <FormError error={error} />
         <div className="row">
-          <Button variant="primary" disabled={isBusy} onClick={() => void setConsent(true)}>
+          <Button disabled={isBusy} onClick={() => void setConsent(true)}>
             {t("checkin.allow")}
           </Button>
           <Button
@@ -134,7 +139,7 @@ export function LocationCheckIn({ onCheckedIn }: { onCheckedIn?: () => void }) {
     );
   }
 
-  const isIn = result === "checked_in" || result === "already_checked_in";
+  const isIn = isCheckedIn(result);
   return (
     <Card className="stack">
       {result === null && <p className="muted">{t("checkin.checking")}</p>}

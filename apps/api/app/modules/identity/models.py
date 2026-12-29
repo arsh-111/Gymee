@@ -46,6 +46,7 @@ class UserSession(Base):
     user_id: Mapped[UUID]
     refresh_hash: Mapped[str] = mapped_column(Text)
     previous_refresh_hash: Mapped[str | None] = mapped_column(Text)
+    push_token: Mapped[str | None] = mapped_column(Text, unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -70,3 +71,5 @@ class Consent(Base):
     given_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     given_by_parent_name: Mapped[str | None] = mapped_column(Text)
+    # Where the parent got the link they agreed on: the proof that they, not the child, did.
+    given_by_parent_mobile: Mapped[str | None] = mapped_column(Text)

@@ -48,7 +48,7 @@ export function ExerciseSwipe({
             {isPreview ? (
               <span className={styles.card}>{face}</span>
             ) : (
-              <Link href={`/exercises/${slug}`} className={styles.card}>
+              <Link href={`/exercises/view?slug=${slug}`} className={styles.card}>
                 {face}
               </Link>
             )}

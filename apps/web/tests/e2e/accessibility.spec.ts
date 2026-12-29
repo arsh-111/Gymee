@@ -45,7 +45,7 @@ async function check(page: Page, paths: string[]): Promise<string[]> {
 }
 
 test("Pages anyone can open meet WCAG 2.1 AA", async ({ page }) => {
-  test.slow(); // eight pages, each checked in a fresh tab
+  test.slow(); // nine pages, each checked in a fresh tab
   const problems = await check(page, [
     "/",
     "/for-gyms",
@@ -53,6 +53,7 @@ test("Pages anyone can open meet WCAG 2.1 AA", async ({ page }) => {
     "/signup",
     "/forgot-password",
     "/privacy",
+    "/parent",
     "/invite/not-a-real-invitation",
     "/entrance",
   ]);
@@ -82,7 +83,7 @@ test("The owner's pages meet WCAG 2.1 AA", async ({ page }) => {
   await page.goto("/staff/members");
   await page.getByRole("searchbox", { name: "Search members" }).fill("Rohan Mehta");
   await page.getByRole("link", { name: "Rohan Mehta" }).first().click();
-  problems.push(...(await problemsOn(page, "/staff/members/[id]")));
+  problems.push(...(await problemsOn(page, "/staff/members/view")));
   expect(problems).toEqual([]);
 });
 
@@ -98,7 +99,7 @@ test("A member's pages meet WCAG 2.1 AA", async ({ page }) => {
     "/fees",
     "/account",
     "/exercises",
-    `/exercises/${EXERCISE}`,
+    `/exercises/view?slug=${EXERCISE}`,
     "/join",
     "/start",
   ]);
@@ -113,7 +114,7 @@ test("A trainer's pages meet WCAG 2.1 AA", async ({ page }) => {
     .getByRole("link", { name: /Rohan Mehta/ })
     .first()
     .click();
-  problems.push(...(await problemsOn(page, "/trainer/trainees/[id]")));
+  problems.push(...(await problemsOn(page, "/trainer/trainees/view")));
   expect(problems).toEqual([]);
 });
 
@@ -127,7 +128,7 @@ test("The platform administrator's and the reviewer's pages meet WCAG 2.1 AA", a
   const problems = await check(page, [
     "/platform",
     "/platform/exercises",
-    `/platform/exercises/${EXERCISE}`,
+    `/platform/exercises/view?slug=${EXERCISE}`,
   ]);
   const reviewer = await (await browser.newContext()).newPage();
   await signIn(reviewer, REVIEWER);

@@ -69,11 +69,16 @@ def save_profile(session: Session, *, user_id: UUID, answers: dict[str, Any], he
 
 def set_health_consent(session: Session, user_id: UUID, is_given: bool) -> None:
     """B11: health consent can be withdrawn at any time. Withdrawing it erases the
-    health answers at once; the other four answers stay."""
+    health answers at once, allergies included; the other answers stay."""
     if is_given:
         identity.record_consent(session, user_id, HEALTH)
         return
     identity.withdraw_consent(session, user_id, HEALTH)
+    identity.privacy.erase_health_answers(session, user_id)
+
+
+@identity.privacy.erases_health_answers
+def _erase_conditions(session: Session, user_id: UUID) -> None:
     profile = session.get(FitnessProfile, user_id, with_for_update=True)
     if profile is not None and profile.conditions != NOT_SAID:
         profile.conditions = NOT_SAID

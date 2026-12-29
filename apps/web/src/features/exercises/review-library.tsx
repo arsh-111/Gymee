@@ -41,7 +41,7 @@ export function ReviewLibrary() {
           <div className="stack">
             {canCorrect && (
               <p>
-                <Link href="/platform/exercises/new">{t("review.add_exercise")}</Link>
+                <Link href="/platform/exercises/view?slug=new">{t("review.add_exercise")}</Link>
               </p>
             )}
             <h2>{t("review.exercises", { count: data.exercises.length })}</h2>
@@ -148,7 +148,7 @@ function WaitingExercise({
           </Button>
         )}
         {canCorrect && (
-          <Link href={`/platform/exercises/${entry.slug}`}>{t("review.correct")}</Link>
+          <Link href={`/platform/exercises/view?slug=${entry.slug}`}>{t("review.correct")}</Link>
         )}
       </div>
     </Card>

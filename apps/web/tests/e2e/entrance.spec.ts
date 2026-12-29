@@ -77,6 +77,10 @@ test("The owner adds an entrance device; it checks a printed card online and off
   const { code: card } = (await (await issued).json()) as { code: string };
   await expect(page.getByText("New card ready.", { exact: false })).toBeVisible();
   await shot(page, "card-print");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 }), "only the card is printed").toBeHidden();
+  await page.emulateMedia({ media: null });
 
   // AUTH-6: the owner adds the device; the link signs the device in.
   const ownerContext = await browser.newContext({

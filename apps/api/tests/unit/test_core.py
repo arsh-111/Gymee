@@ -38,6 +38,7 @@ def test_production_refuses_sample_secrets() -> None:
             STORAGE_PROVIDER="s3",
             MESSAGING_PROVIDER="whatsapp",
             GOOGLE_SIGN_IN_PROVIDER="off",
+            PUSH_PROVIDER="off",
             S3_ACCESS_KEY="real",
             S3_SECRET_KEY="real",
         )
@@ -55,6 +56,7 @@ def test_production_refuses_online_payments_without_every_gateway_key() -> None:
         "PAYMENTS_PROVIDER": "razorpay",
         "FEATURE_ONLINE_PAYMENTS": True,
         "GOOGLE_SIGN_IN_PROVIDER": "off",
+        "PUSH_PROVIDER": "off",
     }
     with pytest.raises(ValueError, match="RAZORPAY_WEBHOOK_SECRET, PAYMENTS_GYM_ID"):
         Settings(**real, RAZORPAY_KEY_ID="rzp_live_x", RAZORPAY_KEY_SECRET="k")  # type: ignore[arg-type]
@@ -71,6 +73,7 @@ def test_production_refuses_the_fake_google_and_google_without_its_client() -> N
         "S3_ACCESS_KEY": "real-access",
         "S3_SECRET_KEY": "real-secret",
         "MESSAGING_PROVIDER": "whatsapp",
+        "PUSH_PROVIDER": "off",
     }
     with pytest.raises(ValueError, match="GOOGLE_SIGN_IN_PROVIDER"):
         Settings(**real, GOOGLE_SIGN_IN_PROVIDER="fake")  # type: ignore[arg-type]
@@ -78,3 +81,22 @@ def test_production_refuses_the_fake_google_and_google_without_its_client() -> N
         Settings(**real, GOOGLE_SIGN_IN_PROVIDER="google", GOOGLE_CLIENT_ID="id")  # type: ignore[arg-type]
     ready = Settings(**real, GOOGLE_SIGN_IN_PROVIDER="google", GOOGLE_CLIENT_ID="id", GOOGLE_CLIENT_SECRET="s")  # type: ignore[arg-type]
     assert ready.GOOGLE_SIGN_IN_PROVIDER == "google"
+
+
+def test_production_refuses_the_fake_notifications_and_firebase_without_its_key() -> None:
+    real = {
+        "APP_ENV": "production",
+        "SESSION_SECRET": "s" * 40,
+        "FIELD_ENCRYPTION_KEY": "f" * 40,
+        "STORAGE_PROVIDER": "s3",
+        "S3_ACCESS_KEY": "real-access",
+        "S3_SECRET_KEY": "real-secret",
+        "MESSAGING_PROVIDER": "whatsapp",
+        "GOOGLE_SIGN_IN_PROVIDER": "off",
+    }
+    with pytest.raises(ValueError, match="PUSH_PROVIDER"):
+        Settings(**real, PUSH_PROVIDER="fake")  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="FIREBASE_SERVICE_ACCOUNT"):
+        Settings(**real, PUSH_PROVIDER="firebase")  # type: ignore[arg-type]
+    ready = Settings(**real, PUSH_PROVIDER="firebase", FIREBASE_SERVICE_ACCOUNT="{}")  # type: ignore[arg-type]
+    assert ready.PUSH_PROVIDER == "firebase"

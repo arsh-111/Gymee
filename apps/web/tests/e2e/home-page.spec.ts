@@ -24,6 +24,47 @@ test("The public home page shows the app and leads to sign-up and sign-in", asyn
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test("The privacy notice shows every part, and its contents list leads to them", async ({
+  page,
+}) => {
+  await page.goto("/signup");
+  await page.getByRole("link", { name: "Read the privacy notice" }).click();
+  await expect(page).toHaveTitle(/^Privacy notice and policy/); // Google Play looks for it.
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy notice" })).toBeVisible();
+  // A sentence missing from the translation file would show its key.
+  await expect(page.getByText(/privacy\.\w+/)).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(16);
+
+  // Folded on a phone, always open beside the text on a wide screen.
+  const folded = page.getByText("On this page").and(page.locator("summary"));
+  if (await folded.isVisible()) await folded.click();
+  await page.getByRole("link", { name: "Contact and complaints" }).click();
+  await expect(page.getByRole("heading", { name: "15. Contact and complaints" })).toBeInViewport();
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, "the page is wider than the screen").toBeLessThanOrEqual(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot(page, "privacy-notice");
+  // One step back leaves the notice, whichever parts were opened.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/signup$/);
+});
+
+test("The privacy notice prints as a document, without the page's header and footer", async ({
+  page,
+}) => {
+  await page.goto("/privacy");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy notice" })).toBeVisible();
+  await expect(
+    page.getByText("The officer's name, postal address and email address"),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get started" })).toBeHidden();
+  await expect(page.getByRole("link", { name: "Create an account" })).toBeHidden();
+});
+
 test("Each feature tab changes the phone, by click and by arrow key", async ({ page }) => {
   await page.goto("/");
   const panel = page.getByRole("tabpanel");

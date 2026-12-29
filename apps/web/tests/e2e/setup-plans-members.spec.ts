@@ -85,6 +85,9 @@ test("A new gym's owner finishes setup and sets a fee, and a new member finishes
 test("The owner imports ledger entries and corrects the rows with errors", async ({ page }) => {
   await signInWithPassword(page, SEED.owner.mobile, SEED.owner.password);
   await page.goto("/staff/members/import");
+  const sample = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download a sample file" }).click();
+  expect((await sample).suggestedFilename()).toBe("ledger-sample.csv");
   const [good, bad] = [randomMobile(), randomMobile()];
   const withErrors = `name,mobile,plan_months,starts_on\nLedger One,${good},3,01/11/2026\n,${bad.slice(0, 5)},5,31/02/2026\n`;
   await page.getByLabel("Spreadsheet (CSV or XLSX)").setInputFiles({

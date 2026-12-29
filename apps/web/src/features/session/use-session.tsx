@@ -1,7 +1,7 @@
 "use client";
 
 import { reloadTo } from "@/lib/navigation";
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useEffect, useMemo } from "react";
 import type { components } from "@gymee/api-client";
 import { api, getActiveGymId, setActiveGymId, unwrap } from "@/lib/api";
 import { useApi, type Loadable } from "@/lib/use-api";
@@ -20,6 +20,14 @@ const SessionContext = createContext<Session | null>(null);
 /** Loads the signed-in person once for a whole area of the app. */
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const me = useApi(async () => unwrap(await api.GET("/api/v1/me")), []);
+  // A gym kept on this device after the person left it, or named by an old notification:
+  // every request would ask for it and be refused.
+  useEffect(() => {
+    const wanted = getActiveGymId();
+    if (!me.data || !wanted || me.data.gyms.some((g) => g.gym_id === wanted)) return;
+    setActiveGymId(null);
+    reloadTo(window.location.pathname + window.location.search);
+  }, [me.data]);
   const value = useMemo<Session>(() => {
     const gyms = me.data?.gyms ?? [];
     const wanted = getActiveGymId();

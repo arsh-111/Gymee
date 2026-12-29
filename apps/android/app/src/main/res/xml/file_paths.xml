@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only files the app may lend to another app: a photo being taken by the camera, and a
+     receipt or download being opened or sent (src/lib/files.ts). -->
+<paths>
+    <external-files-path name="photos" path="Pictures/" />
+    <cache-path name="shared" path="shared/" />
+</paths>

@@ -395,6 +395,18 @@ def describe_visit(visit: Visit) -> dict[str, Any]:
     }
 
 
+@identity.privacy.exports("visits")
+def _export_visits(session: Session, user_id: UUID) -> list[dict[str, Any]]:
+    """USR-15: every visit to every gym, cancelled ones marked."""
+    kept = ("visit_on", "started_at", "ended_at", "method", "is_counted", "cancel_reason", "correction_reason")
+    visits = []
+    for member in members.own_records(session, user_id):
+        gym = gyms.get_gym(session, member.gym_id).name
+        rows = session.scalars(select(Visit).where(Visit.member_id == member.id).order_by(Visit.started_at))
+        visits += [{"gym": gym, **{k: v for k, v in describe_visit(row).items() if k in kept}} for row in rows]
+    return visits
+
+
 def visit_days(session: Session, member_id: UUID, first: date, last: date) -> set[date]:
     return set(
         session.scalars(

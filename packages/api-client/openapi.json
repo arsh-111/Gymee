@@ -1414,6 +1414,18 @@
       },
       "CodeRequest": {
         "properties": {
+          "date_of_birth": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Of Birth"
+          },
           "mobile": {
             "maxLength": 20,
             "title": "Mobile",
@@ -2167,6 +2179,42 @@
           "food_preference"
         ],
         "title": "DietPreferences",
+        "type": "object"
+      },
+      "DietPreferencesIn": {
+        "properties": {
+          "allergies": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Allergies",
+            "type": "string"
+          },
+          "food_preference": {
+            "enum": [
+              "vegetarian",
+              "eggetarian",
+              "non_vegetarian",
+              "vegan"
+            ],
+            "title": "Food Preference",
+            "type": "string"
+          },
+          "foods_avoided": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Foods Avoided",
+            "type": "string"
+          },
+          "health_consent": {
+            "default": false,
+            "title": "Health Consent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "food_preference"
+        ],
+        "title": "DietPreferencesIn",
         "type": "object"
       },
       "Done": {
@@ -4663,6 +4711,11 @@
       },
       "LoginResult": {
         "properties": {
+          "is_waiting_for_parent": {
+            "default": false,
+            "title": "Is Waiting For Parent",
+            "type": "boolean"
+          },
           "second_factor_required": {
             "default": false,
             "title": "Second Factor Required",
@@ -6645,17 +6698,17 @@
             ],
             "title": "Gender"
           },
-          "parent_name": {
+          "parent_mobile": {
             "anyOf": [
               {
-                "maxLength": 120,
+                "maxLength": 20,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Parent Name"
+            "title": "Parent Mobile"
           }
         },
         "required": [
@@ -6773,6 +6826,67 @@
           "size"
         ],
         "title": "Pad",
+        "type": "object"
+      },
+      "ParentAgrees": {
+        "properties": {
+          "date_of_birth": {
+            "format": "date",
+            "title": "Date Of Birth",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "name",
+          "date_of_birth"
+        ],
+        "title": "ParentAgrees",
+        "type": "object"
+      },
+      "ParentAsked": {
+        "properties": {
+          "child_name": {
+            "title": "Child Name",
+            "type": "string"
+          },
+          "has_agreed": {
+            "title": "Has Agreed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "child_name",
+          "has_agreed"
+        ],
+        "title": "ParentAsked",
+        "type": "object"
+      },
+      "ParentLink": {
+        "properties": {
+          "token": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ParentLink",
         "type": "object"
       },
       "PasswordLogin": {
@@ -7920,6 +8034,24 @@
         "title": "ProfileIn",
         "type": "object"
       },
+      "ProfileSaved": {
+        "properties": {
+          "is_sent": {
+            "title": "Is Sent",
+            "type": "boolean"
+          },
+          "is_waiting_for_parent": {
+            "default": false,
+            "title": "Is Waiting For Parent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_sent"
+        ],
+        "title": "ProfileSaved",
+        "type": "object"
+      },
       "Progress": {
         "properties": {
           "done": {
@@ -7968,6 +8100,28 @@
           "member_id"
         ],
         "title": "ProposeIn",
+        "type": "object"
+      },
+      "PushToken": {
+        "properties": {
+          "token": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "PushToken",
         "type": "object"
       },
       "QrKeyIn": {
@@ -9058,17 +9212,17 @@
             "title": "Name",
             "type": "string"
           },
-          "parent_name": {
+          "parent_mobile": {
             "anyOf": [
               {
-                "maxLength": 120,
+                "maxLength": 20,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Parent Name"
+            "title": "Parent Mobile"
           }
         },
         "required": [
@@ -11822,7 +11976,28 @@
     },
     "/api/v1/auth/refresh": {
       "post": {
+        "description": "Renew the session. Sending the same Idempotency-Key again after a lost answer is safe.",
         "operationId": "refresh_api_v1_auth_refresh_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 8,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -11836,6 +12011,16 @@
           },
           "401": {
             "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Refresh",
@@ -11846,7 +12031,7 @@
     },
     "/api/v1/auth/signup": {
       "post": {
-        "description": "USR-9: a free account with no gym.",
+        "description": "USR-9: a free account with no gym. Under 18, a parent agrees first.",
         "operationId": "sign_up_api_v1_auth_signup_post",
         "requestBody": {
           "content": {
@@ -14026,7 +14211,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DietPreferences"
+                "$ref": "#/components/schemas/DietPreferencesIn"
               }
             }
           },
@@ -14301,7 +14486,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationSent"
+                  "$ref": "#/components/schemas/ProfileSaved"
                 }
               }
             },
@@ -14326,7 +14511,7 @@
     },
     "/api/v1/me/promotions": {
       "put": {
-        "description": "MSG-7: stop or allow promotional messages. Payment notices still go out.",
+        "description": "MSG-7: stop or allow offers, in every gym at once. Payment notices still go out.",
         "operationId": "set_promotions_api_v1_me_promotions_put",
         "requestBody": {
           "content": {
@@ -14356,6 +14541,41 @@
         "summary": "Set Promotions",
         "tags": [
           "reminders"
+        ]
+      }
+    },
+    "/api/v1/me/push-token": {
+      "put": {
+        "description": "MSG-8: the phone app says where its notifications go, or null to turn them off.",
+        "operationId": "set_push_token_api_v1_me_push_token_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushToken"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Push Token",
+        "tags": [
+          "sign-in"
         ]
       }
     },
@@ -15787,6 +16007,118 @@
         "summary": "List Messages",
         "tags": [
           "messages"
+        ]
+      }
+    },
+    "/api/v1/parent-consent/agree": {
+      "post": {
+        "description": "Part A \"Privacy\": a parent agrees for their child.",
+        "operationId": "agree_as_parent_api_v1_parent_consent_agree_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParentAgrees"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Agree As Parent",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/v1/parent-consent/open": {
+      "post": {
+        "description": "Part A \"Privacy\": what the link on a parent's phone asks. 410 once it has expired.",
+        "operationId": "open_parent_link_api_v1_parent_consent_open_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParentLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParentAsked"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Parent Link",
+        "tags": [
+          "sign-in"
+        ]
+      }
+    },
+    "/api/v1/parent-consent/withdraw": {
+      "post": {
+        "description": "Part A \"Privacy\": a parent takes their consent back, which closes the child's account.",
+        "operationId": "take_back_as_parent_api_v1_parent_consent_withdraw_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParentLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Take Back As Parent",
+        "tags": [
+          "sign-in"
         ]
       }
     },

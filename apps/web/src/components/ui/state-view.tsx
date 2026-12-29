@@ -79,20 +79,37 @@ export function ErrorState({
 
 export function Banner({
   tone,
+  ref,
   children,
 }: {
   tone: "ok" | "warn" | "bad";
+  ref?: React.Ref<HTMLDivElement>;
   children: React.ReactNode;
 }) {
   const toneClass = { ok: styles.bannerOk, warn: styles.bannerWarn, bad: styles.bannerBad }[tone];
   return (
-    <div className={`${styles.banner} ${toneClass}`} role={tone === "bad" ? "alert" : "status"}>
+    <div
+      ref={ref}
+      className={`${styles.banner} ${toneClass}`}
+      role={tone === "bad" ? "alert" : "status"}
+    >
       {children}
     </div>
   );
 }
 
+// Outside the component, so it runs when an error appears and not at every key press after it.
+function bringIntoView(element: HTMLElement | null) {
+  element?.scrollIntoView({ block: "nearest" });
+}
+
+/** Why the last action failed. On a phone a form can be longer than the screen, and the button
+ * far below this, so it comes into view by itself. */
 export function FormError({ error }: { error: ApiError | null | undefined }) {
   if (!error) return null;
-  return <Banner tone="bad">{error.userMessage}</Banner>;
+  return (
+    <Banner tone="bad" ref={bringIntoView}>
+      {error.userMessage}
+    </Banner>
+  );
 }

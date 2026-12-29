@@ -24,11 +24,15 @@ from app.modules.members.events import MemberLeft, publish_member_left
 from app.modules.members.models import Member
 from app.modules.members.service import (
     create_period,
+    current_period,
     find_member_by_mobile,
     find_member_for_user,
+    own_records,
     period_views,
     refresh_status,
 )
+from app.modules.messages import service as messages
+from app.modules.plans import service as plans
 
 
 @dataclass(frozen=True)
@@ -125,6 +129,17 @@ def approve_join_request(
     _admit(session, gym_id=gym_id, member=member, user_id=request.user_id, actor_id=actor_id, action="member.approved")
     gyms.record_decision(session, request, status="approved", actor_id=actor_id, member_id=member.id)
     refresh_status(session, gym_id, member.id)
+    period = current_period(session, member.id)
+    messages.notify_member(
+        session,
+        gym_id=gym_id,
+        member_id=member.id,
+        mobile=member.mobile,
+        name=member.name,
+        template="join_approved",
+        params={"plan": plans.get_plan(session, gym_id, period.plan_id if period else plan_id).name},
+        dedupe_key=f"approved:{request.id}",
+    )
     return member.id
 
 
@@ -158,39 +173,37 @@ def leave_gym(session: Session, *, user_id: UUID, gym_id: UUID) -> None:
 
 @identity.privacy.exports("gym_records")
 def _export_gym_records(session: Session, user_id: UUID) -> list[dict[str, Any]]:
-    """Each gym's record of the person, as the gym holds it, with its periods."""
-    records = []
-    for gym_id in gyms.member_gym_ids(session, user_id):
-        with acting_in_gym(session, gym_id):
-            member = find_member_for_user(session, gym_id, user_id)
-            if member is None:
-                continue
-            records.append(
+    """Each gym's record of the person, as the gym holds it, with its periods and the
+    messages it sent them."""
+    return [
+        {
+            "gym": gyms.get_gym(session, member.gym_id).name,
+            "name": member.name,
+            "mobile": member.mobile,
+            "date_of_birth": member.date_of_birth,
+            "emergency_name": member.emergency_name,
+            "emergency_mobile": member.emergency_mobile,
+            "email": member.email,
+            "address": member.address,
+            "gender": member.gender,
+            "has_photo": member.photo_key is not None,
+            "gets_offers": not member.promo_opt_out,
+            "joined_on": member.joined_on,
+            "left_at": member.left_at,
+            "periods": [
                 {
-                    "gym": gyms.get_gym(session, gym_id).name,
-                    "name": member.name,
-                    "mobile": member.mobile,
-                    "date_of_birth": member.date_of_birth,
-                    "emergency_name": member.emergency_name,
-                    "emergency_mobile": member.emergency_mobile,
-                    "email": member.email,
-                    "address": member.address,
-                    "gender": member.gender,
-                    "joined_on": member.joined_on,
-                    "left_at": member.left_at,
-                    "periods": [
-                        {
-                            "starts_on": p.starts_on,
-                            "ends_on": p.ends_on,
-                            "price_paise": p.price_paise,
-                            "is_paid": p.is_activated,
-                            "balance_paise": p.balance_paise,
-                        }
-                        for p in period_views(session, member.id)
-                    ],
+                    "starts_on": p.starts_on,
+                    "ends_on": p.ends_on,
+                    "price_paise": p.price_paise,
+                    "is_paid": p.is_activated,
+                    "balance_paise": p.balance_paise,
                 }
-            )
-    return records
+                for p in period_views(session, member.id)
+            ],
+            "messages": messages.messages_to(session, member.gym_id, member.id),
+        }
+        for member in own_records(session, user_id)
+    ]
 
 
 @identity.privacy.erases

@@ -295,11 +295,12 @@ def own_diet(user: CurrentUser) -> dict[str, Any]:
 
 
 @router.put("/me/diet-preferences", response_model=schemas.DietPreferences)
-def save_diet_preferences(body: schemas.DietPreferences, user: CurrentUser) -> dict[str, Any] | None:
+def save_diet_preferences(body: schemas.DietPreferencesIn, user: CurrentUser) -> dict[str, Any] | None:
     return trainers.save_preferences(
         user.session,
         user.user_id,
         food_preference=body.food_preference,
         allergies=body.allergies,
         foods_avoided=body.foods_avoided,
+        health_consent=body.health_consent,
     )

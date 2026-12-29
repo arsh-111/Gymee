@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SelectField, TextField } from "@/components/ui/field";
+import { CheckboxField, SelectField, TextField } from "@/components/ui/field";
 import { Banner, FormError, StateView } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
 import { useSession } from "@/features/session/use-session";
@@ -70,24 +70,47 @@ function PlanView({ plan }: { plan: Plan }) {
 
 /** Member side (APP-6): their food answers and the newest plan from their trainer. */
 export function OwnDiet() {
-  const isOn = useSession().activeGym?.features.diet_plans ?? false;
+  const { me, activeGym } = useSession();
+  const isOn = activeGym?.features.diet_plans ?? false;
   const diet = useApi(async () => (isOn ? unwrap(await api.GET("/api/v1/me/diet")) : null), [isOn]);
   if (!isOn) return null;
   return (
     <StateView loadable={diet}>
-      {(data) => (data ? <OwnDietCard diet={data} onSaved={diet.reload} /> : null)}
+      {(data) =>
+        data ? (
+          <OwnDietCard
+            diet={data}
+            hasHealthConsent={me.data?.consents.includes("health_data") ?? false}
+            onSaved={() => {
+              diet.reload();
+              me.reload();
+            }}
+          />
+        ) : null
+      }
     </StateView>
   );
 }
 
-function OwnDietCard({ diet, onSaved }: { diet: Diet; onSaved: () => void }) {
+function OwnDietCard({
+  diet,
+  hasHealthConsent,
+  onSaved,
+}: {
+  diet: Diet;
+  hasHealthConsent: boolean;
+  onSaved: () => void;
+}) {
   const [values, setValues] = useState({
     food_preference: diet.preferences?.food_preference ?? "vegetarian",
     allergies: diet.preferences?.allergies ?? "",
     foods_avoided: diet.preferences?.foods_avoided ?? "",
   });
+  const [isAgreed, setIsAgreed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const { isBusy, error, run } = useFormAction();
+  // B11: allergies are a health answer, kept only with that separate consent.
+  const needsConsent = !hasHealthConsent && values.allergies.trim() !== "";
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -98,6 +121,7 @@ function OwnDietCard({ diet, onSaved }: { diet: Diet; onSaved: () => void }) {
             food_preference: values.food_preference,
             allergies: values.allergies.trim(),
             foods_avoided: values.foods_avoided.trim(),
+            health_consent: isAgreed,
           },
         }),
       ),
@@ -135,6 +159,13 @@ function OwnDietCard({ diet, onSaved }: { diet: Diet; onSaved: () => void }) {
           value={values.foods_avoided}
           onChange={(e) => setValues({ ...values, foods_avoided: e.target.value })}
         />
+        {needsConsent && (
+          <CheckboxField
+            label={t("diet.health_consent")}
+            checked={isAgreed}
+            onChange={(e) => setIsAgreed(e.target.checked)}
+          />
+        )}
         <div>
           <Button type="submit" disabled={isBusy}>
             {isBusy ? t("common.saving") : t("diet.save")}

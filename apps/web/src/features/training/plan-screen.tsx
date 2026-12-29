@@ -106,7 +106,7 @@ function ScheduleView({
                   <li key={`${item.exercise}-${position}`} className={styles.item}>
                     <ExerciseStill slug={item.exercise} className={styles.itemStill} />
                     <span className={styles.itemText}>
-                      <Link href={`/exercises/${item.exercise}`}>{item.name}</Link>
+                      <Link href={`/exercises/view?slug=${item.exercise}`}>{item.name}</Link>
                       <span className="muted small">{setsText(item)}</span>
                     </span>
                     {nextText(item) && <span className={styles.hint}>{nextText(item)}</span>}

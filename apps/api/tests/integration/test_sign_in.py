@@ -1,8 +1,9 @@
 """AUTH-1 to AUTH-5, USR-1, USR-9."""
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app.core import security
 from app.core.clock import clock
@@ -100,7 +101,7 @@ def test_owner_needs_password_and_a_code_on_a_new_device() -> None:
     assert refused.json()["code"] == "password_required"
 
     first = c.post("/api/v1/auth/login", json={"mobile": mobile, "password": "owner-pass-1"}).json()
-    assert first == {"signed_in": False, "second_factor_required": True}
+    assert first["signed_in"] is False and first["second_factor_required"] is True
     done = c.post("/api/v1/auth/login/second-factor", json={"mobile": mobile, "code": latest_code(mobile)})
     assert done.json()["signed_in"] is True
 
@@ -136,6 +137,44 @@ def test_refresh_rotates_and_a_reused_token_ends_every_session() -> None:
     assert c.get("/api/v1/me").status_code == 401
 
 
+def _signed_in_with_code() -> TestClient:
+    mobile = user_mobile(make_user())
+    c = client()
+    _request_code(c, mobile)
+    c.post("/api/v1/auth/otp/verify", json={"mobile": mobile, "code": latest_code(mobile)})
+    return c
+
+
+def _holding(refresh_token: str) -> TestClient:
+    c = client()
+    c.cookies.set("refresh_token", refresh_token, path="/api/v1/auth")
+    return c
+
+
+def test_renewing_again_after_a_lost_answer_is_not_a_stolen_token() -> None:
+    # A phone that lost signal still holds the old token and asks again with the same key.
+    c = _signed_in_with_code()
+    old_refresh = c.cookies["refresh_token"]
+    attempt = {"Idempotency-Key": "attempt-0001"}
+    assert c.post("/api/v1/auth/refresh", headers=attempt).status_code == 200
+
+    phone = _holding(old_refresh)
+    again = phone.post("/api/v1/auth/refresh", headers=attempt)
+    assert again.status_code == 200 and again.cookies["refresh_token"] == c.cookies["refresh_token"]
+    assert phone.get("/api/v1/me").status_code == 200
+
+
+@pytest.mark.parametrize("key", ["attempt-0002", None])
+def test_an_old_token_without_the_phones_own_key_ends_every_session(key: str | None) -> None:
+    c = _signed_in_with_code()
+    old_refresh = c.cookies["refresh_token"]
+    assert c.post("/api/v1/auth/refresh", headers={"Idempotency-Key": "attempt-0001"}).status_code == 200
+
+    thief = _holding(old_refresh)
+    assert thief.post("/api/v1/auth/refresh", headers={"Idempotency-Key": key} if key else {}).status_code == 401
+    assert c.get("/api/v1/me").status_code == 401
+
+
 def test_logout_all_ends_every_device() -> None:
     user_id = make_user()
     phone, laptop = client(user_id), client(user_id)
@@ -166,25 +205,7 @@ def test_sign_up_without_a_gym_and_one_account_per_number() -> None:
     assert c2.get("/api/v1/me").json()["user_id"] == me["user_id"]
 
 
-def test_under_18s_need_a_parent_to_agree() -> None:
-    mobile = next_mobile()
-    c = client()
-    _request_code(c, mobile, "signup")
-    birth = date(clock.now().year - 15, 1, 1).isoformat()
-    body = {
-        "mobile": mobile,
-        "code": latest_code(mobile),
-        "name": "Kid",
-        "date_of_birth": birth,
-        "accepted_notice": True,
-    }
-    response = c.post("/api/v1/auth/signup", json=body)
-    assert response.status_code == 422 and response.json()["code"] == "parent_consent_required"
-
-
 def test_changes_without_the_same_site_header_are_refused() -> None:
-    from fastapi.testclient import TestClient
-
     from app.main import app
 
     response = TestClient(app).post("/api/v1/auth/otp/request", json={"mobile": next_mobile()})

@@ -1,14 +1,18 @@
 """Phase 8: the five questions (USR-10, B11 health consent) and the person's data download
 and deletion (USR-15, Part A "Privacy")."""
 
+import json
 from typing import Any
 from uuid import UUID
 
+import pytest
 from sqlalchemy import text
 
+from app import admin
 from app.core.db import scoped_session
 from tests.factories import (
     client,
+    deliver_messages,
     finish_setup,
     latest_code,
     make_gym,
@@ -107,8 +111,13 @@ def test_the_owner_and_front_desk_never_see_a_members_health_answers() -> None:
 
 
 def test_a_person_downloads_their_data() -> None:
-    _, person, _ = member_of_gym("Download Person")
+    gym, person, member_id = member_of_gym("Download Person")
     answer(person)
+    came = client(gym.front_desk_id).post(
+        "/api/v1/visits/manual", json={"member_id": member_id}, headers={"Idempotency-Key": "their-one-visit"}
+    )
+    assert came.status_code == 200, came.text
+    deliver_messages()
     response = client(person).get("/api/v1/me/data")
     assert response.status_code == 200
     assert "attachment" in response.headers["content-disposition"]
@@ -120,6 +129,12 @@ def test_a_person_downloads_their_data() -> None:
     assert [r["status"] for r in data["join_requests"]] == ["approved"]
     record = data["gym_records"][0]
     assert record["gym"] == "Iron House Gym" and record["periods"][0]["is_paid"] is True
+    # Part A "Privacy": everything the gym and the app keep, not only the profile.
+    assert [m["about"] for m in record["messages"]][-1] == "receipt"
+    paid = data["payments"][0]["fees"][0]
+    assert paid["amount_paise"] == 250_000 and paid["receipt_number"]
+    assert data["visits"][0]["gym"] == "Iron House Gym" and data["visits"][0]["is_counted"] is True
+    assert data["sign_ins"][0]["ended_at"] is None
     # Someone else's download holds none of this.
     assert client(make_user("Other")).get("/api/v1/me/data").json()["gym_records"] == []
 
@@ -193,3 +208,26 @@ def test_a_person_without_a_gym_can_delete_their_account() -> None:
     c.post("/api/v1/me/delete/send-code")
     assert c.post("/api/v1/me/delete", json={"code": latest_code(mobile)}).status_code == 200
     assert client(person).get("/api/v1/me").status_code == 401
+
+
+def test_the_operator_helps_someone_who_wrote_to_us_and_cannot_sign_in(capsys: pytest.CaptureFixture[str]) -> None:
+    gym, person, member_id = member_of_gym("Writing Person")
+    mobile = client(person).get("/api/v1/me").json()["mobile"]
+    signed_in = client(person)
+
+    def run(command: str) -> tuple[int, str]:
+        capsys.readouterr()
+        return admin.main([command, "--mobile", mobile]), capsys.readouterr().out
+
+    assert run("sign-out-person")[0] == 0
+    assert signed_in.get("/api/v1/me").status_code == 401
+
+    code, printed = run("export-person")
+    copy = json.loads(printed)
+    assert code == 0 and copy["account"]["name"] == "Writing Person"
+    assert copy["gym_records"][0]["mobile"] == mobile and len(copy["payments"][0]["fees"]) == 1
+
+    assert run("erase-person")[0] == 0
+    detail = client(gym.owner_id).get(f"/api/v1/members/{member_id}").json()
+    assert detail["has_account"] is False
+    assert run("erase-person")[0] == 1  # No account uses this number any more.

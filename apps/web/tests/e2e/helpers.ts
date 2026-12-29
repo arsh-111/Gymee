@@ -5,6 +5,7 @@ import {
   type APIRequestContext,
   type Browser,
   type BrowserContext,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -23,14 +24,18 @@ export const test = base.extend<{ policyGuard: void }>({
         });
       };
       watch(context);
+      const opened: BrowserContext[] = [];
       const openContext = browser.newContext.bind(browser);
       browser.newContext = async (...options) => {
-        const opened = await openContext(...options);
-        watch(opened);
-        return opened;
+        const another = await openContext(...options);
+        watch(another);
+        opened.push(another);
+        return another;
       };
       await use();
       browser.newContext = openContext;
+      // Left open, these pages slow every later test, until some run out of time.
+      await Promise.all(opened.map((other) => other.close()));
       expect(violations, "pages broke the content security policy").toEqual([]);
     },
     { auto: true },
@@ -140,9 +145,15 @@ export async function signInWithPassword(page: Page, mobile: string, password: s
   }
 }
 
+/** A picture of the whole page, to compare with the mockup. Chrome refuses very tall ones, and
+ * lists such as payments grow with every run of the tests, so a long page is cut off. */
 export async function shot(page: Page, name: string): Promise<void> {
   const project = test_info_project(page);
-  await page.screenshot({ path: `test-results/screens/${name}-${project}.png`, fullPage: true });
+  await page.screenshot({
+    path: `test-results/screens/${name}-${project}.png`,
+    fullPage: true,
+    clip: { x: 0, y: 0, width: 4000, height: 6000 },
+  });
 }
 
 function test_info_project(page: Page): string {
@@ -278,6 +289,21 @@ export async function answerFiveQuestions(person: Page): Promise<void> {
   await shot(person, "five-questions");
   await person.getByRole("button", { name: "Save my answers" }).click();
   await person.waitForURL("**/home");
+}
+
+/** Two answers to one question look the same: neither is pushed (India's dark-pattern
+ * guidelines, California's CCPA rules). */
+export async function expectEqualWeight(yes: Locator, no: Locator): Promise<void> {
+  const look = (button: Locator) =>
+    button.evaluate((element) => {
+      const { width, height } = element.getBoundingClientRect();
+      const { color, backgroundColor, borderColor, fontSize, fontWeight } =
+        getComputedStyle(element);
+      const size = [Math.round(width), Math.round(height)];
+      return { size, color, backgroundColor, borderColor, fontSize, fontWeight };
+    });
+  await expect(yes).toBeVisible();
+  expect(await look(no)).toEqual(await look(yes));
 }
 
 /** Opens a staff screen from the menu. Phones keep the less used ones behind "More". */

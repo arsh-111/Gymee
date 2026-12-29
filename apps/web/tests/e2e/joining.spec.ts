@@ -1,6 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 import {
   answerFiveQuestions,
+  inboxMark,
+  latestCode,
   randomMobile,
   SEED,
   shot,
@@ -98,4 +100,27 @@ test("A person downloads their data and reads the privacy notice", async ({ brow
   expect((await download).suggestedFilename()).toBe("my-gym-app-data.json");
   await person.getByRole("link", { name: "Privacy notice" }).click();
   await expect(person.getByText(/Draft: a lawyer has not checked/)).toBeVisible();
+});
+
+test("Deleting an account leaves no copy of the person's training on the device", async ({
+  browser,
+}) => {
+  const mobile = randomMobile();
+  const person = await signUp(browser, `Leaving ${mobile.slice(-4)}`, mobile);
+  await answerFiveQuestions(person);
+  // EXL-7: the plan is kept for when there is no internet.
+  const hasCopies = () => person.evaluate(() => caches.has("gymee-personal-v1"));
+  await expect(async () => {
+    await person.goto("/plan");
+    await expect(person.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await hasCopies()).toBe(true);
+  }).toPass({ timeout: 20_000 });
+  await person.goto("/account");
+  person.on("dialog", (dialog) => void dialog.accept());
+  const before = await inboxMark(person.request);
+  await person.getByRole("button", { name: "Delete account" }).click();
+  await person.getByLabel("Code").fill(await latestCode(person.request, mobile, before));
+  await person.getByRole("button", { name: "Delete my account" }).click();
+  await person.waitForURL("**/login");
+  expect(await hasCopies()).toBe(false);
 });

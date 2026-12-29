@@ -84,6 +84,38 @@
   margin: var(--space-3) 0;
 }
 
+/* The check-in comes first on a phone. Beside the menu there is room for two columns, and
+ * it stands on the right. */
+.homeParts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+@media (min-width: 960px) {
+  .homeParts {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .homeParts > :first-child {
+    order: 1;
+  }
+}
+
+/* The days, with the plate and the figures beside them where the card is wide enough. */
+.weekParts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-7);
+}
+.weekParts > :first-child {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+.weekParts > .rate {
+  flex: 0 1 300px;
+}
+
 /* The plate with the figures stacked beside it. */
 .rate {
   display: grid;

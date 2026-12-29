@@ -86,27 +86,6 @@ def test_accepting_the_invitation_links_the_account_and_the_member_completes_the
     assert desk.get(f"/api/v1/members/{member['id']}").json()["is_profile_complete"] is True
 
 
-def test_an_under_18_member_needs_a_parent_to_agree() -> None:
-    gym = ready_gym()
-    user = make_user("Young")
-    member = add_member(gym, mobile=user_mobile(user))
-    from tests.factories import add_role
-
-    add_role(gym.gym_id, user, "member")
-    with scoped_session(gym_id=gym.gym_id) as session:
-        members.link_account(session, gym_id=gym.gym_id, member_id=member["id"], user_id=user)  # type: ignore[arg-type]
-    body = {
-        "date_of_birth": "2012-01-01",
-        "emergency_name": "Mum",
-        "emergency_mobile": "9822222222",
-        "accepted_notice": True,
-    }
-    refused = client(user, gym.gym_id).put("/api/v1/me/member-profile", json=body)
-    assert refused.json()["code"] == "parent_consent_required"
-    ok = client(user, gym.gym_id).put("/api/v1/me/member-profile", json={**body, "parent_name": "Mum"})
-    assert ok.status_code == 200
-
-
 def test_search_by_name_or_mobile_and_page_through_results() -> None:
     gym = ready_gym()
     for i in range(5):

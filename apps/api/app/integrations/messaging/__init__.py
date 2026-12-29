@@ -4,7 +4,7 @@ from functools import lru_cache
 
 from app.core.settings import get_settings
 from app.integrations.messaging.base import MessagingProvider, OutgoingMessage, SendResult
-from app.integrations.messaging.fake import FakeMessaging, read_dev_inbox
+from app.integrations.messaging.fake import FakeMessaging, add_to_dev_inbox, read_dev_inbox
 
 
 @lru_cache
@@ -31,6 +31,7 @@ __all__ = [
     "MessagingProvider",
     "OutgoingMessage",
     "SendResult",
+    "add_to_dev_inbox",
     "get_sms",
     "get_whatsapp",
     "read_dev_inbox",

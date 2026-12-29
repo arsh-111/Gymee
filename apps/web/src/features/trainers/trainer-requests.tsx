@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Banner, FormError } from "@/components/ui/state-view";
 import { useFormAction } from "@/features/auth/use-form-action";
 import { useSession } from "@/features/session/use-session";
-import { DEFAULT_SHARES, type Share, type TrainerPublic } from "./labels";
+import type { Share, TrainerPublic } from "./labels";
 import { ShareChoices } from "./share-choices";
 import styles from "./trainers.module.css";
 
@@ -79,7 +79,8 @@ function RequestCard({
   request: OwnEngagement;
   onDecided: (message: string | null) => void;
 }) {
-  const [shares, setShares] = useState<Share[]>(DEFAULT_SHARES);
+  // USR-14: nothing is ticked beforehand, because consent is the person's own act.
+  const [shares, setShares] = useState<Share[]>([]);
   const { isBusy, error, run } = useFormAction();
   const path = { params: { path: { engagement_id: request.id } } };
   const name = request.trainer.name;
@@ -107,10 +108,10 @@ function RequestCard({
       <FormError error={error} />
       <ShareChoices trainerName={name} value={shares} onChange={setShares} />
       <div className="row">
-        <Button variant="primary" disabled={isBusy} onClick={() => void accept()}>
+        <Button disabled={isBusy} onClick={() => void accept()}>
           {t("coaching.accept")}
         </Button>
-        <Button variant="ghost" disabled={isBusy} onClick={() => void decline()}>
+        <Button disabled={isBusy} onClick={() => void decline()}>
           {t("coaching.decline")}
         </Button>
       </div>
